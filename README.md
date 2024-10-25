@@ -1,93 +1,278 @@
-# flashquizz-api
+# À propos de l'application Flashquizz API
+* Licence : [AGPL v3](http://www.gnu.org/licenses/agpl.txt) - Copyright Région Nouvelle Aquitaine
+* Propriétaire(s) : CGI
+* Mainteneur(s) : CGI
+* Financeur(s) : Région Nouvelle Aquitaine
+* Description : Module permettant de créer des quizz intéractifs
 
+## Introduction
 
+This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
-## Getting started
+If you want to learn more about Quarkus, please visit its website: https://quarkus.io/ .
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Requirements
+* OpenJDK 21+
+* Docker version 20+ (24.0.0 if possible)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Service requirements
 
-## Add your files
+* Springboard
+    * Connector ENT to communicate with ENT API
+    * potentially need to adjust `app` properties in `application.properties` to match your Springboard configuration
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Configuration settings.xml
 
+Pour pouvoir utiliser le repository privé de CGI learning hub, il faut ajouter le fichier `settings.xml` dans le dossier `.m2` de votre répertoire utilisateur.
+
+```xml
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+                  http://maven.apache.org/xsd/settings-1.0.0.xsd">                                                                                   <servers>
+  <servers>
+    <server>
+      <id>nexus-snapshots</id>
+      <username>${NEXUS_USERNAME}</username>
+      <password>${NEXUS_PASSWD}</password>
+    </server>
+    <server>
+      <id>nexus-releases</id>
+      <username>${NEXUS_USERNAME}</username>
+      <password>${NEXUS_PASSWD}</password>
+    </server>
+    <server>
+      <id>hub-snapshots</id>
+      <username>${NEXUS_USERNAME}</username>
+      <password>${NEXUS_PASSWD}</password>
+    </server>
+    <server>
+      <id>hub-releases</id>
+      <username>${NEXUS_USERNAME}</username>
+      <password>${NEXUS_PASSWD}</password>
+    </server>
+  </servers>
+</settings>                                                                                                                                                     
 ```
-cd existing_repo
-git remote add origin https://git-pic1.support-ent.fr/CGI/app-flashquizz/flashquizz-api.git
-git branch -M main
-git push -uf origin main
+
+Remplacer les variables `${NEXUS_USERNAME}` et `${NEXUS_PASSWD}` par vos identifiants de connexion.
+
+## Running the application in dev mode
+
+You can run your application in dev mode that enables live coding using:
+```shell script
+./mvnw compile quarkus:dev
 ```
 
-## Integrate with your tools
+> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at http://localhost:8080/q/dev/
+> Swagger at http://localhost:8080/api/q/swagger-ui/ (see Authenticate with Swagger)
 
-- [ ] [Set up project integrations](https://git-pic1.support-ent.fr/CGI/app-flashquizz/flashquizz-api/-/settings/integrations)
+### Authenticate with Swagger
 
-## Collaborate with your team
+To try the api in swagger you must click on authorize and go to SecurityScheme (OAuth2 ,implicit) with client id only .
+Enter the client id "console". Login with a user. Close the window and you are connected.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+If you want to log out you must clear the cookies and do :
+```shell script
+./mvnw clean compile quarkus:dev
+```
 
-## Test and Deploy
+You can also authenticate yourself :
 
-Use the built-in continuous integration in GitLab.
+```bash
+# Example
+curl -X POST \
+-H "Content-Type: application/x-www-form-urlencoded" \
+-d "client_id=console" \
+-d "client_secret=A48tbgcY9VyKxuS5OrhMR1sWl5UJCIzS" \
+-d "username=e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d" \
+-d "password=password" \
+-d "scope=openid" \
+-d "grant_type=password" \
+"http://localhost:9001/realms/swarm/protocol/openid-connect/token"
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Use access_token for Authorize button
 
-***
+### Use ENT API
 
-# Editing this README
+Un Springboard local est nécessaire pour utiliser l'API ENT.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Vous pouvez utiliser le Springboard local pour créer un connecteur en suivant les instructions sur le lien suivant :
+- [Consume ENT API](docs/ent-auth-api/ent-auth-api.md)
 
-## Suggestions for a good README
+### Provisioning user ENT with keycloak
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Simulation utilisateur ENT dans le keycloak ici :
 
-## Name
-Choose a self-explaining name for your project.
+- [Provisioning User ENT](docs/user-provisioning/user-provisioning.md)
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Configuration générale
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Service API ENT
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+| Propriété                                | Description                                                                                  | Exemple                              |
+|------------------------------------------|----------------------------------------------------------------------------------------------|--------------------------------------|
+| `%dev.quarkus.rest-client.ent-client.url` | L'URL du service API REST de l'ENT utilisée dans l'environnement de développement.            | `http://localhost:8090`              |
+| `app.rest-client.ent-client.username`    | Le nom d'utilisateur pour l'authentification auprès du service API REST.                      | `swarm`                              |
+| `app.rest-client.ent-client.password`    | Le mot de passe associé à l'utilisateur pour l'authentification auprès du service API REST.    | `azerty123`                          |
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Variables d'application spécifiques
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+| Propriété                     | Description                                                                                  | Exemple                       |
+|-------------------------------|----------------------------------------------------------------------------------------------|-------------------------------|
+| `app.classaafids`              | Liste des identifiants d'une classe spécifique (format séparé par des virgules sans espace). | `bddb0a72-ea8b-4774-8114-d8bc1adc65ac,b3930c71-d0e9-4ddf-b88a-c41bbd649375`             |
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Configuration du serveur de messagerie
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+| Propriété                           | Description                                                                                      | Exemple                        |
+|-------------------------------------|--------------------------------------------------------------------------------------------------|--------------------------------|
+| `quarkus.mailer.from`               | L'adresse e-mail utilisée comme expéditeur pour l'envoi des e-mails.                              | `no-reply@swarm.fr` |
+| `quarkus.mailer.host`               | L'adresse du serveur SMTP utilisé pour envoyer des e-mails.                                       | `mx.lyceeconnecte.fr`          |
+| `quarkus.mailer.port`               | Le port utilisé pour la connexion au serveur SMTP.                                                | `587`                          |
+| `quarkus.mailer.tls`                | Indique si TLS est activé (vrai/faux).                                                            | `false`                        |
+| `quarkus.mailer.start-tls`          | Définit si le TLS est requis pour la connexion au serveur SMTP.                                   | `REQUIRED`                     |
+| `quarkus.mailer.username`           | Le nom d'utilisateur pour l'authentification SMTP.                                                | `no-reply@swarm.fr`            |
+| `quarkus.mailer.password`           | Le mot de passe associé à l'utilisateur pour l'authentification SMTP.                             | `password`                     |
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Autres paramètres
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+| Propriété           | Description                                                                                      | Exemple                                  |
+|---------------------|--------------------------------------------------------------------------------------------------|------------------------------------------|
+| `host`              | L'URL du service d'hébergement principal de l'application.                                        | `https://swarm.support-ent.fr/`          |
+| `mail.domain`       | Le domaine utilisé pour les adresses e-mail dans les communications sortantes.                    | `ng1.support-ent.fr`                     |
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Configuration spécifique à l'environnement
 
-## License
-For open source projects, say how it is licensed.
+| Propriété                        | Environnement    | Description                                                                                      | Exemple  |
+|----------------------------------|------------------|--------------------------------------------------------------------------------------------------|----------|
+| `%dev.quarkus.mailer.mock`       | Développement    | Indique si l'envoi de mails est simulé dans l'environnement de développement.                     | `false`  |
+| `%test.quarkus.mailer.mock`      | Test             | Indique si l'envoi de mails est simulé dans l'environnement de test.                              | `true`   |
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+
+### Remarques
+
+* Les propriétés avec le préfixe `%dev` sont utilisées uniquement dans l'environnement de développement.
+* Les propriétés avec le préfixe `%test` sont utilisées uniquement dans l'environnement de test.
+
+
+
+### Keycloak config
+
+```bash
+# access keycloak admin
+admin // admin
+
+# authent user
+e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d // password
+
+# si vous utiliez d'autres utilisateurs ENT,
+# créer votre propre user en prenant l'user id de l'ENT en username
+
+# obsolète 
+user.dev // password
+```
+
+#### MAJ config realm.json Keycloak
+
+WIP export with user KO
+
+Pour mettre à jour le realm :
+
+Depuis le container keycloak :
+```bash
+ /opt/keycloak/bin/kc.sh export --dir <import-target> --users realm_file --realm swarm
+```
+
+
+## Add Debug for Java with vscode
+
+create a folder `.vscode` and inside this folder `launch.json`
+
+You must add
+
+```bash
+# .vscode/launch.json
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [     
+        {
+            "type": "java",
+            "name": "Remote Debug (Attach Quarkus)",
+            "request": "attach",
+            "hostName": "localhost",
+            "port": 5005
+        },
+        {
+            "type": "java",
+            "name": "Launch Current File",
+            "request": "launch",
+            "mainClass": "${file}"
+        },
+    ]
+}
+# from vscode UI : Run -> Start Debugging
+```
+
+## Debug HTTP Rest
+
+To debug HTTP requests from clients add the following to the application.properties file :
+
+```shell script
+quarkus.rest-client.logging.scope=request-response
+quarkus.rest-client.logging.body-limit=1024
+quarkus.log.category."request.tracer".level=DEBUG
+quarkus.log.category."response.tracer".level=DEBUG
+quarkus.log.category."org.apache.http".level=DEBUG
+quarkus.log.category."org.jboss.resteasy.reactive.client.logging".level=DEBUG
+```
+
+
+## Packaging and running the application
+
+The application can be packaged using:
+```shell script
+./mvnw package
+```
+It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
+Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+
+The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+
+If you want to build an _über-jar_, execute the following command:
+```shell script
+./mvnw package -Dquarkus.package.jar.type=uber-jar
+```
+
+The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+
+## Creating a native executable
+
+You can create a native executable using:
+```shell script
+./mvnw package -Dnative
+```
+
+Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+```shell script
+./mvnw package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.additional-build-args=-J-Xmx6g,-march=compatibility
+```
+
+You can then execute your native executable with: `./target/swarm-api-1.0-SNAPSHOT-runner`
+
+If you want to learn more about building native executables, please consult https://quarkus.io/guides/maven-tooling.
+
+## Provided Code
+
+### REST
+
+Easily start your REST Web Services
+
+[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+
+
