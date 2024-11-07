@@ -1,0 +1,141 @@
+package fr.cgi.learninghub.flashquizz.entities;
+
+import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
+import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
+import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
+import io.quarkus.hibernate.reactive.panache.PanacheEntity;
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.util.Date;
+
+@Entity
+@Table(name = "quizz")
+public class Quizz extends PanacheEntity {
+
+    @Column(name = "title", nullable = false)
+    private String title;
+
+    @Column(name = "image", nullable = false)
+    private String image;
+
+    @Column(name = "public", nullable = false)
+    private boolean isPublic;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "display_ranking", nullable = false)
+    private DisplayRanking displayRanking;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "nb_winners_displayed", nullable = false)
+    private NbOfWinnersDisplayed nbOfWinnersDisplayed;
+
+    @CreationTimestamp
+    @Column(name = "creation_date", nullable = false)
+    private Date creationDate;
+
+    @UpdateTimestamp
+    @Column(name = "modification_date", nullable = false)
+    private Date modificationDate;
+
+    @Column(name = "author_id", nullable = false)
+    private String authorId;
+
+
+    @Column(name = "deleted", nullable = false)
+    private boolean isDeleted;
+
+    @Column(name = "realm_id", nullable = false)
+    private Long realmId;
+
+    public String getTitle() {
+        return title;
+    }
+
+    public Quizz setTitle(String title) {
+        this.title = title;
+        return this;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public Quizz setImage(String image) {
+        this.image = image;
+        return this;
+    }
+
+    public boolean isPublic() {
+        return isPublic;
+    }
+
+    public Quizz setPublic(boolean aPublic) {
+        isPublic = aPublic;
+        return this;
+    }
+
+    public DisplayRanking getDisplayRanking() {
+        return displayRanking;
+    }
+
+    public Quizz setDisplayRanking(DisplayRanking displayRanking) {
+        this.displayRanking = displayRanking;
+        return this;
+    }
+
+    public NbOfWinnersDisplayed getNbOfWinnersDisplayed() {
+        return nbOfWinnersDisplayed;
+    }
+
+    public Quizz setNbOfWinnersDisplayed(NbOfWinnersDisplayed nbOfWinnersDisplayed) {
+        this.nbOfWinnersDisplayed = nbOfWinnersDisplayed;
+        return this;
+    }
+
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public Quizz setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
+        return this;
+    }
+
+    public Date getModificationDate() {
+        return modificationDate;
+    }
+
+    public Quizz setModificationDate(Date modificationDate) {
+        this.modificationDate = modificationDate;
+        return this;
+    }
+
+    public String getAuthorId() {
+        return authorId;
+    }
+
+    public Quizz setAuthorId(String authorId) {
+        this.authorId = authorId;
+        return this;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public Quizz setDeleted(boolean deleted) {
+        isDeleted = deleted;
+        return this;
+    }
+
+    public Long getRealmId() {
+        return realmId;
+    }
+
+    public Quizz setRealmId(Long realmId) {
+        this.realmId = realmId;
+        return this;
+    }
+}

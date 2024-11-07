@@ -15,12 +15,6 @@ If you want to learn more about Quarkus, please visit its website: https://quark
 * OpenJDK 21+
 * Docker version 20+ (24.0.0 if possible)
 
-### Service requirements
-
-* Springboard
-    * Connector ENT to communicate with ENT API
-    * potentially need to adjust `app` properties in `application.properties` to match your Springboard configuration
-
 ## Configuration settings.xml
 
 Pour pouvoir utiliser le repository privé de CGI learning hub, il faut ajouter le fichier `settings.xml` dans le dossier `.m2` de votre répertoire utilisateur.
@@ -29,7 +23,7 @@ Pour pouvoir utiliser le repository privé de CGI learning hub, il faut ajouter 
 <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
-                  http://maven.apache.org/xsd/settings-1.0.0.xsd">                                                                                   <servers>
+                  http://maven.apache.org/xsd/settings-1.0.0.xsd">
   <servers>
     <server>
       <id>nexus-snapshots</id>
@@ -89,7 +83,7 @@ curl -X POST \
 -d "password=password" \
 -d "scope=openid" \
 -d "grant_type=password" \
-"http://localhost:9001/realms/swarm/protocol/openid-connect/token"
+"http://localhost:9001/realms/{realmsId}/protocol/openid-connect/token"
 ```
 
 Use access_token for Authorize button
@@ -118,37 +112,13 @@ Simulation utilisateur ENT dans le keycloak ici :
 | `app.rest-client.ent-client.username`    | Le nom d'utilisateur pour l'authentification auprès du service API REST.                      | `swarm`                              |
 | `app.rest-client.ent-client.password`    | Le mot de passe associé à l'utilisateur pour l'authentification auprès du service API REST.    | `azerty123`                          |
 
-### Variables d'application spécifiques
-
-| Propriété                     | Description                                                                                  | Exemple                       |
-|-------------------------------|----------------------------------------------------------------------------------------------|-------------------------------|
-| `app.classaafids`              | Liste des identifiants d'une classe spécifique (format séparé par des virgules sans espace). | `bddb0a72-ea8b-4774-8114-d8bc1adc65ac,b3930c71-d0e9-4ddf-b88a-c41bbd649375`             |
-
-### Configuration du serveur de messagerie
-
-| Propriété                           | Description                                                                                      | Exemple                        |
-|-------------------------------------|--------------------------------------------------------------------------------------------------|--------------------------------|
-| `quarkus.mailer.from`               | L'adresse e-mail utilisée comme expéditeur pour l'envoi des e-mails.                              | `no-reply@swarm.fr` |
-| `quarkus.mailer.host`               | L'adresse du serveur SMTP utilisé pour envoyer des e-mails.                                       | `mx.lyceeconnecte.fr`          |
-| `quarkus.mailer.port`               | Le port utilisé pour la connexion au serveur SMTP.                                                | `587`                          |
-| `quarkus.mailer.tls`                | Indique si TLS est activé (vrai/faux).                                                            | `false`                        |
-| `quarkus.mailer.start-tls`          | Définit si le TLS est requis pour la connexion au serveur SMTP.                                   | `REQUIRED`                     |
-| `quarkus.mailer.username`           | Le nom d'utilisateur pour l'authentification SMTP.                                                | `no-reply@swarm.fr`            |
-| `quarkus.mailer.password`           | Le mot de passe associé à l'utilisateur pour l'authentification SMTP.                             | `password`                     |
 
 ### Autres paramètres
 
 | Propriété           | Description                                                                                      | Exemple                                  |
 |---------------------|--------------------------------------------------------------------------------------------------|------------------------------------------|
 | `host`              | L'URL du service d'hébergement principal de l'application.                                        | `https://swarm.support-ent.fr/`          |
-| `mail.domain`       | Le domaine utilisé pour les adresses e-mail dans les communications sortantes.                    | `ng1.support-ent.fr`                     |
 
-### Configuration spécifique à l'environnement
-
-| Propriété                        | Environnement    | Description                                                                                      | Exemple  |
-|----------------------------------|------------------|--------------------------------------------------------------------------------------------------|----------|
-| `%dev.quarkus.mailer.mock`       | Développement    | Indique si l'envoi de mails est simulé dans l'environnement de développement.                     | `false`  |
-| `%test.quarkus.mailer.mock`      | Test             | Indique si l'envoi de mails est simulé dans l'environnement de test.                              | `true`   |
 
 ---
 
@@ -171,8 +141,6 @@ e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d // password
 # si vous utiliez d'autres utilisateurs ENT,
 # créer votre propre user en prenant l'user id de l'ENT en username
 
-# obsolète 
-user.dev // password
 ```
 
 #### MAJ config realm.json Keycloak
@@ -276,3 +244,12 @@ Easily start your REST Web Services
 [Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
 
 
+## Connect to Database 
+
+```shell
+host: 172.18.03
+port: 5432
+user: quarkus
+password: quarkus
+database: quarkus
+```
