@@ -16,9 +16,14 @@
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.2.5</surefire-plugin.version>
         <request.tracer.version>1.1.0</request.tracer.version>
-        <sonar.projectKey>CGI_app-swarm_swarm-api_3d6b8778-b6bc-42b6-b518-47d4659fbf76</sonar.projectKey>
+        <sonar.projectKey>CGI_app-flashquizz_flashquizz-api_122ac0d6-6236-4da8-ac7f-4730a503f0ea</sonar.projectKey>
         <sonar.projectName>flahsquizz-api</sonar.projectName>
         <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
+        <sonar.dependencyCheck.htmlReportPath>./target/dependency-check-report.html
+        </sonar.dependencyCheck.htmlReportPath>
+        <sonar.dependencyCheck.jsonReportPath>./target/dependency-check-report.json
+        </sonar.dependencyCheck.jsonReportPath>
+        <sonar.dependencyCheck.summarize>true</sonar.dependencyCheck.summarize>
         <sonar.coverage.jacoco.xmlReportPaths>target/jacoco-report/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
