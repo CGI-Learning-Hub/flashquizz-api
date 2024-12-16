@@ -55,6 +55,10 @@ public class Quizz extends PanacheEntity {
             .setDeleted(false);
     }
 
+    public Quizz(){
+
+    }
+
     public String getTitle() {
         return title;
     }

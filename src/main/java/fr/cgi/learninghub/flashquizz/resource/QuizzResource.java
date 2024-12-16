@@ -1,11 +1,13 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
+import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
 import fr.cgi.learninghub.flashquizz.model.ResponseQuizz;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
+import io.quarkus.security.Authenticated;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -14,6 +16,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -28,6 +31,7 @@ import org.jboss.logging.Logger;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 @Path("/quizz")
@@ -40,6 +44,7 @@ import java.util.List;
                 description = "This API is used to manage quizz"
         )
 )
+@Authenticated
 @RequestScoped
 public class QuizzResource {
 
@@ -47,6 +52,9 @@ public class QuizzResource {
 
     @Inject
     QuizzService quizzService;
+
+    @Inject
+    JsonWebToken jwt;
 
 
     @GET
@@ -105,6 +113,7 @@ public class QuizzResource {
 
     @Transactional
     @POST
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Operation(summary = "Create a quizz", description = "Create a quizz")
     @APIResponse(responseCode = "204",
             description = "Quizz created successfully")
@@ -115,7 +124,17 @@ public class QuizzResource {
     @APIResponse(responseCode = "500",
             description = "Internal Server Error")
     public Uni<Response> create(@Valid CreateQuizzBody createQuizzBody) {
-        return quizzService.createQuizz(createQuizzBody)
+        Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
+
+        if (userId.isEmpty()) {
+            return Uni.createFrom().item(
+                    Response.status(Response.Status.UNAUTHORIZED)
+                            .entity("Missing or invalid user identifier in token")
+                            .build()
+            );
+        }
+
+        return quizzService.createQuizz(createQuizzBody, userId.get())
                 .replaceWith(Response.noContent().build());
     }
 

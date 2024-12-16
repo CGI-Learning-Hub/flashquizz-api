@@ -19,8 +19,8 @@ public class QuizzService {
     QuizzRepository quizzRepository;
 
     @Transactional
-    public Uni<Quizz> createQuizz(CreateQuizzBody createQuizzBody) {
-        Quizz quizz = new Quizz(createQuizzBody, "test");
+    public Uni<Quizz> createQuizz(CreateQuizzBody createQuizzBody, String userId) {
+        Quizz quizz = new Quizz(createQuizzBody, userId);
 
         return quizzRepository.createQuizz(quizz)
                 .onFailure()
