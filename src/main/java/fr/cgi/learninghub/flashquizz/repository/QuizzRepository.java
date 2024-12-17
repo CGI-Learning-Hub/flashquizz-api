@@ -2,9 +2,11 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
-import io.quarkus.hibernate.reactive.panache.PanacheRepository;
+import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
 
 @ApplicationScoped
@@ -12,7 +14,11 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
 
     private static final Logger log = Logger.getLogger(QuizzResource.class);
 
+    @Transactional
     public Uni<Quizz> createQuizz(Quizz quizz) {
-        return persistAndFlush(quizz);
+        return  Uni.createFrom().item(() -> {
+            persistAndFlush(quizz);
+            return quizz;
+            }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 }

@@ -1,22 +1,19 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
-import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
 import fr.cgi.learninghub.flashquizz.model.ResponseQuizz;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
-import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -27,7 +24,7 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jboss.logging.Logger;
 
-import java.net.ResponseCache;
+
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -54,8 +51,8 @@ public class QuizzResource {
 
     @GET
     @Operation(description = "Retrieve my quizz")
-    @APIResponse(responseCode = "204",
-            description = "Quizz created successfully",
+    @APIResponse(responseCode = "200",
+            description = "Quizz found successfully",
             content = @Content(mediaType = "application/json",
                 schema = @Schema(implementation = ResponseQuizz.class,type = SchemaType.ARRAY)))
     @APIResponse(responseCode = "400",
@@ -75,6 +72,7 @@ public class QuizzResource {
         mockQuizz.setCreationDate(new Date());
         mockQuizz.setModificationDate(new Date());
         mockQuizz.setAuthorId("2fc19a19-9bcc-44f8-aa5c-0e3d38821a5f");
+
 
         List<ResponseQuizz> mockList = Collections.singletonList(mockQuizz);
         return Uni.createFrom().item(mockList);
@@ -105,9 +103,8 @@ public class QuizzResource {
         return Uni.createFrom().item(mockQuizz);
     }
 
-
+    @Transactional
     @POST
-    @WithTransaction
     @Operation(summary = "Create a quizz", description = "Create a quizz")
     @APIResponse(responseCode = "204",
             description = "Quizz created successfully")
@@ -117,8 +114,9 @@ public class QuizzResource {
             description = "Unauthorized")
     @APIResponse(responseCode = "500",
             description = "Internal Server Error")
-    public Uni<Void> create(@Valid CreateQuizzBody createQuizzBody) {
-        return quizzService.createQuizz(createQuizzBody);
+    public Uni<Response> create(@Valid CreateQuizzBody createQuizzBody) {
+        return quizzService.createQuizz(createQuizzBody)
+                .replaceWith(Response.noContent().build());
     }
 
 
@@ -130,7 +128,6 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> duplicateQuizz(@PathParam("quizzId") Long quizzId) {
-
         return Uni.createFrom().item(Response.noContent().build());
     }
 

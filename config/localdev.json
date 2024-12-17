@@ -26,7 +26,7 @@
   "oauth2DeviceCodeLifespan": 600,
   "oauth2DevicePollingInterval": 5,
   "enabled": true,
-  "sslRequired": "external",
+  "sslRequired": "none",
   "registrationAllowed": false,
   "registrationEmailAsUsername": false,
   "rememberMe": false,
@@ -492,6 +492,70 @@
   "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister": false,
   "webAuthnPolicyPasswordlessAcceptableAaguids": [],
   "webAuthnPolicyPasswordlessExtraOrigins": [],
+  "users": [
+    {
+      "id": "48cb2aac-c340-4cbb-9a16-b136ed189c61",
+      "createdTimestamp": 1719318319552,
+      "username": "compte.test",
+      "enabled": true,
+      "totp": false,
+      "emailVerified": false,
+      "firstName": "compte",
+      "lastName": "test",
+      "email": "compte.test@yopmail.com",
+      "credentials": [
+        {
+          "id": "ac8c5aca-05e1-4e65-a1e3-63c32e7931fd",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1719318330181,
+          "secretData": "{\"value\":\"rU+ahidI7cA9rw0XJ7ZTcVtcTnoKdbimidp+5yhZlOQ=\",\"salt\":\"0uvuFFqFL7zccwikn3YmYQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-flashquizz"
+      ],
+      "clientRoles" : {
+        "flashquizz" : [ "game.view", "quizz.view" ]
+      },
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "8993f932-fe1e-44c7-9d4e-9d0b06fc4190",
+      "createdTimestamp": 1719318319552,
+      "username": "compte.test2",
+      "enabled": true,
+      "totp": false,
+      "emailVerified": false,
+      "firstName": "compte",
+      "lastName": "test2",
+      "email": "compte.test2@yopmail.com",
+      "credentials": [
+        {
+          "id": "f4502a73-488a-499e-8c64-f822bbbe0459",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1719318330181,
+          "secretData": "{\"value\":\"rU+ahidI7cA9rw0XJ7ZTcVtcTnoKdbimidp+5yhZlOQ=\",\"salt\":\"0uvuFFqFL7zccwikn3YmYQ==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-flashquizz"
+      ],
+      "clientRoles" : {
+        "flashquizz" : [ "game.gestion", "quizz.gestion" ]
+      },
+      "notBefore": 0,
+      "groups": []
+    }
+  ],
   "scopeMappings": [
     {
       "clientScope": "offline_access",
@@ -703,13 +767,15 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "**********",
+      "secret": "A48tbgcY9VyKxuS5OrhMR1sWl5UJCIzS",
       "redirectUris": [
-        "http://localhost:8080/*",
-        "http://localhost:3000/*",
-        "http://localhost:3000"
+        "http://localdev:8085/*",
+        "http://localdev:9001/*",
+        "http://localdev:3000/*",
+        "http://localhost:3000/*"
       ],
       "webOrigins": [
+        "http://localdev:3000",
         "http://localhost:3000"
       ],
       "notBefore": 0,

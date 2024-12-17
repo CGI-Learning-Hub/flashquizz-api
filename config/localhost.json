@@ -767,11 +767,11 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "**********",
+      "secret": "A48tbgcY9VyKxuS5OrhMR1sWl5UJCIzS",
       "redirectUris": [
-        "http://localhost:8080/*",
-        "http://localhost:3000/*",
-        "http://localhost:3000"
+        "http://localhost:8085/*",
+        "http://localhost:9001/*",
+        "http://localhost:3000/*"
       ],
       "webOrigins": [
         "http://localhost:3000"

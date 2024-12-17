@@ -3,7 +3,7 @@ package fr.cgi.learninghub.flashquizz.entities;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
-import io.quarkus.hibernate.reactive.panache.PanacheEntity;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -42,12 +42,18 @@ public class Quizz extends PanacheEntity {
     @Column(name = "author_id", nullable = false)
     private String authorId;
 
-
     @Column(name = "deleted", nullable = false)
     private boolean isDeleted;
 
-    @Column(name = "realm_id", nullable = false)
-    private Long realmId;
+    public Quizz(CreateQuizzBody createQuizzBody, String userId){
+        setTitle(createQuizzBody.getTitle())
+            .setImage(createQuizzBody.getImageMetadata().getFileId())
+            .setPublic(createQuizzBody.isPublic())
+            .setDisplayRanking(createQuizzBody.getDisplayRanking())
+            .setNbOfWinnersDisplayed(createQuizzBody.getNbOfWinnersDisplayed())
+            .setAuthorId(userId)
+            .setDeleted(false);
+    }
 
     public String getTitle() {
         return title;
@@ -127,15 +133,6 @@ public class Quizz extends PanacheEntity {
 
     public Quizz setDeleted(boolean deleted) {
         isDeleted = deleted;
-        return this;
-    }
-
-    public Long getRealmId() {
-        return realmId;
-    }
-
-    public Quizz setRealmId(Long realmId) {
-        this.realmId = realmId;
         return this;
     }
 }

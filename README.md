@@ -77,7 +77,7 @@ You can also authenticate yourself :
 # Example
 curl -X POST \
 -H "Content-Type: application/x-www-form-urlencoded" \
--d "client_id=console" \
+-d "client_id=flashquizz" \
 -d "client_secret=A48tbgcY9VyKxuS5OrhMR1sWl5UJCIzS" \
 -d "username=e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d" \
 -d "password=password" \
@@ -244,12 +244,51 @@ Easily start your REST Web Services
 [Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
 
 
-## Connect to Database 
+## Connect to Database
 
 ```shell
-host: 172.18.03
-port: 5432
+# For host you need to inspect postgres docker
+docker inspect <docker_container_id>
+# And search in "NetworkSettings" check "IPAddress"
+IPAddress: 172.18.0.3
+
+
+host: 172.18.0.3
 user: quarkus
 password: quarkus
 database: quarkus
+port: 5432
 ```
+
+## Add a realm with multitenant
+
+You can create a realm and export the JSON file in **Realm Settings** > **Action** > **Partial exports**
+
+/!\ users are not exported
+
+Add the json file in `/config` folder
+
+In `applications.properties`
+
+```bash
+# applications.properties
+%dev.quarkus.keycloak.devservices.realm-path=localdev.json,localhost.json,<your-conf-file>
+
+quarkus.dev-ui.hosts=localdev,localhost,<your-host>
+```
+
+Now your realm is deployed when quarkus is started
+
+## Flyway
+
+Add your different schemas
+
+```bash
+quarkus.flyway.schemas=localhost,localdev
+```
+
+Open your DEV UI (localhost:8085) and open **Datasource** in Flyway Panel
+
+If you don't have sql script in **config/db/migrations**, you can create a new migration file
+
+At start of server, the migration file set up all schemas in database

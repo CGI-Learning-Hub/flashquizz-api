@@ -1,44 +1,56 @@
 package fr.cgi.learninghub.flashquizz.model;
 
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.jboss.resteasy.reactive.PartType;
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 @Schema(description = "CreateQuizz object representing the data sent to the route POST /quizz")
 public class CreateQuizzBody {
 
-    @JsonProperty("title")
+    @RestForm("title")
+    @PartType("text/plain")
     @NotNull
     private String title;
 
-    @JsonProperty("image")
-    @NotNull
-    @NotEmpty
-    private String image;
+    @RestForm("image")
+    @PartType(MediaType.APPLICATION_OCTET_STREAM)
+    private FileUpload image;
 
-    @JsonProperty("public")
+    @RestForm("public")
+    @PartType("text/plain")
     @NotNull
     private boolean isPublic;
 
-    @JsonProperty("display_ranking")
+    @RestForm("display_ranking")
+    @PartType("text/plain")
     @NotNull
     private DisplayRanking displayRanking;
 
-    @JsonProperty("nb_winners_displayed")
+    @RestForm("nb_winners_displayed")
+    @PartType("text/plain")
     @NotNull
     private NbOfWinnersDisplayed nbOfWinnersDisplayed;
 
-    public CreateQuizzBody setTitle(String title) {
-        this.title = title;
-        return this;
+    public FileUpload getImage() {
+        return image;
     }
 
-    public CreateQuizzBody setImage(String image) {
+    public FileMetadata getImageMetadata(){
+        return new FileMetadata(image);
+    }
+
+    public void setImage(FileUpload image) {
         this.image = image;
+    }
+
+    public CreateQuizzBody setTitle(String title) {
+        this.title = title;
         return this;
     }
 
@@ -61,13 +73,11 @@ public class CreateQuizzBody {
         return title;
     }
 
-    public String getImage() {
-        return image;
-    }
-
     public boolean isPublic() {
         return isPublic;
     }
+
+
 
     public DisplayRanking getDisplayRanking() {
         return displayRanking;
