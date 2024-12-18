@@ -73,7 +73,6 @@ public class QuizzService {
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "deleteFileIfNoDuplicate", "Failed to delete ImageFile", err, new FileDeleteException()));
     }
 
-    @Transactional
     public Uni<Quizz> getQuizzById(Long quizzId){
         return quizzRepository.getQuizzById(quizzId)
                 .onFailure()
@@ -85,7 +84,7 @@ public class QuizzService {
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "createQuizzEntity", "Failed to create quizz", err, new QuizzCreateException()));
     }
-@Transactional
+
     public Uni<List<ResponseHomeQuizz>> getAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
         return quizzRepository.listAllQuizz(deleted, search, page, limit, userId)
             .onFailure()
