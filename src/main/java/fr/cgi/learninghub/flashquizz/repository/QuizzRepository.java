@@ -16,9 +16,15 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
 
     @Transactional
     public Uni<Quizz> createQuizz(Quizz quizz) {
-        return  Uni.createFrom().item(() -> {
+        return Uni.createFrom().item(() -> {
             persistAndFlush(quizz);
             return quizz;
-            }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    @Transactional
+    public Uni<Quizz> getQuizzById(Long quizzId) {
+        return Uni.createFrom().item(() -> (Quizz) Quizz.findById(quizzId))
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 }

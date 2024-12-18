@@ -138,7 +138,7 @@ public class QuizzResource {
                 .replaceWith(Response.noContent().build());
     }
 
-
+    @Transactional
     @POST
     @Path("/{quizzId}/duplicate")
     @Operation(description = "Duplicate a quizz by ID")
@@ -147,7 +147,8 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> duplicateQuizz(@PathParam("quizzId") Long quizzId) {
-        return Uni.createFrom().item(Response.noContent().build());
+        return quizzService.duplicateQuizz(quizzId)
+                .replaceWith(Response.noContent().build());
     }
 
     @PUT

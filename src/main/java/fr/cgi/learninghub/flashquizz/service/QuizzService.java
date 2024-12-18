@@ -1,6 +1,9 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
+import fr.cgi.learninghub.flashquizz.exception.QuizzCreateException;
+import fr.cgi.learninghub.flashquizz.exception.QuizzDuplicateException;
+import fr.cgi.learninghub.flashquizz.exception.QuizzNotFoundException;
 import fr.cgi.learninghub.flashquizz.model.*;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
@@ -10,6 +13,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
 
+@Transactional
 @ApplicationScoped
 public class QuizzService {
 
@@ -18,12 +22,44 @@ public class QuizzService {
     @Inject
     QuizzRepository quizzRepository;
 
-    @Transactional
     public Uni<Quizz> createQuizz(CreateQuizzBody createQuizzBody, String userId) {
         Quizz quizz = new Quizz(createQuizzBody, userId);
 
+        return createQuizz(quizz);
+    }
+
+    public Uni<Quizz> duplicateQuizz(Long quizzId){
+        return this.getQuizzById(quizzId)
+                .chain(quizz -> {
+                    Quizz copy = new Quizz(quizz);
+                    return this.createQuizz(copy);
+                })
+                .onFailure()
+                .recoverWithUni(err -> {
+                    log.error(String.format("[Flashquizz@%s::duplicateQuizz] Failed to duplicate quizz : %s", this.getClass().getSimpleName(), err.getMessage()));
+                    return Uni.createFrom().failure(new QuizzDuplicateException());
+                });
+    }
+
+
+    private Uni<Quizz> getQuizzById(Long quizzId){
+        return quizzRepository.getQuizzById(quizzId)
+                .onFailure()
+                .recoverWithUni(err -> {
+                    log.error(String.format("[Flashquizz@%s::getQuizzById] Failed to get quizz : %s", this.getClass().getSimpleName(), err.getMessage()));
+                    return Uni.createFrom().failure(new QuizzNotFoundException());
+                });
+    }
+
+    private Uni<Quizz> createQuizz(Quizz quizz){
         return quizzRepository.createQuizz(quizz)
                 .onFailure()
-                    .invoke(e -> log.error(String.format("[Flashquizz@%s::createQuizz] Failed to create quizz : %s", this.getClass().getSimpleName(), e.getMessage())));
+                .recoverWithUni(err -> {
+                    log.error(String.format("[Flashquizz@%s::createQuizz] Failed to create quizz : %s", this.getClass().getSimpleName(), err.getMessage()));
+                    return Uni.createFrom().failure(new QuizzCreateException());
+                });
     }
+
+
+
 }
