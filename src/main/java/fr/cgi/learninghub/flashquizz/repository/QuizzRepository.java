@@ -37,11 +37,19 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
     }
 
     public Uni<Quizz> updateQuizz(Quizz oldQuizz, Quizz newQuizz) {
-        return Uni.createFrom().item(() -> oldQuizz.update(newQuizz)).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+        return Uni.createFrom().item(() -> {
+            oldQuizz.update(newQuizz);
+            return oldQuizz;
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
     public Uni<Long> getQuizzCountByFiles(Quizz quizz) {
         return Uni.createFrom().item(() -> Quizz.find(Field.IMAGE, quizz.getImage()).count())
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Boolean> deleteQuizz(Long quizzId){
+        return Uni.createFrom().item( () -> Quizz.deleteById(quizzId))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 

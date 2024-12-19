@@ -62,13 +62,13 @@ public class Quizz extends PanacheEntity {
     }
 
     public Quizz(Quizz quizz) {
-        this.title = quizz.title;
-        this.image = quizz.image;
-        this.isPublic = quizz.isPublic;
-        this.displayRanking = quizz.displayRanking;
-        this.nbOfWinnersDisplayed = quizz.nbOfWinnersDisplayed;
-        this.authorId = quizz.authorId;
-        this.isDeleted = quizz.isDeleted;
+        this.setTitle(quizz.getTitle())
+                .setImage(quizz.getImage())
+                .setPublic(quizz.isPublic())
+                .setDisplayRanking(quizz.getDisplayRanking())
+                .setNbOfWinnersDisplayed(quizz.getNbOfWinnersDisplayed())
+                .setAuthorId(quizz.getAuthorId())
+                .setDeleted(quizz.isDeleted());
     }
 
     public Quizz(){

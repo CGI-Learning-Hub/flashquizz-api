@@ -156,6 +156,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> deleteQuizz(@PathParam("id") Long id) {
-        return Uni.createFrom().item(Response.noContent().build());
+        return quizzService.deleteQuizz(id)
+                .replaceWith(Response.noContent().build());
     }
 }
