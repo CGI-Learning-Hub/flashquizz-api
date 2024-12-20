@@ -1,0 +1,137 @@
+package fr.cgi.learninghub.flashquizz.entities;
+
+import fr.cgi.learninghub.flashquizz.enums.QuestionType;
+import fr.cgi.learninghub.flashquizz.model.CreateQuestionBody;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+@Entity
+@Table(name = "question")
+public class Question extends PanacheEntity {
+
+    @Column(name = "title", nullable = false)
+    private String title;
+
+    @Column(name = "order_num", nullable = false)
+    private Long orderNum;
+
+    @Column(name = "type", nullable = false)
+    private QuestionType type;
+
+    @Column(name = "time", nullable = false)
+    private Long time;
+
+    @Column(name = "poll", nullable = false)
+    private Boolean poll;
+
+    @Column(name = "points", nullable = false)
+    private Boolean points;
+
+    @Column(name = "question_text", nullable = false)
+    private String questionText;
+
+    @Column(name = "media")
+    private String media;
+
+    @ManyToOne
+    @JoinColumn(name = "quizz_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Quizz quizz;
+
+    public Question(CreateQuestionBody questionBody, Quizz quizz) {
+        this.title = questionBody.getTitle();
+        this.orderNum = questionBody.getOrderNum();
+        this.type = questionBody.getType();
+        this.time = questionBody.getTime();
+        this.poll = questionBody.isPoll();
+        this.points = questionBody.isPoints();
+        this.questionText = questionBody.getQuestionText();
+        this.media = questionBody.getMedia();
+        this.quizz = quizz;
+    }
+
+    public Question() {}
+
+    public String getTitle() {
+        return title;
+    }
+
+    public Long getOrderNum() {
+        return orderNum;
+    }
+
+    public QuestionType getType() {
+        return type;
+    }
+
+    public Long getTime() {
+        return time;
+    }
+
+    public Boolean isPoll() {
+        return poll;
+    }
+
+    public Boolean isPoints() {
+        return points;
+    }
+
+    public String getQuestionText() {
+        return questionText;
+    }
+
+    public String getMedia() {
+        return media;
+    }
+
+    public Quizz getQuizz() {
+        return quizz;
+    }
+
+    public Question setTitle(String title) {
+        this.title = title;
+        return this;
+    }
+
+    public Question setOrderNum(Long orderNum) {
+        this.orderNum = orderNum;
+        return this;
+    }
+
+    public Question setType(QuestionType type) {
+        this.type = type;
+        return this;
+    }
+
+    public Question setTime(Long time) {
+        this.time = time;
+        return this;
+    }
+
+    public Question setIsPoll(Boolean poll) {
+        this.poll = poll;
+        return this;
+    }
+
+    public Question setIsPoints(Boolean points) {
+        this.points = points;
+        return this;
+    }
+
+    public Question setQuestionText(String questionText) {
+        this.questionText = questionText;
+        return this;
+    }
+
+    public Question setMedia(String media) {
+        this.media = media;
+        return this;
+    }
+
+    public Question setQuizz(Quizz quizz) {
+        this.quizz = quizz;
+        return this;
+    }
+}

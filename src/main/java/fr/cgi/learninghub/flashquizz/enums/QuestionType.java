@@ -24,5 +24,4 @@ public enum QuestionType {
                 .filter(questionType -> questionType.getValue().equals(value))
                 .findFirst().orElse(null);
     }
-
 }

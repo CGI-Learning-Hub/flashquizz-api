@@ -2,12 +2,12 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 
 import fr.cgi.learninghub.flashquizz.constant.Token;
-import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
-import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
+import fr.cgi.learninghub.flashquizz.constants.Field;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
-import fr.cgi.learninghub.flashquizz.model.ResponseQuizz;
+import fr.cgi.learninghub.flashquizz.model.ResponseHomeQuizz;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import io.quarkus.security.Authenticated;
+import io.quarkus.security.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -28,9 +28,6 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jboss.logging.Logger;
 
 
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
 import java.util.Optional;
 
 
@@ -56,34 +53,26 @@ public class QuizzResource {
     @Inject
     JsonWebToken jwt;
 
-
+    @Transactional
     @GET
     @Operation(description = "Retrieve my quizz")
     @APIResponse(responseCode = "200",
             description = "Quizz found successfully",
             content = @Content(mediaType = "application/json",
-                schema = @Schema(implementation = ResponseQuizz.class,type = SchemaType.ARRAY)))
+                schema = @Schema(implementation = ResponseHomeQuizz.class,type = SchemaType.ARRAY)))
     @APIResponse(responseCode = "400",
             description = "Bad Request")
     @APIResponse(responseCode = "401",
             description = "Unauthorized")
     @APIResponse(responseCode = "500",
             description = "Internal Server Error")
-    public Uni<List<ResponseQuizz>> list() {
-        ResponseQuizz mockQuizz = new ResponseQuizz();
-        mockQuizz.setId(10L);
-        mockQuizz.setTitle("Mon quizz");
-        mockQuizz.setImage("https://monquizz.png");
-        mockQuizz.setPublic(true);
-        mockQuizz.setDisplayRanking(DisplayRanking.NEVER);
-        mockQuizz.setNbOfWinnersDisplayed(NbOfWinnersDisplayed.THREE);
-        mockQuizz.setCreationDate(new Date());
-        mockQuizz.setModificationDate(new Date());
-        mockQuizz.setAuthorId("2fc19a19-9bcc-44f8-aa5c-0e3d38821a5f");
-
-
-        List<ResponseQuizz> mockList = Collections.singletonList(mockQuizz);
-        return Uni.createFrom().item(mockList);
+    public Uni<Response> list(@QueryParam(Field.DELETED) Boolean deleted, @QueryParam(Field.SEARCH) String search, @QueryParam(Field.PAGE) @DefaultValue("0") int page, @QueryParam(Field.LIMIT) @DefaultValue("12") int limit) {
+        String userId = jwt.getClaim(Field.SUB);
+        if (userId.isEmpty()) {
+            return Uni.createFrom().failure(new UnauthorizedException());
+        }
+        return quizzService.getAllQuizz(deleted, search, page, limit, userId)
+            .map(quizzes -> Response.ok(quizzes).build());
     }
 
     @GET
@@ -92,23 +81,13 @@ public class QuizzResource {
     @APIResponse(responseCode = "200",
             description = "Successful operation",
             content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ResponseQuizz.class)))
+                    schema = @Schema(implementation = ResponseHomeQuizz.class)))
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<ResponseQuizz> getQuizzById(@PathParam("id") Long id) {
-        ResponseQuizz mockQuizz = new ResponseQuizz();
-        mockQuizz.setId(id);
-        mockQuizz.setTitle("Mon quizz");
-        mockQuizz.setImage("https://monquizz.png");
-        mockQuizz.setPublic(true);
-        mockQuizz.setDisplayRanking(DisplayRanking.NEVER);
-        mockQuizz.setNbOfWinnersDisplayed(NbOfWinnersDisplayed.THREE);
-        mockQuizz.setCreationDate(new Date());
-        mockQuizz.setModificationDate(new Date());
-        mockQuizz.setAuthorId("2fc19a19-9bcc-44f8-aa5c-0e3d38821a5f");
+    public void getQuizzById(@PathParam(Field.ID) Long id) {
 
-        return Uni.createFrom().item(mockQuizz);
+        return ;
     }
 
     @Transactional
@@ -127,11 +106,7 @@ public class QuizzResource {
         Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
 
         if (userId.isEmpty()) {
-            return Uni.createFrom().item(
-                    Response.status(Response.Status.UNAUTHORIZED)
-                            .entity("Missing or invalid user identifier in token")
-                            .build()
-            );
+            return Uni.createFrom().failure(new UnauthorizedException());
         }
 
         return quizzService.createQuizz(createQuizzBody, userId.get())
@@ -159,7 +134,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     @Consumes(MediaType.APPLICATION_JSON)
-    public Uni<Response> updateQuizz(@PathParam("id") Long id, @Valid ResponseQuizz updatedQuizz) {
+    public Uni<Response> updateQuizz(@PathParam("id") Long id, @Valid ResponseHomeQuizz updatedQuizz) {
         return Uni.createFrom().item(Response.noContent().build());
     }
 

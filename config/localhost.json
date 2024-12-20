@@ -5,7 +5,7 @@
   "defaultSignatureAlgorithm": "RS256",
   "revokeRefreshToken": false,
   "refreshTokenMaxReuse": 0,
-  "accessTokenLifespan": 300,
+  "accessTokenLifespan": 2592000,
   "accessTokenLifespanForImplicitFlow": 900,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
@@ -496,7 +496,7 @@
     {
       "id": "d97912f4-c0c7-4e26-be4c-c7d23a476918",
       "createdTimestamp": 1719318319552,
-      "username": "1fa9ecfc-37c3-42a8-9bc9-77dd8dfdc452",
+      "username": "julie.devost",
       "enabled": true,
       "totp": false,
       "emailVerified": false,
@@ -527,7 +527,7 @@
     {
       "id": "d97912f4-c0c7-4e26-be4c-c7d23a476946",
       "createdTimestamp": 1719318319552,
-      "username": "e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d",
+      "username": "compte.admin",
       "enabled": true,
       "totp": false,
       "emailVerified": false,

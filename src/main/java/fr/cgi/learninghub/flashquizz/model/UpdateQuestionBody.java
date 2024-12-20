@@ -15,9 +15,9 @@ public class UpdateQuestionBody {
     @NotNull
     private QuestionType type;
 
-    @JsonProperty("order")
+    @JsonProperty("order_num")
     @NotNull
-    private int order;
+    private int orderNum;
 
     @JsonProperty("time")
     @NotNull
@@ -51,12 +51,12 @@ public class UpdateQuestionBody {
     }
 
     @NotNull
-    public int getOrder() {
-        return order;
+    public int getOrderNum() {
+        return orderNum;
     }
 
-    public UpdateQuestionBody setOrder(@NotNull int order) {
-        this.order = order;
+    public UpdateQuestionBody setOrderNum(@NotNull int orderNum) {
+        this.orderNum = orderNum;
         return this;
     }
 

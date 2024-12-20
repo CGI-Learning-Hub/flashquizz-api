@@ -13,6 +13,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
 
+import java.util.List;
+
 @Transactional
 @ApplicationScoped
 public class QuizzService {
@@ -60,6 +62,13 @@ public class QuizzService {
                 });
     }
 
-
-
+    @Transactional
+    public Uni<List<ResponseHomeQuizz>> getAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
+        return quizzRepository.listAllQuizz(deleted, search, page, limit, userId)
+            .onFailure()
+            .recoverWithUni(err -> {
+                log.error(String.format("[Flashquizz@%s::getAllQuizz] Failed to get all quizz : %s", this.getClass().getSimpleName(), err.getMessage()));
+                return Uni.createFrom().failure(new QuizzNotFoundException());
+            });
+    }
 }

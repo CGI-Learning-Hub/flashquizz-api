@@ -9,6 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "quizz")
@@ -44,6 +45,9 @@ public class Quizz extends PanacheEntity {
 
     @Column(name = "deleted", nullable = false)
     private boolean isDeleted;
+
+    @OneToMany(mappedBy = "quizz", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Question> questions;
 
     public Quizz(CreateQuizzBody createQuizzBody, String userId){
         setTitle(createQuizzBody.getTitle())
@@ -147,6 +151,15 @@ public class Quizz extends PanacheEntity {
 
     public Quizz setDeleted(boolean deleted) {
         isDeleted = deleted;
+        return this;
+    }
+
+    public List<Question> getQuestions() {
+        return questions;
+    }
+
+    public Quizz setQuestions(List<Question> questions) {
+        this.questions = questions;
         return this;
     }
 }

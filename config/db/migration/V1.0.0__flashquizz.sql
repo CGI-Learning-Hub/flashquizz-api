@@ -1,5 +1,21 @@
 
+    create sequence question_SEQ start with 1 increment by 50;
+
     create sequence quizz_SEQ start with 1 increment by 50;
+
+    create table question (
+        points boolean not null,
+        poll boolean not null,
+        type smallint not null check (type between 0 and 3),
+        id bigint not null,
+        order_num bigint not null,
+        quizz_id bigint not null,
+        time bigint not null,
+        media varchar(255),
+        question_text varchar(255) not null,
+        title varchar(255) not null,
+        primary key (id)
+    );
 
     create table quizz (
         deleted boolean not null,
@@ -14,3 +30,9 @@
         title varchar(255) not null,
         primary key (id)
     );
+
+    alter table if exists question 
+       add constraint FKhr4c9mew80p18e985m58llxov 
+       foreign key (quizz_id) 
+       references quizz 
+       on delete cascade;

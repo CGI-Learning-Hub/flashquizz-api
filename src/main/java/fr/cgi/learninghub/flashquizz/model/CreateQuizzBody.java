@@ -27,12 +27,12 @@ public class CreateQuizzBody {
     @NotNull
     private boolean isPublic;
 
-    @RestForm("display_ranking")
+    @RestForm("displayRanking")
     @PartType("text/plain")
     @NotNull
     private DisplayRanking displayRanking;
 
-    @RestForm("nb_winners_displayed")
+    @RestForm("nbOfWinnersDisplayed")
     @PartType("text/plain")
     @NotNull
     private NbOfWinnersDisplayed nbOfWinnersDisplayed;

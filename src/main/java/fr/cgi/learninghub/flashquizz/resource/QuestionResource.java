@@ -54,7 +54,7 @@ public class QuestionResource {
         ResponseQuestion mockQuestion = new ResponseQuestion();
         mockQuestion.setId(1L);
         mockQuestion.setType(QuestionType.UNIQUE);
-        mockQuestion.setOrder(1);
+        mockQuestion.setOrderNum(1);
         mockQuestion.setTitle("Ma première Questions");
         mockQuestion.setTime(0);
         mockQuestion.setPoll(true);
@@ -87,7 +87,7 @@ public class QuestionResource {
         ResponseQuestion mockQuestion = new ResponseQuestion();
         mockQuestion.setId(questionId);
         mockQuestion.setType(QuestionType.UNIQUE);
-        mockQuestion.setOrder(1);
+        mockQuestion.setOrderNum(1);
         mockQuestion.setTitle("Ma première Questions");
         mockQuestion.setTime(0);
         mockQuestion.setPoll(true);

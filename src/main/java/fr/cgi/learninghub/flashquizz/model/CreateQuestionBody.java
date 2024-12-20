@@ -14,9 +14,9 @@ public class CreateQuestionBody {
     @NotNull
     private QuestionType type;
 
-    @JsonProperty("order")
+    @JsonProperty("order_num")
     @NotNull
-    private Long order;
+    private Long orderNum;
 
     @JsonProperty("time")
     @NotNull
@@ -56,12 +56,12 @@ public class CreateQuestionBody {
         return this;
     }
 
-    public @NotNull Long getOrder() {
-        return order;
+    public @NotNull Long getOrderNum() {
+        return orderNum;
     }
 
-    public CreateQuestionBody setOrder(@NotNull Long order) {
-        this.order = order;
+    public CreateQuestionBody setOrderNum(@NotNull Long orderNum) {
+        this.orderNum = orderNum;
         return this;
     }
 
