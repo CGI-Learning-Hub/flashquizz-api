@@ -1,5 +1,6 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
@@ -47,6 +48,7 @@ public class Quizz extends PanacheEntity {
     private boolean isDeleted;
 
     @OneToMany(mappedBy = "quizz", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Question> questions;
 
     public Quizz(CreateQuizzBody createQuizzBody, String userId){

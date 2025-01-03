@@ -1,6 +1,5 @@
 package fr.cgi.learninghub.flashquizz.model;
 
-
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;

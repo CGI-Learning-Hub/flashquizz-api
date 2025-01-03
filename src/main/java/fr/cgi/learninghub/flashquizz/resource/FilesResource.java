@@ -1,6 +1,6 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
-import fr.cgi.learninghub.flashquizz.constants.Field;
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.exception.FileDownloadException;
 import fr.cgi.learninghub.flashquizz.exception.FileNotFoundException;
 import fr.cgi.learninghub.flashquizz.repository.FileStorage;

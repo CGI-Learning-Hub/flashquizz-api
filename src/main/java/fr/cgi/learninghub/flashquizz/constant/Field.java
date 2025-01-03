@@ -1,4 +1,4 @@
-package fr.cgi.learninghub.flashquizz.constants;
+package fr.cgi.learninghub.flashquizz.constant;
 
 public class Field {
     public static final String ID = "id";

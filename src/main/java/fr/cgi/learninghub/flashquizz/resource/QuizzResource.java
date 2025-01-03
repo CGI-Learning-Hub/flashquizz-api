@@ -2,13 +2,15 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 
 import fr.cgi.learninghub.flashquizz.constant.Token;
-import fr.cgi.learninghub.flashquizz.constants.Field;
+import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.exception.QuizzNotFoundException;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
 import fr.cgi.learninghub.flashquizz.model.ResponseHomeQuizz;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -85,9 +87,16 @@ public class QuizzResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public void getQuizzById(@PathParam(Field.ID) Long id) {
-
-        return ;
+    public Uni<Response> getQuizzById(@PathParam(Field.ID) Long id) {
+        String userId = jwt.getClaim(Field.SUB);
+        if (userId.isEmpty()) {
+            return Uni.createFrom().failure(new UnauthorizedException());
+        }
+        return Uni.createFrom().item(() -> id)
+                .runSubscriptionOn(Infrastructure.getDefaultExecutor())
+                .flatMap(quizzService::getQuizzById)
+                .onItem().ifNotNull().transform(quizz -> Response.ok(quizz).build())
+                .onItem().ifNull().failWith(new QuizzNotFoundException());
     }
 
     @Transactional

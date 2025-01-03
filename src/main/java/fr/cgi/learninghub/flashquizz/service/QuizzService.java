@@ -43,8 +43,8 @@ public class QuizzService {
                 });
     }
 
-
-    private Uni<Quizz> getQuizzById(Long quizzId){
+    @Transactional
+    public Uni<Quizz> getQuizzById(Long quizzId){
         return quizzRepository.getQuizzById(quizzId)
                 .onFailure()
                 .recoverWithUni(err -> {
