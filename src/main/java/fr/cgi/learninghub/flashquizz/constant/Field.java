@@ -8,6 +8,8 @@ public class Field {
     public static final String SEARCH = "search";
     public static final String SUB = "sub";
     public static final String USER_ID = "userId";
+    public static final String QUIZZ_ID = "quizzId";
+    public static final String IMAGE = "image";
     public static final String KEYWORD = "keyword";
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
 

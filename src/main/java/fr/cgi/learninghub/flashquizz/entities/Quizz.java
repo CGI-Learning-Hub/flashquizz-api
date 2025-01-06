@@ -164,4 +164,15 @@ public class Quizz extends PanacheEntity {
         this.questions = questions;
         return this;
     }
+
+    public Quizz update(Quizz newQuizz) {
+        this.setTitle(newQuizz.getTitle())
+                .setImage(newQuizz.getImage())
+                .setPublic(newQuizz.isPublic())
+                .setDisplayRanking(newQuizz.getDisplayRanking())
+                .setNbOfWinnersDisplayed(newQuizz.getNbOfWinnersDisplayed())
+                .setAuthorId(newQuizz.getAuthorId())
+                .setDeleted(newQuizz.isDeleted());
+        return this;
+    }
 }

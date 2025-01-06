@@ -17,11 +17,12 @@ import java.util.Arrays;
 import java.util.List;
 
 @ApplicationScoped
+@Transactional
 public class QuizzRepository implements PanacheRepository<Quizz> {
 
     private static final Logger log = Logger.getLogger(QuizzResource.class);
 
-    @Transactional
+
     public Uni<Quizz> createQuizz(Quizz quizz) {
         return Uni.createFrom().item(() -> {
             persistAndFlush(quizz);
@@ -29,9 +30,18 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
-    @Transactional
+
     public Uni<Quizz> getQuizzById(Long quizzId) {
         return Uni.createFrom().item(() -> (Quizz) Quizz.findById(quizzId))
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Quizz> updateQuizz(Quizz oldQuizz, Quizz newQuizz) {
+        return Uni.createFrom().item(() -> oldQuizz.update(newQuizz)).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Long> getQuizzCountByFiles(Quizz quizz) {
+        return Uni.createFrom().item(() -> Quizz.find(Field.IMAGE, quizz.getImage()).count())
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 

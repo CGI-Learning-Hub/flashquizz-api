@@ -43,6 +43,7 @@ import java.util.Optional;
                 description = "This API is used to manage quizz"
         )
 )
+@Transactional
 @Authenticated
 @RequestScoped
 public class QuizzResource {
@@ -99,7 +100,6 @@ public class QuizzResource {
                 .onItem().ifNull().failWith(new QuizzNotFoundException());
     }
 
-    @Transactional
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Operation(summary = "Create a quizz", description = "Create a quizz")
@@ -122,7 +122,6 @@ public class QuizzResource {
                 .replaceWith(Response.noContent().build());
     }
 
-    @Transactional
     @POST
     @Path("/{quizzId}/duplicate")
     @Operation(description = "Duplicate a quizz by ID")
@@ -130,7 +129,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> duplicateQuizz(@PathParam("quizzId") Long quizzId) {
+    public Uni<Response> duplicateQuizz(@PathParam(Field.QUIZZ_ID) Long quizzId) {
         return quizzService.duplicateQuizz(quizzId)
                 .replaceWith(Response.noContent().build());
     }
@@ -142,9 +141,10 @@ public class QuizzResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    @Consumes(MediaType.APPLICATION_JSON)
-    public Uni<Response> updateQuizz(@PathParam("id") Long id, @Valid ResponseHomeQuizz updatedQuizz) {
-        return Uni.createFrom().item(Response.noContent().build());
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    public Uni<Response> updateQuizz(@PathParam(Field.ID) Long id, @Valid CreateQuizzBody updatedQuizzBody) {
+        return quizzService.updateQuizz(id, updatedQuizzBody)
+                .replaceWith(Response.noContent().build());
     }
 
 
