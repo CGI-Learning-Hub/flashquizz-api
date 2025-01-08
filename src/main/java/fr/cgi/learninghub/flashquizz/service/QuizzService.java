@@ -51,14 +51,12 @@ public class QuizzService {
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "updateQuizz", "Failed to update quizz", err, new QuizzUpdateException()));
     }
 
-    public Uni<Void> deleteQuizz(Long quizzId){
+    public Uni<Void> deleteQuizz(Long quizzId) {
         return this.getQuizzById(quizzId)
-                .chain(quizz -> {
-                        deleteFileIfNoDuplicate(quizz).chain(() -> deleteQuizzEntity(quizzId));
-
-                    return Uni.createFrom().voidItem();
-                })
-                .replaceWithVoid()
+                .chain(quizz ->
+                        deleteFileIfNoDuplicate(quizz)
+                                .chain(() -> deleteQuizzEntity(quizzId))
+                )
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(
                         this.getClass().getSimpleName(),
@@ -74,8 +72,14 @@ public class QuizzService {
                     oldQuizz.setDeleted(updatedQuizzBody.getDeleted());
                     return quizzRepository.updateQuizz(oldQuizz, oldQuizz);
                 })
-                .onItem().ifNull().failWith(QuizzUpdateException::new)
-                .replaceWithVoid();
+                .replaceWithVoid()
+                .onFailure()
+                .recoverWithUni(err -> LogHelper.handleFailure(
+                        this.getClass().getSimpleName(),
+                        "moveQuizzToTrash",
+                        String.format("Failed to move quizz %d in trash", id),
+                        err,
+                        new QuizzUpdateException()));
     }
 
     private Uni<Void> deleteQuizzEntity(Long quizzId) {
@@ -102,8 +106,10 @@ public class QuizzService {
     }
 
     private Uni<Void> deleteFileIfNoDuplicate(Quizz quizz){
+        log.info("Delete file quizz " + quizz.getImage());
         return quizzRepository.getQuizzCountByFiles(quizz)
                 .invoke(count -> {
+                    log.info(count);
                     if(count == 1){ // quizz image file is only used once we can safely delete it
                         filesService.deleteFile(quizz.getImage());
                     }

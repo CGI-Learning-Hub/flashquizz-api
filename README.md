@@ -79,7 +79,7 @@ curl -X POST \
 -H "Content-Type: application/x-www-form-urlencoded" \
 -d "client_id=flashquizz" \
 -d "client_secret=A48tbgcY9VyKxuS5OrhMR1sWl5UJCIzS" \
--d "username=e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d" \
+-d "username=compte.admin" \
 -d "password=password" \
 -d "scope=openid" \
 -d "grant_type=password" \
