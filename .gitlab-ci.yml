@@ -1,4 +1,4 @@
-stages: [check, package, test, build]
+stages: [check, package, test, build, deploy]
 
 include:
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-sonarqube-analysis@1.9.3
@@ -26,3 +26,17 @@ include:
         - quarkus-native-build
         - quarkus-unit-tests
         - quarkus-native-integration-tests
+
+deploy:
+  image:
+    name: bitnami/kubectl:1.30.2
+    entrypoint: [ '' ]
+  stage: deploy
+  needs:
+    - quarkus-build-docker-image
+  only:
+    - dev
+  before_script:
+    - echo "$KUBE_CONFIG_DEV" | base64 -d > kubeconfig
+  script:
+    - kubectl --kubeconfig kubeconfig rollout restart deployment.apps/flashquizz-api -n flashquizz
