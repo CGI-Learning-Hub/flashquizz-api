@@ -1,0 +1,28 @@
+stages: [check, package, test, build]
+
+include:
+  - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-sonarqube-analysis@1.9.3
+    inputs:
+      stage: check
+  - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-native-build@1.9.3
+    inputs:
+      stage: package
+      dependencies:
+        - quarkus-sonarqube-analysis
+  - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-unit-tests@1.9.3
+    inputs:
+      stage: test
+  - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-native-integration-tests@1.9.3
+    inputs:
+      stage: test
+      dependencies:
+        - quarkus-native-build
+  - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-build-docker-image@1.9.3
+    inputs:
+      stage: build
+      artifacts:
+        - "target/kubernetes"
+      dependencies:
+        - quarkus-native-build
+        - quarkus-unit-tests
+        - quarkus-native-integration-tests
