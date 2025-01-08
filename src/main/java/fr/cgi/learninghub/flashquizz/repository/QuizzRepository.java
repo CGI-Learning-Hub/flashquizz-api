@@ -44,7 +44,6 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
     }
 
     public Uni<Long> getQuizzCountByFiles(Quizz quizz) {
-        log.info("GET QUIZZ COUNT" + quizz.getImage());
         return Uni.createFrom().item(() -> Quizz.find(Field.IMAGE, quizz.getImage()).count())
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }

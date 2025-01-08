@@ -106,7 +106,6 @@ public class QuizzService {
     }
 
     private Uni<Void> deleteFileIfNoDuplicate(Quizz quizz){
-        log.info("Delete file quizz " + quizz.getImage());
         return quizzRepository.getQuizzCountByFiles(quizz)
                 .invoke(count -> {
                     log.info(count);
