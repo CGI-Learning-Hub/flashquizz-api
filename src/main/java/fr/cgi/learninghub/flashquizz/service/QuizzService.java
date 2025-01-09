@@ -7,6 +7,7 @@ import fr.cgi.learninghub.flashquizz.model.*;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.unchecked.Unchecked;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -43,20 +44,22 @@ public class QuizzService {
 
     public Uni<Quizz> updateQuizz(Long quizzId, CreateQuizzBody updateQuizzBody) {
         return this.getQuizzById(quizzId)
-                .chain(oldQuizz ->
-                        deleteFileIfNoDuplicate(oldQuizz)
-                                .chain(() -> updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId())))
-                )
+                .chain(oldQuizz -> {
+                    if (updateQuizzBody.getImage() != null) {
+                        return deleteFileIfNoDuplicate(oldQuizz)
+                                .chain(() -> updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId())));
+                    } else {
+                        return updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId()));
+                    }
+                })
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "updateQuizz", "Failed to update quizz", err, new QuizzUpdateException()));
     }
 
     public Uni<Void> deleteQuizz(Long quizzId) {
         return this.getQuizzById(quizzId)
-                .chain(quizz ->
-                        deleteFileIfNoDuplicate(quizz)
-                                .chain(() -> deleteQuizzEntity(quizzId))
-                )
+                .chain(this::deleteFileIfNoDuplicate)
+                .chain(() -> deleteQuizzEntity(quizzId))
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(
                         this.getClass().getSimpleName(),
@@ -84,11 +87,12 @@ public class QuizzService {
 
     private Uni<Void> deleteQuizzEntity(Long quizzId) {
         return quizzRepository.deleteQuizz(quizzId)
-                .invoke(wasSucessfull -> {
-                    if(!wasSucessfull){
+                .chain(Unchecked.function(wasSuccessfull -> {
+                    if(!wasSuccessfull){
                         throw new QuizzDeleteException();
                     }
-                })
+                    return Uni.createFrom().voidItem();
+                }))
                 .replaceWithVoid()
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(
@@ -107,16 +111,12 @@ public class QuizzService {
 
     private Uni<Void> deleteFileIfNoDuplicate(Quizz quizz){
         return quizzRepository.getQuizzCountByFiles(quizz)
-                .invoke(count -> {
-                    log.info(count);
-                    if(count == 1){ // quizz image file is only used once we can safely delete it
-                        filesService.deleteFile(quizz.getImage());
-                    }
-                })
+                .chain(count -> filesService.deleteFile(count, quizz.getImage()))
                 .replaceWithVoid()
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "deleteFileIfNoDuplicate", "Failed to delete ImageFile", err, new FileDeleteException()));
     }
+
 
     public Uni<Quizz> getQuizzById(Long quizzId){
         return quizzRepository.getQuizzById(quizzId)

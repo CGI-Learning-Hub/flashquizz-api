@@ -53,7 +53,11 @@ public class Quizz extends PanacheEntity {
 
     public Quizz(CreateQuizzBody createQuizzBody, String userId){
         setTitle(createQuizzBody.getTitle())
-            .setImage(createQuizzBody.getImageMetadata().getFileId())
+            .setImage(
+                createQuizzBody.getImageMetadata() != null && createQuizzBody.getImageMetadata().getFileId() != null
+                    ? createQuizzBody.getImageMetadata().getFileId()
+                    : null
+            )
             .setPublic(createQuizzBody.isPublic())
             .setDisplayRanking(createQuizzBody.getDisplayRanking())
             .setNbOfWinnersDisplayed(createQuizzBody.getNbOfWinnersDisplayed())
@@ -167,12 +171,14 @@ public class Quizz extends PanacheEntity {
 
     public Quizz update(Quizz newQuizz) {
         this.setTitle(newQuizz.getTitle())
-                .setImage(newQuizz.getImage())
                 .setPublic(newQuizz.isPublic())
                 .setDisplayRanking(newQuizz.getDisplayRanking())
                 .setNbOfWinnersDisplayed(newQuizz.getNbOfWinnersDisplayed())
                 .setAuthorId(newQuizz.getAuthorId())
                 .setDeleted(newQuizz.isDeleted());
+        if (newQuizz.getImage() != null) {
+            this.setImage(newQuizz.getImage());
+        }
         return this;
     }
 }
