@@ -16,7 +16,7 @@
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.2.5</surefire-plugin.version>
         <request.tracer.version>1.1.0</request.tracer.version>
-        <sonar.projectKey>CGI_app-flashquizz_flashquizz-api_122ac0d6-6236-4da8-ac7f-4730a503f0ea</sonar.projectKey>
+        <sonar.projectKey>CGI_app-flashquizz_flashquizz-api_6fdc03d2-ccf3-4f98-ac66-6bcf82676603</sonar.projectKey>
         <sonar.projectName>flahsquizz-api</sonar.projectName>
         <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
         <sonar.dependencyCheck.htmlReportPath>./target/dependency-check-report.html
