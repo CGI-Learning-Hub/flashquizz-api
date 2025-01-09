@@ -496,7 +496,7 @@
     {
       "id": "d97912f4-c0c7-4e26-be4c-c7d23a476918",
       "createdTimestamp": 1719318319552,
-      "username": "julie.devost",
+      "username": "1fa9ecfc-37c3-42a8-9bc9-77dd8dfdc452",
       "enabled": true,
       "totp": false,
       "emailVerified": false,
@@ -527,7 +527,7 @@
     {
       "id": "d97912f4-c0c7-4e26-be4c-c7d23a476946",
       "createdTimestamp": 1719318319552,
-      "username": "compte.admin",
+      "username": "e77e6d72-c7c1-4f51-ba1d-dbaa81abec9d",
       "enabled": true,
       "totp": false,
       "emailVerified": false,

@@ -496,7 +496,7 @@
     {
       "id": "48cb2aac-c340-4cbb-9a16-b136ed189c61",
       "createdTimestamp": 1719318319552,
-      "username": "compte.test",
+      "username": "60a2752b-57ec-4590-ab0e-18ab8d5c6f46",
       "enabled": true,
       "totp": false,
       "emailVerified": false,
@@ -527,7 +527,7 @@
     {
       "id": "8993f932-fe1e-44c7-9d4e-9d0b06fc4190",
       "createdTimestamp": 1719318319552,
-      "username": "compte.test2",
+      "username": "7a4d63bf-9a96-4590-b134-d03bfa81319a",
       "enabled": true,
       "totp": false,
       "emailVerified": false,
