@@ -4,22 +4,30 @@ include:
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-sonarqube-analysis@1.9.3
     inputs:
       stage: check
+      only:
+        - testdeploy
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-native-build@1.9.3
     inputs:
       stage: package
       dependencies:
         - quarkus-sonarqube-analysis
+      only:
+        - testdeploy
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-unit-tests@1.9.3
     inputs:
       stage: test
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-native-integration-tests@1.9.3
     inputs:
       stage: test
+      only:
+        - testdeploy
       dependencies:
         - quarkus-native-build
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-build-docker-image@1.9.3
     inputs:
       stage: build
+      only:
+        - testdeploy
       artifacts:
         - "target/kubernetes"
       dependencies:
@@ -36,6 +44,7 @@ deploy:
     - quarkus-build-docker-image
   only:
     - dev
+    - testdeploy
   before_script:
     - echo "$KUBE_CONFIG_DEV" | base64 -d > kubeconfig
   script:
