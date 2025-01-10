@@ -16,11 +16,18 @@ public class FileMetadata {
         this.contentType = contentType;
     }
 
-    public FileMetadata(FileUpload file){
-        this.fileId = file.uploadedFile().getFileName().toString();
-        this.filename = file.fileName();
-        this.fileSize = file.size();
-        this.contentType = file.contentType();
+    public FileMetadata(FileUpload file) {
+        if (file != null) {
+            this.fileId = file.uploadedFile().getFileName().toString();
+            this.filename = file.fileName();
+            this.fileSize = file.size();
+            this.contentType = file.contentType();
+        } else {
+            this.fileId = null;
+            this.filename = null;
+            this.fileSize = 0L;
+            this.contentType = null;
+        }
     }
 
     public String getFileId() {

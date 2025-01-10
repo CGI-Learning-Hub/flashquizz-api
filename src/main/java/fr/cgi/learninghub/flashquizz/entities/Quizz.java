@@ -53,7 +53,11 @@ public class Quizz extends PanacheEntity {
 
     public Quizz(CreateQuizzBody createQuizzBody, String userId){
         setTitle(createQuizzBody.getTitle())
-            .setImage(createQuizzBody.getImageMetadata().getFileId())
+            .setImage(
+                createQuizzBody.getImageMetadata() != null && createQuizzBody.getImageMetadata().getFileId() != null
+                    ? createQuizzBody.getImageMetadata().getFileId()
+                    : null
+            )
             .setPublic(createQuizzBody.isPublic())
             .setDisplayRanking(createQuizzBody.getDisplayRanking())
             .setNbOfWinnersDisplayed(createQuizzBody.getNbOfWinnersDisplayed())
@@ -62,13 +66,13 @@ public class Quizz extends PanacheEntity {
     }
 
     public Quizz(Quizz quizz) {
-        this.title = quizz.title;
-        this.image = quizz.image;
-        this.isPublic = quizz.isPublic;
-        this.displayRanking = quizz.displayRanking;
-        this.nbOfWinnersDisplayed = quizz.nbOfWinnersDisplayed;
-        this.authorId = quizz.authorId;
-        this.isDeleted = quizz.isDeleted;
+        this.setTitle(quizz.getTitle())
+                .setImage(quizz.getImage())
+                .setPublic(quizz.isPublic())
+                .setDisplayRanking(quizz.getDisplayRanking())
+                .setNbOfWinnersDisplayed(quizz.getNbOfWinnersDisplayed())
+                .setAuthorId(quizz.getAuthorId())
+                .setDeleted(quizz.isDeleted());
     }
 
     public Quizz(){
@@ -167,12 +171,14 @@ public class Quizz extends PanacheEntity {
 
     public Quizz update(Quizz newQuizz) {
         this.setTitle(newQuizz.getTitle())
-                .setImage(newQuizz.getImage())
                 .setPublic(newQuizz.isPublic())
                 .setDisplayRanking(newQuizz.getDisplayRanking())
                 .setNbOfWinnersDisplayed(newQuizz.getNbOfWinnersDisplayed())
                 .setAuthorId(newQuizz.getAuthorId())
                 .setDeleted(newQuizz.isDeleted());
+        if (newQuizz.getImage() != null) {
+            this.setImage(newQuizz.getImage());
+        }
         return this;
     }
 }

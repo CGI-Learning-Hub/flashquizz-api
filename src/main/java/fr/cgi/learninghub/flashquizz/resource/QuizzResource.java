@@ -5,6 +5,7 @@ import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.exception.QuizzNotFoundException;
 import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
+import fr.cgi.learninghub.flashquizz.model.QuizzTrashBody;
 import fr.cgi.learninghub.flashquizz.model.ResponseHomeQuizz;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import io.quarkus.security.Authenticated;
@@ -147,6 +148,17 @@ public class QuizzResource {
                 .replaceWith(Response.noContent().build());
     }
 
+    @PATCH
+    @Path("/{id}/trash")
+    @Operation(description = "Move a quizz in trash")
+    @APIResponse(responseCode = "204", description = "No Content")
+    @APIResponse(responseCode = "400", description = "Bad Request")
+    @APIResponse(responseCode = "401", description = "Unauthorized")
+    @APIResponse(responseCode = "500", description = "Internal Server Error")
+    public Uni<Response> updateQuizzBin(@PathParam(Field.ID) Long id, @Valid Boolean deleted) {
+        return quizzService.moveQuizzToTrash(id, deleted)
+                .replaceWith(Response.noContent().build());
+    }
 
     @DELETE
     @Path("/{id}")
@@ -155,7 +167,8 @@ public class QuizzResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> deleteQuizz(@PathParam("id") Long id) {
-        return Uni.createFrom().item(Response.noContent().build());
+    public Uni<Response> deleteQuizz(@PathParam(Field.ID) Long id) {
+        return quizzService.deleteQuizz(id)
+                .replaceWith(Response.noContent().build());
     }
 }

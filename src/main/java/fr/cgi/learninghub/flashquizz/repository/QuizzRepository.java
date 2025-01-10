@@ -37,11 +37,19 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
     }
 
     public Uni<Quizz> updateQuizz(Quizz oldQuizz, Quizz newQuizz) {
-        return Uni.createFrom().item(() -> oldQuizz.update(newQuizz)).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+        return Uni.createFrom().item(() -> {
+            oldQuizz.update(newQuizz);
+            return oldQuizz;
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
     public Uni<Long> getQuizzCountByFiles(Quizz quizz) {
         return Uni.createFrom().item(() -> Quizz.find(Field.IMAGE, quizz.getImage()).count())
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Boolean> deleteQuizz(Long quizzId){
+        return Uni.createFrom().item( () -> Quizz.deleteById(quizzId))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
@@ -50,17 +58,8 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
         Parameters params = Parameters.with(Field.USER_ID, userId);
 
         if (search != null && !search.isEmpty()) {
-            List<String> searchKeywords = Arrays.stream(search.split(" "))
-                    .map(keyword -> "%" + keyword.toLowerCase() + "%")
-                    .toList();
-
-            query += " AND (";
-            for (int i = 0; i < searchKeywords.size(); i++) {
-                if (i > 0) query += " OR ";
-                query += "LOWER(q.title) LIKE :keyword" + i;
-                params = params.and(Field.KEYWORD + i, searchKeywords.get(i));
-            }
-            query += ")";
+            query += " AND LOWER(q.title) LIKE :search";
+            params = params.and(Field.SEARCH, "%" + search.toLowerCase() + "%");
         }
 
         if (deleted != null) {

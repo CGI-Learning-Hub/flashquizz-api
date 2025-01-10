@@ -21,7 +21,10 @@ public class FilesService {
         this.fileStorage = fileStorage;
     }
 
-    public Uni<Void> deleteFile(String fileName) {
+    public Uni<Void> deleteFile(Long count, String fileName) {
+        if (count != 1) {
+            return Uni.createFrom().voidItem(); // file is already used
+        }
         return fileStorage.deleteFromId(fileName)
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(),
@@ -31,5 +34,4 @@ public class FilesService {
                         new FileDeleteException()
                 ));
     }
-
 }
