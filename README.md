@@ -252,12 +252,26 @@ docker inspect <docker_container_id>
 # And search in "NetworkSettings" check "IPAddress"
 IPAddress: 172.18.0.3
 
-
 host: 172.18.0.3
 user: quarkus
 password: quarkus
 database: quarkus
 port: 5432
+```
+
+```bash
+docker exec -ti <docker_container_id> psql -U quarkus -d quarkus
+
+# alternative
+docker exec -ti <docker_container_id> bash
+su postgres
+psql -U quarkus -d quarkus
+
+# list schemas
+\dn
+
+# list tables in schema
+\dt <schema>.*
 ```
 
 ## Add a realm with multitenant
