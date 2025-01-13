@@ -516,7 +516,7 @@
       "disableableCredentialTypes": [],
       "requiredActions": [],
       "realmRoles": [
-        "default-roles-swarm"
+        "default-roles-flashquizz"
       ],
       "clientRoles" : {
         "flashquizz" : [ "game.view", "quizz.view" ]
@@ -547,7 +547,7 @@
       "disableableCredentialTypes": [],
       "requiredActions": [],
       "realmRoles": [
-        "default-roles-swarm"
+        "default-roles-flashquizz"
       ],
       "clientRoles" : {
         "flashquizz" : [ "game.gestion", "quizz.gestion" ]

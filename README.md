@@ -104,22 +104,6 @@ Simulation utilisateur ENT dans le keycloak ici :
 
 ## Configuration générale
 
-### Service API ENT
-
-| Propriété                                | Description                                                                                  | Exemple                              |
-|------------------------------------------|----------------------------------------------------------------------------------------------|--------------------------------------|
-| `%dev.quarkus.rest-client.ent-client.url` | L'URL du service API REST de l'ENT utilisée dans l'environnement de développement.            | `http://localhost:8090`              |
-| `app.rest-client.ent-client.username`    | Le nom d'utilisateur pour l'authentification auprès du service API REST.                      | `swarm`                              |
-| `app.rest-client.ent-client.password`    | Le mot de passe associé à l'utilisateur pour l'authentification auprès du service API REST.    | `azerty123`                          |
-
-
-### Autres paramètres
-
-| Propriété           | Description                                                                                      | Exemple                                  |
-|---------------------|--------------------------------------------------------------------------------------------------|------------------------------------------|
-| `host`              | L'URL du service d'hébergement principal de l'application.                                        | `https://swarm.support-ent.fr/`          |
-
-
 ---
 
 ### Remarques
@@ -151,7 +135,7 @@ Pour mettre à jour le realm :
 
 Depuis le container keycloak :
 ```bash
- /opt/keycloak/bin/kc.sh export --dir <import-target> --users realm_file --realm swarm
+ /opt/keycloak/bin/kc.sh export --dir <import-target> --users realm_file --realm flashquizz
 ```
 
 
@@ -228,10 +212,10 @@ You can create a native executable using:
 
 Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
 ```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.additional-build-args=-J-Xmx6g,-march=compatibility
+./mvnw package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.additional-build-args=-J-Xmx6g,-march=compatibility -Dquarkus.native.native-image-xmx=6G
 ```
 
-You can then execute your native executable with: `./target/swarm-api-1.0-SNAPSHOT-runner`
+You can then execute your native executable with: `./target/flashquizz-api-1.0-SNAPSHOT-runner`
 
 If you want to learn more about building native executables, please consult https://quarkus.io/guides/maven-tooling.
 
@@ -258,6 +242,21 @@ user: quarkus
 password: quarkus
 database: quarkus
 port: 5432
+```
+
+```bash
+docker exec -ti <docker_container_id> psql -U quarkus -d quarkus
+
+# alternative
+docker exec -ti <docker_container_id> bash
+su postgres
+psql -U quarkus -d quarkus
+
+# list schemas
+\dn
+
+# list tables in schema
+\dt <schema>.*
 ```
 
 ## Add a realm with multitenant
@@ -292,3 +291,22 @@ Open your DEV UI (localhost:8085) and open **Datasource** in Flyway Panel
 If you don't have sql script in **config/db/migrations**, you can create a new migration file
 
 At start of server, the migration file set up all schemas in database
+
+## Debug / Lancement Native
+
+Lancer d'abord le postgres en local
+
+```bash
+docker-compose up -d
+```
+
+Compiler ensuite le quarkus native et pour l'executer :
+
+```bash
+./target/flashquizz-api-<version>-runner -Dquarkus.config.locations=src/main/resources/application-native-dev.properties
+
+# shortcut
+rm -rf target && ./mvnw package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.additional-build-args=-J-Xmx6g,-march=compatibility -Dquarkus.native.native-image-xmx=4G && ./target/flashquizz-api-1.0-SNAPSHOT-runner  -Dquarkus.config.locations=src/main/resources/application-native-dev.properties
+```
+
+

@@ -23,9 +23,10 @@
      @ActivateRequestContext
      public String resolve(RoutingContext context) {
          String authHeader = context.request().getHeader(Tenant.AUTHORIZATION_HEADER);
+         log.debug("Calling endpoint: " + context.request().path());
 
+         // "public" API will go in this condition since it has no Authorization header or other headers useful for tenant resolver
          if (authHeader == null || !authHeader.startsWith(Tenant.BEARER_PREFIX)) {
-             log.warn(String.format("[Flashquizz@%s::resolve] Missing or invalid Authorization header.", this.getClass().getSimpleName()));
              return null;
          }
 
