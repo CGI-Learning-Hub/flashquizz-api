@@ -54,7 +54,7 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
     }
 
     public Uni<List<ResponseHomeQuizz>> listAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
-        String query = "SELECT DISTINCT q FROM Quizz q WHERE q.authorId = :userId";
+        String query = "SELECT q FROM Quizz q WHERE q.authorId = :userId";
         Parameters params = Parameters.with(Field.USER_ID, userId);
 
         if (search != null && !search.isEmpty()) {
@@ -66,6 +66,8 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
             query += " AND q.isDeleted = :deleted";
             params = params.and(Field.DELETED, deleted);
         }
+
+        query += " ORDER BY q.modificationDate DESC NULLS LAST, q.creationDate DESC, q.id DESC";
 
         PanacheQuery<Quizz> panacheQuery = find(query, params);
         panacheQuery.page(page, limit);
