@@ -24,6 +24,9 @@ public class ResponseHomeQuizz {
     private boolean isDeleted;
 
     @NotNull
+    private boolean isPublic;
+
+    @NotNull
     private int questions;
 
     public ResponseHomeQuizz(Quizz quizz, int questions) {
@@ -77,6 +80,13 @@ public class ResponseHomeQuizz {
 
     public ResponseHomeQuizz setIsDeleted(boolean isDeleted) {
         this.isDeleted = isDeleted;
+        return this;
+    }
+
+    public @NotNull boolean isPublic() { return isPublic; }
+
+    public ResponseHomeQuizz setIsPublic(boolean isPublic) {
+        this.isPublic = isPublic;
         return this;
     }
 
