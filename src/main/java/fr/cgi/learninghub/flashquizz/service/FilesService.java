@@ -1,7 +1,7 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 
-import fr.cgi.learninghub.flashquizz.exception.FileDeleteException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.repository.FileStorage;
 import io.smallrye.mutiny.Uni;

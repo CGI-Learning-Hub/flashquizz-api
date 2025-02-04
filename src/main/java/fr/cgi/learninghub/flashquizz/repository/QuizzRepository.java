@@ -2,7 +2,7 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
-import fr.cgi.learninghub.flashquizz.model.ResponseHomeQuizz;
+import fr.cgi.learninghub.flashquizz.model.quizz.ResponseHomeQuizz;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -13,7 +13,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
 
-import java.util.Arrays;
 import java.util.List;
 
 @ApplicationScoped

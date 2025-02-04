@@ -1,8 +1,9 @@
-package fr.cgi.learninghub.flashquizz.model;
+package fr.cgi.learninghub.flashquizz.model.quizz;
 
 
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
+import fr.cgi.learninghub.flashquizz.model.FileMetadata;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;

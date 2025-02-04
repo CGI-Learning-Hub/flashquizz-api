@@ -1,5 +1,6 @@
-package fr.cgi.learninghub.flashquizz.model;
+package fr.cgi.learninghub.flashquizz.model.question_response;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,21 +14,20 @@ public class CreateResponseBody {
     @NotNull
     private boolean isCorrect;
 
-    public @NotNull String getTitle() {
+    public  String getTitle() {
         return title;
     }
 
-    public CreateResponseBody setTitle(@NotNull String title) {
+    public CreateResponseBody setTitle(String title) {
         this.title = title;
         return this;
     }
-
-    @NotNull
+    @JsonIgnore
     public boolean isCorrect() {
         return isCorrect;
     }
 
-    public CreateResponseBody setCorrect(@NotNull boolean correct) {
+    public CreateResponseBody setCorrect(boolean correct) {
         isCorrect = correct;
         return this;
     }

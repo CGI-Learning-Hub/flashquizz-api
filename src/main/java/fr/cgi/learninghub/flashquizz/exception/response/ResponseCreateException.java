@@ -1,15 +1,14 @@
-package fr.cgi.learninghub.flashquizz.exception;
+package fr.cgi.learninghub.flashquizz.exception.response;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
-
-public class QuizzToTrashException extends WebApplicationException {
+public class ResponseCreateException extends WebApplicationException {
     static final Response DEFAULT_RESPONSE = Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-            .entity("Error putting Quizz to trash")
+            .entity("Error while creating Response")
             .build();
 
-    public QuizzToTrashException() {
+    public ResponseCreateException() {
         super(DEFAULT_RESPONSE);
     }
 }

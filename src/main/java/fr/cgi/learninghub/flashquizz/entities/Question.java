@@ -1,11 +1,14 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
-import fr.cgi.learninghub.flashquizz.model.CreateQuestionBody;
+import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionBody;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "question")
@@ -32,13 +35,19 @@ public class Question extends PanacheEntity {
     @Column(name = "question_text", nullable = false)
     private String questionText;
 
-    @Column(name = "media")
-    private String media;
+    @Column(name = "media_file")
+    private String mediaFile;
+
+    @Column(name = "media_link")
+    private String mediaLink;
 
     @ManyToOne
     @JoinColumn(name = "quizz_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Quizz quizz;
+
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<QuestionResponse> questionResponses;
 
     public Question(CreateQuestionBody questionBody, Quizz quizz) {
         this.title = questionBody.getTitle();
@@ -48,8 +57,13 @@ public class Question extends PanacheEntity {
         this.poll = questionBody.isPoll();
         this.points = questionBody.isPoints();
         this.questionText = questionBody.getQuestionText();
-        this.media = questionBody.getMedia();
+        this.mediaFile = questionBody.getMediaMetadata() != null && questionBody.getMediaMetadata().getFileId() != null
+            ? questionBody.getMediaMetadata().getFileId() : null;
+        this.mediaLink = questionBody.getMediaLink();
         this.quizz = quizz;
+        this.questionResponses = questionBody.getResponses().stream()
+                .map(createResponseBody -> new QuestionResponse(createResponseBody, this))
+                .collect(Collectors.toList());
     }
 
     public Question() {}
@@ -82,8 +96,12 @@ public class Question extends PanacheEntity {
         return questionText;
     }
 
-    public String getMedia() {
-        return media;
+    public String getMediaLink() {
+        return mediaLink;
+    }
+
+    public String getMediaFile() {
+        return mediaFile;
     }
 
     public Quizz getQuizz() {
@@ -125,8 +143,13 @@ public class Question extends PanacheEntity {
         return this;
     }
 
-    public Question setMedia(String media) {
-        this.media = media;
+    public Question setMediaFile(String mediaFile) {
+        this.mediaFile = mediaFile;
+        return this;
+    }
+
+    public Question setMediaLink(String mediaLink) {
+        this.mediaLink = mediaLink;
         return this;
     }
 

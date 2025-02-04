@@ -1,8 +1,7 @@
-package fr.cgi.learninghub.flashquizz.model;
+package fr.cgi.learninghub.flashquizz.model.quizz;
 
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.jboss.resteasy.reactive.RestForm;
 
 @Schema(description = "QuizzTrash object representing the data sent to the route PATCH /quizz/{id}/trash")
 public class QuizzTrashBody {

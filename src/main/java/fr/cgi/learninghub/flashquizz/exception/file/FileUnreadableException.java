@@ -1,14 +1,15 @@
-package fr.cgi.learninghub.flashquizz.exception;
+package fr.cgi.learninghub.flashquizz.exception.file;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
-public class QuizzUpdateException extends WebApplicationException {
+public class FileUnreadableException extends WebApplicationException {
+
     static final Response DEFAULT_RESPONSE = Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-            .entity("Error while updating Quizz")
+            .entity("File unreadable")
             .build();
 
-    public QuizzUpdateException() {
+    public FileUnreadableException() {
         super(DEFAULT_RESPONSE);
     }
 }

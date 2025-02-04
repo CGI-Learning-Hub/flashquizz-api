@@ -1,17 +1,24 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
+import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
-import fr.cgi.learninghub.flashquizz.model.CreateQuestionBody;
-import fr.cgi.learninghub.flashquizz.model.CreateResponseBody;
-import fr.cgi.learninghub.flashquizz.model.UpdateQuestionBody;
-import fr.cgi.learninghub.flashquizz.model.ResponseQuestion;
+import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionBody;
+import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseBody;
+import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionBody;
+import fr.cgi.learninghub.flashquizz.model.question.ResponseQuestion;
+import fr.cgi.learninghub.flashquizz.service.QuestionService;
+import io.quarkus.security.Authenticated;
+import io.quarkus.security.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -23,6 +30,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/quizz/{quizzId}/questions")
 @Produces(MediaType.APPLICATION_JSON)
@@ -34,8 +42,16 @@ import java.util.List;
                 description = "This API is used to manage questions"
         )
 )
+@Transactional
+@Authenticated
 @RequestScoped
 public class QuestionResource {
+
+    @Inject
+    QuestionService questionService;
+    @Inject
+    JsonWebToken jwt;
+
 
     @GET
     @Operation(description = "Retrieve all questions for a specific quiz")
@@ -107,11 +123,17 @@ public class QuestionResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Uni<Response> createQuestion(@PathParam("quizzId") Long quizzId,
                                         @Valid CreateQuestionBody createQuestionBody) {
+        Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
 
-        return Uni.createFrom().item(Response.noContent().build());
+        if (userId.isEmpty()) {
+            return Uni.createFrom().failure(new UnauthorizedException());
+        }
+
+        return questionService.createQuestion(createQuestionBody, quizzId)
+                .replaceWith(Response.noContent().build());
     }
 
     @PUT

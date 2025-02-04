@@ -1,6 +1,10 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.constant.AppConfig;
+import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileDownloadException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileNotFoundException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileUnreadableException;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
@@ -14,8 +18,6 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.FileInputStream;
-
-import fr.cgi.learninghub.flashquizz.exception.*;
 
 @ApplicationScoped
 public class FileStorage  {

@@ -1,4 +1,4 @@
-package fr.cgi.learninghub.flashquizz.model;
+package fr.cgi.learninghub.flashquizz.model.quizz;
 
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import jakarta.validation.constraints.NotNull;

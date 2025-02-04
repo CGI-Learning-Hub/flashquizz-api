@@ -3,7 +3,7 @@ package fr.cgi.learninghub.flashquizz.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
-import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
+import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzBody;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -3,6 +3,16 @@
 
     create sequence quizz_SEQ start with 1 increment by 50;
 
+    create sequence question_response_SEQ start with 1 increment by 50;
+
+    create table question_response (
+        id bigint not null,
+        question_id bigint not null,
+        title varchar(255) not null,
+        is_correct boolean not null,
+        primary key (id)
+    );
+
     create table question (
         points boolean not null,
         poll boolean not null,
@@ -11,7 +21,8 @@
         order_num bigint not null,
         quizz_id bigint not null,
         time bigint not null,
-        media varchar(255),
+        media_file varchar(255),
+        media_link varchar(255),
         question_text varchar(255) not null,
         title varchar(255) not null,
         primary key (id)
@@ -36,3 +47,9 @@
        foreign key (quizz_id) 
        references quizz 
        on delete cascade;
+
+    alter table if exists question_response
+        add constraint FKiyouge03ev5tbesn70iofwubp
+        foreign key (question_id)
+        references question
+        on delete cascade;

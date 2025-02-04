@@ -1,4 +1,4 @@
-package fr.cgi.learninghub.flashquizz.exception;
+package fr.cgi.learninghub.flashquizz.exception.file;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;

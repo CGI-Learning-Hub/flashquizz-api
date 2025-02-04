@@ -3,10 +3,9 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.constant.Field;
-import fr.cgi.learninghub.flashquizz.exception.QuizzNotFoundException;
-import fr.cgi.learninghub.flashquizz.model.CreateQuizzBody;
-import fr.cgi.learninghub.flashquizz.model.QuizzTrashBody;
-import fr.cgi.learninghub.flashquizz.model.ResponseHomeQuizz;
+import fr.cgi.learninghub.flashquizz.exception.quizz.QuizzNotFoundException;
+import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzBody;
+import fr.cgi.learninghub.flashquizz.model.quizz.ResponseHomeQuizz;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.UnauthorizedException;

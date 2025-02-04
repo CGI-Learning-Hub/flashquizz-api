@@ -1,10 +1,9 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
-import fr.cgi.learninghub.flashquizz.exception.FileDownloadException;
-import fr.cgi.learninghub.flashquizz.exception.FileNotFoundException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileDownloadException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileNotFoundException;
 import fr.cgi.learninghub.flashquizz.repository.FileStorage;
-import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

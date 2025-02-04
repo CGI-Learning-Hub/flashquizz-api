@@ -1,9 +1,11 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
-import fr.cgi.learninghub.flashquizz.exception.*;
+import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
+import fr.cgi.learninghub.flashquizz.exception.quizz.*;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
-import fr.cgi.learninghub.flashquizz.model.*;
+import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzBody;
+import fr.cgi.learninghub.flashquizz.model.quizz.ResponseHomeQuizz;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.smallrye.mutiny.Uni;
@@ -120,6 +122,7 @@ public class QuizzService {
 
     public Uni<Quizz> getQuizzById(Long quizzId){
         return quizzRepository.getQuizzById(quizzId)
+                .onItem().ifNull().fail()
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "getQuizzById", "Failed to get quizz", err, new QuizzNotFoundException()));
     }
