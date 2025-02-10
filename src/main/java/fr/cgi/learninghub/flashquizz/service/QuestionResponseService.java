@@ -26,8 +26,8 @@ public class QuestionResponseService {
     private static final Logger log = Logger.getLogger(QuestionResponseService.class);
 
 
-    public Uni<QuestionResponse> createResponse(CreateResponseBody createQuestionBody, Long questionId) {
-        return questionService.getQuestionById(questionId)
+    public Uni<QuestionResponse> createResponse(CreateResponseBody createQuestionBody, Long quizzId, Long questionId) {
+        return questionService.getQuestionById(quizzId, questionId)
                 .chain(question -> Uni.createFrom().item(new QuestionResponse(createQuestionBody,  question)))
                 .flatMap(this::createResponseEntity);
     }

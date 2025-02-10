@@ -52,7 +52,8 @@ public class QuestionResponseResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> createResponse(@PathParam("questionId") Long questionId,
+    public Uni<Response> createResponse(@PathParam("quizzId") Long quizzId,
+                                        @PathParam("questionId") Long questionId,
                                         @Valid CreateResponseBody newResponse) {
         Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
 
@@ -60,7 +61,7 @@ public class QuestionResponseResource {
             return Uni.createFrom().failure(new UnauthorizedException());
         }
 
-        return questionResponseService.createResponse(newResponse, questionId)
+        return questionResponseService.createResponse(newResponse, quizzId, questionId)
                 .replaceWith(Response.noContent().build());
     }
 

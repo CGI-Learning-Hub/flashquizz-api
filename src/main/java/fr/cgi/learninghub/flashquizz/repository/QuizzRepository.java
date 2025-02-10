@@ -31,7 +31,7 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
 
 
     public Uni<Quizz> getQuizzById(Long quizzId) {
-        return Uni.createFrom().item(() -> (Quizz) Quizz.findById(quizzId))
+        return Uni.createFrom().item(() -> findById(quizzId))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 

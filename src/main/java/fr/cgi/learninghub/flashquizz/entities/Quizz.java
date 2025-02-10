@@ -14,7 +14,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "quizz")
-public class Quizz extends PanacheEntity {
+public class Quizz extends PanacheEntity implements Authorizable {
 
     @Column(name = "title", nullable = false)
     private String title;

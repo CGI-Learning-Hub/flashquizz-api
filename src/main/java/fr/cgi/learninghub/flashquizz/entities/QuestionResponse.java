@@ -8,7 +8,7 @@ import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseBody;
 
 @Entity
 @Table(name = "question_response")
-public class QuestionResponse extends PanacheEntity {
+public class QuestionResponse extends PanacheEntity implements Authorizable{
 
     @ManyToOne
     @JoinColumn(name = "question_id", nullable = false)
@@ -56,4 +56,7 @@ public class QuestionResponse extends PanacheEntity {
         return this;
     }
 
+    public String getAuthorId(){
+        return this.question.getQuizz().getAuthorId();
+    }
 }

@@ -19,7 +19,7 @@ public class QuestionRepository implements PanacheRepository<Question> {
     }
 
     public Uni<Question> getQuestionById(Long questionId) {
-        return Uni.createFrom().item(() ->  (Question) Question.findById(questionId))
+        return Uni.createFrom().item(() -> findById(questionId))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 

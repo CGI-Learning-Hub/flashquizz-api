@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "question")
-public class Question extends PanacheEntity {
+public class Question extends PanacheEntity implements Authorizable {
 
     @Column(name = "title", nullable = false)
     private String title;
@@ -46,7 +46,7 @@ public class Question extends PanacheEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Quizz quizz;
 
-    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<QuestionResponse> questionResponses;
 
     public Question(CreateQuestionBody questionBody, Quizz quizz) {
@@ -156,5 +156,17 @@ public class Question extends PanacheEntity {
     public Question setQuizz(Quizz quizz) {
         this.quizz = quizz;
         return this;
+    }
+
+    public List<QuestionResponse> getQuestionResponses(){
+        return this.questionResponses;
+    }
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public String getAuthorId(){
+        return this.quizz.getAuthorId();
     }
 }

@@ -2,9 +2,7 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 
 import fr.cgi.learninghub.flashquizz.constant.Token;
-import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionBody;
-import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseBody;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionBody;
 import fr.cgi.learninghub.flashquizz.model.question.ResponseQuestion;
 import fr.cgi.learninghub.flashquizz.service.QuestionService;
@@ -28,8 +26,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 @Path("/quizz/{quizzId}/questions")
@@ -61,27 +57,11 @@ public class QuestionResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<List<ResponseQuestion>> getQuestions(@PathParam("quizzId") Long quizzId) {
-        CreateResponseBody mockResponse = new CreateResponseBody();
-        mockResponse.setTitle("Ma réponse");
-        mockResponse.setCorrect(true);
-
-
-        ResponseQuestion mockQuestion = new ResponseQuestion();
-        mockQuestion.setId(1L);
-        mockQuestion.setType(QuestionType.UNIQUE);
-        mockQuestion.setOrderNum(1);
-        mockQuestion.setTitle("Ma première Questions");
-        mockQuestion.setTime(0);
-        mockQuestion.setPoll(true);
-        mockQuestion.setPoints(true);
-        mockQuestion.setQuestionText("L'intitulé de la question");
-        mockQuestion.setMedia("image.url");
-        mockQuestion.setResponses(Collections.singletonList(mockResponse));
-
-
-        List<ResponseQuestion> mockList = Collections.singletonList(mockQuestion);
-        return Uni.createFrom().item(mockList);
+    public Uni<Response> getQuestions(@PathParam("quizzId") Long quizzId) {
+        return questionService.getAllQuestion(quizzId)
+                .map(questionList -> Response.ok(questionList.stream()
+                        .map(ResponseQuestion::new)
+                        .toList()).build());
     }
 
     @GET
@@ -93,27 +73,11 @@ public class QuestionResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<ResponseQuestion> getQuestionById(@PathParam("quizzId") Long quizzId,
-                                         @PathParam("questionId") Long questionId) {
-        CreateResponseBody mockResponse = new CreateResponseBody();
-        mockResponse.setTitle("Ma réponse");
-        mockResponse.setCorrect(true);
-
-
-        ResponseQuestion mockQuestion = new ResponseQuestion();
-        mockQuestion.setId(questionId);
-        mockQuestion.setType(QuestionType.UNIQUE);
-        mockQuestion.setOrderNum(1);
-        mockQuestion.setTitle("Ma première Questions");
-        mockQuestion.setTime(0);
-        mockQuestion.setPoll(true);
-        mockQuestion.setPoints(true);
-        mockQuestion.setQuestionText("L'intitulé de la question");
-        mockQuestion.setMedia("image.url");
-        mockQuestion.setResponses(Collections.singletonList(mockResponse));
-
-
-        return Uni.createFrom().item(mockQuestion);
+    public Uni<Response> getQuestionById(
+            @PathParam("quizzId") Long quizzId,
+            @PathParam("questionId") Long questionId) {
+        return questionService.getQuestionById(quizzId, questionId)
+                .map(question -> Response.ok(new ResponseQuestion(question)).build());
     }
 
 
