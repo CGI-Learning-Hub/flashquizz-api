@@ -2,6 +2,7 @@ package fr.cgi.learninghub.flashquizz.helper;
 
 import fr.cgi.learninghub.flashquizz.entities.Authorizable;
 import fr.cgi.learninghub.flashquizz.exception.UnauthorizedException;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.jwt.JsonWebToken;
@@ -30,9 +31,13 @@ public class SecurityHelper {
      * @param <T>      the type of the resource, which must implement {@link Authorizable}
      * @throws UnauthorizedException if the user is not the owner
      */
-    public <T extends Authorizable> void checkOwnership(T resource) {
-        if (resource == null || !getCurrentUserId().equals(resource.getAuthorId())) {
-            throw new UnauthorizedException();
+    public <T extends Authorizable> Uni<Void> checkOwnership(T resource) {
+        if(resource == null ){
+            return Uni.createFrom().voidItem();
         }
+        if (!getCurrentUserId().equals(resource.getAuthorId())) {
+            return Uni.createFrom().failure(new UnauthorizedException());
+        }
+        return Uni.createFrom().voidItem();
     }
 }

@@ -3,8 +3,10 @@ package fr.cgi.learninghub.flashquizz.model.question;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-public class UpdateQuestionBody {
+@Schema(description="Represents the request payload for updating an existing question, capturing the fields necessary for modifications.")
+public class UpdateQuestionRequest {
 
 
     @JsonProperty("title")
@@ -15,7 +17,7 @@ public class UpdateQuestionBody {
     @NotNull
     private QuestionType type;
 
-    @JsonProperty("order_num")
+    @JsonProperty("orderNum")
     @NotNull
     private int orderNum;
 
@@ -31,7 +33,7 @@ public class UpdateQuestionBody {
     @NotNull
     private boolean points;
 
-    @JsonProperty("question_text")
+    @JsonProperty("questionText")
     @NotNull
     private String questionText;
 
@@ -45,7 +47,7 @@ public class UpdateQuestionBody {
         return type;
     }
 
-    public UpdateQuestionBody setType(@NotNull QuestionType type) {
+    public UpdateQuestionRequest setType(@NotNull QuestionType type) {
         this.type = type;
         return this;
     }
@@ -55,7 +57,7 @@ public class UpdateQuestionBody {
         return orderNum;
     }
 
-    public UpdateQuestionBody setOrderNum(@NotNull int orderNum) {
+    public UpdateQuestionRequest setOrderNum(@NotNull int orderNum) {
         this.orderNum = orderNum;
         return this;
     }
@@ -64,7 +66,7 @@ public class UpdateQuestionBody {
         return title;
     }
 
-    public UpdateQuestionBody setTitle(@NotNull String title) {
+    public UpdateQuestionRequest setTitle(@NotNull String title) {
         this.title = title;
         return this;
     }
@@ -74,7 +76,7 @@ public class UpdateQuestionBody {
         return time;
     }
 
-    public UpdateQuestionBody setTime(@NotNull int time) {
+    public UpdateQuestionRequest setTime(@NotNull int time) {
         this.time = time;
         return this;
     }
@@ -84,7 +86,7 @@ public class UpdateQuestionBody {
         return poll;
     }
 
-    public UpdateQuestionBody setPoll(@NotNull boolean poll) {
+    public UpdateQuestionRequest setPoll(@NotNull boolean poll) {
         this.poll = poll;
         return this;
     }
@@ -94,7 +96,7 @@ public class UpdateQuestionBody {
         return points;
     }
 
-    public UpdateQuestionBody setPoints(@NotNull boolean points) {
+    public UpdateQuestionRequest setPoints(@NotNull boolean points) {
         this.points = points;
         return this;
     }
@@ -103,7 +105,7 @@ public class UpdateQuestionBody {
         return questionText;
     }
 
-    public UpdateQuestionBody setQuestionText(@NotNull String questionText) {
+    public UpdateQuestionRequest setQuestionText(@NotNull String questionText) {
         this.questionText = questionText;
         return this;
     }
@@ -112,7 +114,7 @@ public class UpdateQuestionBody {
         return media;
     }
 
-    public UpdateQuestionBody setMedia(@NotNull String media) {
+    public UpdateQuestionRequest setMedia(@NotNull String media) {
         this.media = media;
         return this;
     }

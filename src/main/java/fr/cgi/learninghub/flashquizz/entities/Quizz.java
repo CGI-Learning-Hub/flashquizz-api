@@ -3,7 +3,7 @@ package fr.cgi.learninghub.flashquizz.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
-import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzBody;
+import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -51,16 +51,16 @@ public class Quizz extends PanacheEntity implements Authorizable {
     @JsonIgnore
     private List<Question> questions;
 
-    public Quizz(CreateQuizzBody createQuizzBody, String userId){
-        setTitle(createQuizzBody.getTitle())
+    public Quizz(CreateQuizzRequest createQuizzRequest, String userId){
+        setTitle(createQuizzRequest.getTitle())
             .setImage(
-                createQuizzBody.getImageMetadata() != null && createQuizzBody.getImageMetadata().getFileId() != null
-                    ? createQuizzBody.getImageMetadata().getFileId()
+                createQuizzRequest.getImageMetadata() != null && createQuizzRequest.getImageMetadata().getFileId() != null
+                    ? createQuizzRequest.getImageMetadata().getFileId()
                     : null
             )
-            .setPublic(createQuizzBody.isPublic())
-            .setDisplayRanking(createQuizzBody.getDisplayRanking())
-            .setNbOfWinnersDisplayed(createQuizzBody.getNbOfWinnersDisplayed())
+            .setPublic(createQuizzRequest.isPublic())
+            .setDisplayRanking(createQuizzRequest.getDisplayRanking())
+            .setNbOfWinnersDisplayed(createQuizzRequest.getNbOfWinnersDisplayed())
             .setAuthorId(userId)
             .setDeleted(false);
     }
@@ -72,7 +72,8 @@ public class Quizz extends PanacheEntity implements Authorizable {
                 .setDisplayRanking(quizz.getDisplayRanking())
                 .setNbOfWinnersDisplayed(quizz.getNbOfWinnersDisplayed())
                 .setAuthorId(quizz.getAuthorId())
-                .setDeleted(quizz.isDeleted());
+                .setDeleted(quizz.isDeleted())
+                .setQuestions(quizz.getQuestions());
     }
 
     public Quizz(){

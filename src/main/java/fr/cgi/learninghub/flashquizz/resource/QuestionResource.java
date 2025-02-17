@@ -2,9 +2,9 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 
 import fr.cgi.learninghub.flashquizz.constant.Token;
-import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionBody;
-import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionBody;
-import fr.cgi.learninghub.flashquizz.model.question.ResponseQuestion;
+import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
+import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
+import fr.cgi.learninghub.flashquizz.model.question.QuestionApiResponse;
 import fr.cgi.learninghub.flashquizz.service.QuestionService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.UnauthorizedException;
@@ -53,14 +53,14 @@ public class QuestionResource {
     @Operation(description = "Retrieve all questions for a specific quiz")
     @APIResponse(responseCode = "200", description = "Successful operation",
             content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ResponseQuestion.class, type = SchemaType.ARRAY)))
+                    schema = @Schema(implementation = QuestionApiResponse.class, type = SchemaType.ARRAY)))
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> getQuestions(@PathParam("quizzId") Long quizzId) {
         return questionService.getAllQuestion(quizzId)
                 .map(questionList -> Response.ok(questionList.stream()
-                        .map(ResponseQuestion::new)
+                        .map(QuestionApiResponse::new)
                         .toList()).build());
     }
 
@@ -69,15 +69,14 @@ public class QuestionResource {
     @Operation(description = "Retrieve a specific question by ID for a quiz")
     @APIResponse(responseCode = "200", description = "Successful operation",
             content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ResponseQuestion.class)))
+                    schema = @Schema(implementation = QuestionApiResponse.class)))
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> getQuestionById(
-            @PathParam("quizzId") Long quizzId,
-            @PathParam("questionId") Long questionId) {
+    public Uni<Response> getQuestionById(@PathParam("quizzId") Long quizzId,
+                                         @PathParam("questionId") Long questionId) {
         return questionService.getQuestionById(quizzId, questionId)
-                .map(question -> Response.ok(new ResponseQuestion(question)).build());
+                .map(question -> Response.ok(new QuestionApiResponse(question)).build());
     }
 
 
@@ -89,14 +88,14 @@ public class QuestionResource {
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Uni<Response> createQuestion(@PathParam("quizzId") Long quizzId,
-                                        @Valid CreateQuestionBody createQuestionBody) {
+                                        @Valid CreateQuestionRequest createQuestionRequest) {
         Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
 
         if (userId.isEmpty()) {
             return Uni.createFrom().failure(new UnauthorizedException());
         }
 
-        return questionService.createQuestion(createQuestionBody, quizzId)
+        return questionService.createQuestion(createQuestionRequest, quizzId)
                 .replaceWith(Response.noContent().build());
     }
 
@@ -110,7 +109,7 @@ public class QuestionResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Uni<Response> updateQuestion(@PathParam("quizzId") Long quizzId,
                                         @PathParam("questionId") Long questionId,
-                                        @Valid UpdateQuestionBody updatedQuestion) {
+                                        @Valid UpdateQuestionRequest updatedQuestion) {
 
         return Uni.createFrom().item(Response.noContent().build());
     }

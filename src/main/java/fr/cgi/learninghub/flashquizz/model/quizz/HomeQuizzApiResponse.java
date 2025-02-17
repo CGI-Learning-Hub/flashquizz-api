@@ -6,8 +6,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.Date;
 
-@Schema(description = "ResponseQuizz object representing the response to the route GET /quizz")
-public class ResponseHomeQuizz {
+@Schema(description = "Represents the API response payload for retrieving quizz data for the home view, presenting summarized quizz information.")
+public class HomeQuizzApiResponse {
     @NotNull
     private Long id;
 
@@ -29,7 +29,7 @@ public class ResponseHomeQuizz {
     @NotNull
     private int questions;
 
-    public ResponseHomeQuizz(Quizz quizz, int questions) {
+    public HomeQuizzApiResponse(Quizz quizz, int questions) {
         this.id = quizz.id;
         this.title = quizz.getTitle();
         this.image = quizz.getImage();
@@ -39,13 +39,13 @@ public class ResponseHomeQuizz {
         this.questions = questions;
     }
 
-    public ResponseHomeQuizz() {}
+    public HomeQuizzApiResponse() {}
 
     public @NotNull Date getCreationDate() {
         return creationDate;
     }
 
-    public ResponseHomeQuizz setCreationDate(@NotNull Date creationDate) {
+    public HomeQuizzApiResponse setCreationDate(@NotNull Date creationDate) {
         this.creationDate = creationDate;
         return this;
     }
@@ -54,7 +54,7 @@ public class ResponseHomeQuizz {
         return image;
     }
 
-    public ResponseHomeQuizz setImage(@NotNull String image) {
+    public HomeQuizzApiResponse setImage(@NotNull String image) {
         this.image = image;
         return this;
     }
@@ -63,7 +63,7 @@ public class ResponseHomeQuizz {
         return title;
     }
 
-    public ResponseHomeQuizz setTitle(@NotNull String title) {
+    public HomeQuizzApiResponse setTitle(@NotNull String title) {
         this.title = title;
         return this;
     }
@@ -72,21 +72,21 @@ public class ResponseHomeQuizz {
         return id;
     }
 
-    public ResponseHomeQuizz setId(@NotNull Long id) {
+    public HomeQuizzApiResponse setId(@NotNull Long id) {
         this.id = id;
         return this;
     }
 
     public @NotNull boolean isDeleted() { return isDeleted; }
 
-    public ResponseHomeQuizz setIsDeleted(boolean isDeleted) {
+    public HomeQuizzApiResponse setIsDeleted(boolean isDeleted) {
         this.isDeleted = isDeleted;
         return this;
     }
 
     public @NotNull boolean isPublic() { return isPublic; }
 
-    public ResponseHomeQuizz setIsPublic(boolean isPublic) {
+    public HomeQuizzApiResponse setIsPublic(boolean isPublic) {
         this.isPublic = isPublic;
         return this;
     }
@@ -95,7 +95,7 @@ public class ResponseHomeQuizz {
         return questions;
     }
 
-    public ResponseHomeQuizz setQuestions(int questions) {
+    public HomeQuizzApiResponse setQuestions(int questions) {
         this.questions = questions;
         return this;
     }

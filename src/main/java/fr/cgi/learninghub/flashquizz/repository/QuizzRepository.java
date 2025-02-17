@@ -2,7 +2,7 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
-import fr.cgi.learninghub.flashquizz.model.quizz.ResponseHomeQuizz;
+import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -52,7 +52,7 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
-    public Uni<List<ResponseHomeQuizz>> listAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
+    public Uni<List<HomeQuizzApiResponse>> listAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
         String query = "SELECT q FROM Quizz q WHERE q.authorId = :userId";
         Parameters params = Parameters.with(Field.USER_ID, userId);
 
@@ -74,7 +74,7 @@ public class QuizzRepository implements PanacheRepository<Quizz> {
         return Uni.createFrom()
             .item(panacheQuery::list)
             .map(quizzes -> quizzes.stream()
-                    .map(quizz -> new ResponseHomeQuizz(quizz, quizz.getQuestions().size()))
+                    .map(quizz -> new HomeQuizzApiResponse(quizz, quizz.getQuestions().size()))
                     .toList()
             );
     }

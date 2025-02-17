@@ -2,8 +2,10 @@ package fr.cgi.learninghub.flashquizz.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-public class UserResponse {
+@Schema(description = "Represents the API response payload for retrieving user details, ensuring a consistent format for user data.")
+public class UserApiResponse {
 
     @JsonProperty("id")
     @NotNull
@@ -26,7 +28,7 @@ public class UserResponse {
         return id;
     }
 
-    public UserResponse setId(@NotNull Long id) {
+    public UserApiResponse setId(@NotNull Long id) {
         this.id = id;
         return this;
     }
@@ -35,7 +37,7 @@ public class UserResponse {
         return username;
     }
 
-    public UserResponse setUsername(@NotNull String username) {
+    public UserApiResponse setUsername(@NotNull String username) {
         this.username = username;
         return this;
     }
@@ -44,7 +46,7 @@ public class UserResponse {
         return image;
     }
 
-    public UserResponse setImage(@NotNull String image) {
+    public UserApiResponse setImage(@NotNull String image) {
         this.image = image;
         return this;
     }
@@ -53,7 +55,7 @@ public class UserResponse {
         return email;
     }
 
-    public UserResponse setEmail(@NotNull String email) {
+    public UserApiResponse setEmail(@NotNull String email) {
         this.email = email;
         return this;
     }

@@ -4,11 +4,11 @@ import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseBody;
+import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 
 @Entity
-@Table(name = "question_response")
-public class QuestionResponse extends PanacheEntity implements Authorizable{
+@Table(name = "choice")
+public class Choice extends PanacheEntity implements Authorizable{
 
     @ManyToOne
     @JoinColumn(name = "question_id", nullable = false)
@@ -21,13 +21,13 @@ public class QuestionResponse extends PanacheEntity implements Authorizable{
     @Column(name = "is_correct", nullable = false)
     private boolean isCorrect;
 
-    public QuestionResponse(CreateResponseBody createResponseBody, Question question){
+    public Choice(CreateChoiceRequest createChoiceRequest, Question question){
         this.setQuestion(question)
-                .setTitle(createResponseBody.getTitle())
-                .setIsCorrect(createResponseBody.isCorrect());
+                .setTitle(createChoiceRequest.getTitle())
+                .setIsCorrect(createChoiceRequest.isCorrect());
     }
 
-    public QuestionResponse() {    }
+    public Choice() {    }
 
     public Question getQuestion() {
         return question;
@@ -41,17 +41,17 @@ public class QuestionResponse extends PanacheEntity implements Authorizable{
         return isCorrect;
     }
 
-    public QuestionResponse setQuestion(Question question) {
+    public Choice setQuestion(Question question) {
         this.question = question;
         return this;
     }
 
-    public QuestionResponse setIsCorrect(boolean isCorrect) {
+    public Choice setIsCorrect(boolean isCorrect) {
         this.isCorrect = isCorrect;
         return this;
     }
 
-    public QuestionResponse setTitle(String title) {
+    public Choice setTitle(String title) {
         this.title = title;
         return this;
     }

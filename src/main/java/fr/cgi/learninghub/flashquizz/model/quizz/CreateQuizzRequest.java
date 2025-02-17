@@ -11,8 +11,8 @@ import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
-@Schema(description = "CreateQuizz object representing the data sent to the route POST /quizz")
-public class CreateQuizzBody {
+@Schema(description = "Represents the request payload for creating a new quizz, including all required data for quizz initialization.")
+public class CreateQuizzRequest {
 
     @RestForm("title")
     @PartType("text/plain")
@@ -50,22 +50,22 @@ public class CreateQuizzBody {
         this.image = image;
     }
 
-    public CreateQuizzBody setTitle(String title) {
+    public CreateQuizzRequest setTitle(String title) {
         this.title = title;
         return this;
     }
 
-    public CreateQuizzBody setPublic(boolean aPublic) {
+    public CreateQuizzRequest setPublic(boolean aPublic) {
         isPublic = aPublic;
         return this;
     }
 
-    public CreateQuizzBody setDisplayRanking(String displayRanking) {
+    public CreateQuizzRequest setDisplayRanking(String displayRanking) {
         this.displayRanking = DisplayRanking.fromValue(displayRanking);
         return this;
     }
 
-    public CreateQuizzBody setNbOfWinnersDisplayed(String nbOfWinnersDisplayed) {
+    public CreateQuizzRequest setNbOfWinnersDisplayed(String nbOfWinnersDisplayed) {
         this.nbOfWinnersDisplayed = NbOfWinnersDisplayed.fromValue(nbOfWinnersDisplayed);
         return this;
     }

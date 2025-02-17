@@ -1,16 +1,13 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
-import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.constant.Field;
-import fr.cgi.learninghub.flashquizz.exception.quizz.QuizzNotFoundException;
-import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzBody;
-import fr.cgi.learninghub.flashquizz.model.quizz.ResponseHomeQuizz;
+import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
+import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzRequest;
+import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import io.quarkus.security.Authenticated;
-import io.quarkus.security.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
-import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -54,15 +51,14 @@ public class QuizzResource {
     QuizzService quizzService;
 
     @Inject
-    JsonWebToken jwt;
+    SecurityHelper securityHelper;
 
-    @Transactional
     @GET
     @Operation(description = "Retrieve my quizz")
     @APIResponse(responseCode = "200",
             description = "Quizz found successfully",
             content = @Content(mediaType = "application/json",
-                schema = @Schema(implementation = ResponseHomeQuizz.class,type = SchemaType.ARRAY)))
+                schema = @Schema(implementation = HomeQuizzApiResponse.class,type = SchemaType.ARRAY)))
     @APIResponse(responseCode = "400",
             description = "Bad Request")
     @APIResponse(responseCode = "401",
@@ -70,11 +66,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "500",
             description = "Internal Server Error")
     public Uni<Response> list(@QueryParam(Field.DELETED) Boolean deleted, @QueryParam(Field.SEARCH) String search, @QueryParam(Field.PAGE) @DefaultValue("0") int page, @QueryParam(Field.LIMIT) @DefaultValue("12") int limit) {
-        String userId = jwt.getClaim(Field.SUB);
-        if (userId.isEmpty()) {
-            return Uni.createFrom().failure(new UnauthorizedException());
-        }
-        return quizzService.getAllQuizz(deleted, search, page, limit, userId)
+        return quizzService.getAllQuizz(deleted, search, page, limit, securityHelper.getCurrentUserId())
             .map(quizzes -> Response.ok(quizzes).build());
     }
 
@@ -84,20 +76,13 @@ public class QuizzResource {
     @APIResponse(responseCode = "200",
             description = "Successful operation",
             content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ResponseHomeQuizz.class)))
+                    schema = @Schema(implementation = HomeQuizzApiResponse.class)))
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> getQuizzById(@PathParam(Field.ID) Long id) {
-        String userId = jwt.getClaim(Field.SUB);
-        if (userId.isEmpty()) {
-            return Uni.createFrom().failure(new UnauthorizedException());
-        }
-        return Uni.createFrom().item(() -> id)
-                .runSubscriptionOn(Infrastructure.getDefaultExecutor())
-                .flatMap(quizzService::getQuizzById)
-                .onItem().ifNotNull().transform(quizz -> Response.ok(quizz).build())
-                .onItem().ifNull().failWith(new QuizzNotFoundException());
+        return quizzService.getQuizzById(id)
+                .map(quizz -> Response.ok(quizz).build());
     }
 
     @POST
@@ -111,14 +96,8 @@ public class QuizzResource {
             description = "Unauthorized")
     @APIResponse(responseCode = "500",
             description = "Internal Server Error")
-    public Uni<Response> create(@Valid CreateQuizzBody createQuizzBody) {
-        Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
-
-        if (userId.isEmpty()) {
-            return Uni.createFrom().failure(new UnauthorizedException());
-        }
-
-        return quizzService.createQuizz(createQuizzBody, userId.get())
+    public Uni<Response> create(@Valid CreateQuizzRequest createQuizzRequest) {
+        return quizzService.createQuizz(createQuizzRequest, securityHelper.getCurrentUserId())
                 .replaceWith(Response.noContent().build());
     }
 
@@ -142,7 +121,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public Uni<Response> updateQuizz(@PathParam(Field.ID) Long id, @Valid CreateQuizzBody updatedQuizzBody) {
+    public Uni<Response> updateQuizz(@PathParam(Field.ID) Long id, @Valid CreateQuizzRequest updatedQuizzBody) {
         return quizzService.updateQuizz(id, updatedQuizzBody)
                 .replaceWith(Response.noContent().build());
     }

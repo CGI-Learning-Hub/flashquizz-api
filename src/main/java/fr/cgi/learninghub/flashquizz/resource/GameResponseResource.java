@@ -1,7 +1,7 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
-import fr.cgi.learninghub.flashquizz.model.CreateGameResponseBody;
+import fr.cgi.learninghub.flashquizz.model.CreateGameResponseRequest;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.validation.Valid;
@@ -37,7 +37,7 @@ public class GameResponseResource {
     public Uni<Response> createGameResponse(@PathParam("quizzId") Long quizzId,
                                             @PathParam("gameId") Long gameId,
                                             @PathParam("questionId") Long questionId,
-                                            @Valid CreateGameResponseBody gameResponse) {
+                                            @Valid CreateGameResponseRequest gameResponse) {
 
         return Uni.createFrom().item(Response.noContent().build());
     }

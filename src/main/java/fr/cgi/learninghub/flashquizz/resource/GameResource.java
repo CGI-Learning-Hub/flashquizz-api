@@ -1,7 +1,7 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.model.GameApiResponse;
-import fr.cgi.learninghub.flashquizz.model.UpdateGameBody;
+import fr.cgi.learninghub.flashquizz.model.UpdateGameRequest;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.validation.Valid;
@@ -76,7 +76,7 @@ public class GameResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Uni<Response> updateGame(@PathParam("quizzId") Long quizzId,
                                     @PathParam("gameId") Long gameId,
-                                    @Valid UpdateGameBody updateGameBody) {
+                                    @Valid UpdateGameRequest updateGameRequest) {
 
         return Uni.createFrom().item(Response.noContent().build());
     }

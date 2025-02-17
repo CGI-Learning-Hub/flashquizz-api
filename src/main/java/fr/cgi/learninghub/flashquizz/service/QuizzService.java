@@ -4,8 +4,10 @@ import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.quizz.*;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
-import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzBody;
-import fr.cgi.learninghub.flashquizz.model.quizz.ResponseHomeQuizz;
+import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
+import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
+import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzRequest;
+import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
 import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.smallrye.mutiny.Uni;
@@ -26,65 +28,114 @@ public class QuizzService {
     @Inject
     QuizzRepository quizzRepository;
     @Inject
-    private FilesService filesService;
+    FilesService filesService;
+    @Inject
+    SecurityHelper securityHelper;
 
-    public Uni<Quizz> createQuizz(CreateQuizzBody createQuizzBody, String userId) {
-        Quizz quizz = new Quizz(createQuizzBody, userId);
+    public Uni<Quizz> createQuizz(CreateQuizzRequest createQuizzRequest, String userId) {
+        Quizz quizz = new Quizz(createQuizzRequest, userId);
 
         return this.createQuizzEntity(quizz);
     }
 
     public Uni<Quizz> duplicateQuizz(Long quizzId){
         return this.getQuizzById(quizzId)
-                .chain(quizz -> {
-                    Quizz copy = new Quizz(quizz);
-                    return this.createQuizzEntity(copy);
-                })
+                .chain(quizz -> securityHelper.checkOwnership(quizz).chain(() -> {
+                     Quizz copy = new Quizz(quizz);
+                     return this.createQuizzEntity(copy);
+                }))
                 .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "duplicateQuizz", "Failed to duplicate quizz", err, new QuizzDuplicateException()));
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "duplicateQuizz",
+                                String.format("Failed to duplicate quizz %d", quizzId),
+                                new QuizzDuplicateException()
+                        ));
     }
 
-    public Uni<Quizz> updateQuizz(Long quizzId, CreateQuizzBody updateQuizzBody) {
+    public Uni<Quizz> updateQuizz(Long quizzId, CreateQuizzRequest updateQuizzBody) {
         return this.getQuizzById(quizzId)
-                .chain(oldQuizz -> {
-                    if (updateQuizzBody.getImage() != null) {
-                        return deleteFileIfNoDuplicate(oldQuizz)
-                                .chain(() -> updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId())));
-                    } else {
-                        return updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId()));
-                    }
-                })
+                .chain(oldQuizz ->
+                        securityHelper.checkOwnership(oldQuizz).chain(() -> {
+                            if (updateQuizzBody.getImage() != null) {
+                                return deleteFileIfNoDuplicate(oldQuizz)
+                                        .chain(() -> updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId())));
+                            } else {
+                                return updateQuizzEntity(oldQuizz, new Quizz(updateQuizzBody, oldQuizz.getAuthorId()));
+                            }
+                        }))
                 .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "updateQuizz", "Failed to update quizz", err, new QuizzUpdateException()));
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "updateQuizz",
+                                String.format("Failed to update quizz %d", quizzId),
+                                new QuizzUpdateException()
+                        ));
     }
 
     public Uni<Void> deleteQuizz(Long quizzId) {
         return this.getQuizzById(quizzId)
-                .chain(this::deleteFileIfNoDuplicate)
+                .chain(quizz ->
+                        securityHelper.checkOwnership(quizz)
+                                .chain(() -> this.deleteFileIfNoDuplicate(quizz))
+                )
                 .chain(() -> deleteQuizzEntity(quizzId))
                 .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(
-                        this.getClass().getSimpleName(),
-                        "deleteQuizz",
-                        String.format("Failed to delete quizz %d", quizzId),
-                        err,
-                        new QuizzDeleteException()));
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "deleteQuizz",
+                                String.format("Failed to delete quizz %d", quizzId),
+                                new QuizzDeleteException()
+                        ));
     }
 
     public Uni<Void> moveQuizzToTrash(Long id, Boolean deleted) {
         return quizzRepository.getQuizzById(id)
-                .onItem().ifNotNull().transformToUni(oldQuizz -> {
-                    oldQuizz.setDeleted(deleted);
-                    return quizzRepository.updateQuizz(oldQuizz, oldQuizz);
-                })
+                .onItem().ifNotNull().transformToUni(oldQuizz ->
+                        securityHelper.checkOwnership(oldQuizz).chain(() -> {
+                            oldQuizz.setDeleted(deleted);
+                            return quizzRepository.updateQuizz(oldQuizz, oldQuizz);
+                        }))
                 .replaceWithVoid()
                 .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(
-                        this.getClass().getSimpleName(),
-                        "moveQuizzToTrash",
-                        String.format("Failed to move quizz %d in trash", id),
-                        err,
-                        new QuizzUpdateException()));
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "moveQuizzToTrash",
+                                String.format("Failed to move quizz %d in trash", id),
+                                new QuizzUpdateException()
+                        ));
+    }
+
+    public Uni<Quizz> getQuizzById(Long quizzId){
+        return quizzRepository.getQuizzById(quizzId)
+                .chain(quizz ->
+                        securityHelper.checkOwnership(quizz)
+                                .chain(() -> Uni.createFrom().item(quizz)))
+                .onItem().ifNull().fail()
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "getQuizzById",
+                                String.format("Failed to get quizz %d", quizzId),
+                                new QuizzNotFoundException()
+                        ));
+    }
+
+    public Uni<List<HomeQuizzApiResponse>> getAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
+        return quizzRepository.listAllQuizz(deleted, search, page, limit, userId)
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "getAllQuizz",
+                                "Failed to get all quizz %d",
+                                new QuizzNotFoundException()
+                        ));
     }
 
     private Uni<Void> deleteQuizzEntity(Long quizzId) {
@@ -120,25 +171,11 @@ public class QuizzService {
     }
 
 
-    public Uni<Quizz> getQuizzById(Long quizzId){
-        return quizzRepository.getQuizzById(quizzId)
-                .onItem().ifNull().fail()
-                .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "getQuizzById", "Failed to get quizz", err, new QuizzNotFoundException()));
-    }
-
     private Uni<Quizz> createQuizzEntity(Quizz quizz){
         return quizzRepository.createQuizz(quizz)
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "createQuizzEntity", "Failed to create quizz", err, new QuizzCreateException()));
     }
 
-    public Uni<List<ResponseHomeQuizz>> getAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {
-        return quizzRepository.listAllQuizz(deleted, search, page, limit, userId)
-            .onFailure()
-            .recoverWithUni(err -> {
-                log.error(String.format("[Flashquizz@%s::getAllQuizz] Failed to get all quizz : %s", this.getClass().getSimpleName(), err.getMessage()));
-                return Uni.createFrom().failure(new QuizzNotFoundException());
-            });
-    }
+
 }

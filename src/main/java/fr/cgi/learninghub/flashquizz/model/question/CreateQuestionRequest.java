@@ -5,19 +5,21 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.constant.FileType;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.annotation.ValidFileType;
-import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseBody;
-import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseWrapper;
+import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
+import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceListWrapper;
 import fr.cgi.learninghub.flashquizz.model.FileMetadata;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
+import java.util.Collections;
 import java.util.List;
 
-
-public class CreateQuestionBody {
+@Schema(description="Represents the request payload for creating a new question, including all required attributes for its creation.")
+public class CreateQuestionRequest {
 
 //  @JsonProperty are used for documentation purpose
 
@@ -33,10 +35,10 @@ public class CreateQuestionBody {
     @JsonProperty("type")
     private QuestionType type;
 
-    @RestForm("order_num")
+    @RestForm("orderNum")
     @PartType("text/plain")
     @NotNull
-    @JsonProperty("order_num")
+    @JsonProperty("orderNum")
     private Long orderNum;
 
     @RestForm("time")
@@ -57,34 +59,34 @@ public class CreateQuestionBody {
     @JsonProperty("points")
     private boolean isPoints;
 
-    @RestForm("question_text")
+    @RestForm("questionText")
     @PartType("text/plain")
     @NotNull
-    @JsonProperty("question_text")
+    @JsonProperty("questionText")
     private String questionText;
 
-    @RestForm("media_file")
+    @RestForm("mediaFile")
     @PartType(MediaType.APPLICATION_OCTET_STREAM)
-    @JsonProperty("media_file")
+    @JsonProperty("mediaFile")
     @ValidFileType(acceptedTypes = {FileType.JPEG, FileType.PNG, FileType.JPG, FileType.MP4, FileType.AVI, FileType.MOV, FileType.MP3,  FileType.WAV})
     private FileUpload mediaFile;
 
-    @RestForm("media_link")
+    @RestForm("mediaLink")
     @PartType("text/plain")
-    @JsonProperty("media_link")
+    @JsonProperty("mediaLink")
     private String mediaLink;
 
-    @RestForm("responses")
+    @RestForm("choices")
     @PartType(MediaType.APPLICATION_JSON)
-    @JsonProperty("responses")
-    private CreateResponseWrapper responsesWrapper;
+    @JsonProperty("choices")
+    private CreateChoiceListWrapper choicesWrapper;
 
 
     public String getTitle() {
         return title;
     }
 
-    public CreateQuestionBody setTitle(String title) {
+    public CreateQuestionRequest setTitle(String title) {
         this.title = title;
         return this;
     }
@@ -93,7 +95,7 @@ public class CreateQuestionBody {
         return type;
     }
 
-    public CreateQuestionBody setType(QuestionType type) {
+    public CreateQuestionRequest setType(QuestionType type) {
         this.type = type;
         return this;
     }
@@ -101,7 +103,7 @@ public class CreateQuestionBody {
         return orderNum;
     }
 
-    public CreateQuestionBody setOrderNum(Long orderNum) {
+    public CreateQuestionRequest setOrderNum(Long orderNum) {
         this.orderNum = orderNum;
         return this;
     }
@@ -110,7 +112,7 @@ public class CreateQuestionBody {
         return time;
     }
 
-    public CreateQuestionBody setTime(Long time) {
+    public CreateQuestionRequest setTime(Long time) {
         this.time = time;
         return this;
     }
@@ -120,7 +122,7 @@ public class CreateQuestionBody {
         return isPoll;
     }
 
-    public CreateQuestionBody setPoll(boolean poll) {
+    public CreateQuestionRequest setPoll(boolean poll) {
         isPoll = poll;
         return this;
     }
@@ -130,7 +132,7 @@ public class CreateQuestionBody {
         return isPoints;
     }
 
-    public CreateQuestionBody setPoints(boolean points) {
+    public CreateQuestionRequest setPoints(boolean points) {
         isPoints = points;
         return this;
     }
@@ -139,7 +141,7 @@ public class CreateQuestionBody {
         return questionText;
     }
 
-    public CreateQuestionBody setQuestionText(String questionText) {
+    public CreateQuestionRequest setQuestionText(String questionText) {
         this.questionText = questionText;
         return this;
     }
@@ -153,7 +155,7 @@ public class CreateQuestionBody {
         return new FileMetadata(mediaFile);
     }
 
-    public CreateQuestionBody setMediaFile(FileUpload mediaFile) {
+    public CreateQuestionRequest setMediaFile(FileUpload mediaFile) {
         this.mediaFile = mediaFile;
         return this;
     }
@@ -163,12 +165,12 @@ public class CreateQuestionBody {
     }
 
 
-    public CreateQuestionBody setMediaLink(String mediaLink) {
+    public CreateQuestionRequest setMediaLink(String mediaLink) {
         this.mediaLink = mediaLink;
         return this;
     }
 
-    public List<CreateResponseBody> getResponses() {
-        return responsesWrapper.getResponses();
+    public List<CreateChoiceRequest> getChoices() {
+        return this.choicesWrapper == null ? Collections.emptyList()  : choicesWrapper.getChoices();
     }
 }

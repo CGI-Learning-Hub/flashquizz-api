@@ -1,8 +1,8 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
-import fr.cgi.learninghub.flashquizz.model.CreateGameUserBody;
+import fr.cgi.learninghub.flashquizz.model.CreateGameUserRequest;
 import fr.cgi.learninghub.flashquizz.model.GameUserApiResponse;
-import fr.cgi.learninghub.flashquizz.model.UpdateGameUserBody;
+import fr.cgi.learninghub.flashquizz.model.UpdateGameUserRequest;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.validation.Valid;
@@ -66,10 +66,10 @@ public class GameUserResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Uni<Response> createGameUser(@PathParam("quizzId") Long quizzId,
                                         @PathParam("gameId") Long gameId,
-                                        @Valid CreateGameUserBody createGameUserBody) {
+                                        @Valid CreateGameUserRequest createGameUserRequest) {
         System.out.println("Creating user in game ID " + gameId + " for quiz ID " + quizzId);
-        System.out.println("Username: " + createGameUserBody.getUsername());
-        System.out.println("Color: " + createGameUserBody.getColor());
+        System.out.println("Username: " + createGameUserRequest.getUsername());
+        System.out.println("Color: " + createGameUserRequest.getColor());
 
         return Uni.createFrom().item(Response.noContent().build());
     }
@@ -85,11 +85,11 @@ public class GameUserResource {
     public Uni<Response> updateGameUser(@PathParam("quizzId") Long quizzId,
                                         @PathParam("gameId") Long gameId,
                                         @PathParam("userId") Long userId,
-                                        @Valid UpdateGameUserBody updateGameUserBody) {
+                                        @Valid UpdateGameUserRequest updateGameUserRequest) {
         System.out.println("Updating user ID " + userId + " in game ID " + gameId + " for quiz ID " + quizzId);
-        System.out.println("New Username: " + updateGameUserBody.getUsername());
-        System.out.println("New Color: " + updateGameUserBody.getColor());
-        System.out.println("New Points: " + updateGameUserBody.getPoints());
+        System.out.println("New Username: " + updateGameUserRequest.getUsername());
+        System.out.println("New Color: " + updateGameUserRequest.getColor());
+        System.out.println("New Points: " + updateGameUserRequest.getPoints());
 
         return Uni.createFrom().item(Response.noContent().build());
     }

@@ -2,16 +2,18 @@ package fr.cgi.learninghub.flashquizz.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.Date;
 
+@Schema(description = "Represents the API response payload for general game-related operations, delivering the game data to the client.")
 public class GameApiResponse {
 
     @JsonProperty("id")
     @NotNull
     private Long id;
 
-    @JsonProperty("created_date")
+    @JsonProperty("createDate")
     @NotNull
     private Date createdDate;
 
@@ -27,7 +29,7 @@ public class GameApiResponse {
     @NotNull
     private Date finished;
 
-    @JsonProperty("question_order")
+    @JsonProperty("questionOrder")
     @NotNull
     private Long questionOrder;
 

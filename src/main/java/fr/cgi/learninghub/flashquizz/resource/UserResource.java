@@ -1,7 +1,7 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
-import fr.cgi.learninghub.flashquizz.model.UserResponse;
+import fr.cgi.learninghub.flashquizz.model.UserApiResponse;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.ws.rs.GET;
@@ -39,12 +39,12 @@ public class UserResource {
     @APIResponse(responseCode = "200",
             description = "Successful operation",
             content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = UserResponse.class)))
+                    schema = @Schema(implementation = UserApiResponse.class)))
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<UserResponse> getUserById(@PathParam("userId") Long userId) {
-        UserResponse mockUser = new UserResponse();
+    public Uni<UserApiResponse> getUserById(@PathParam("userId") Long userId) {
+        UserApiResponse mockUser = new UserApiResponse();
         mockUser.setId(userId);
         mockUser.setUsername("Mathieu");
         mockUser.setImage("https://monquizz.png");

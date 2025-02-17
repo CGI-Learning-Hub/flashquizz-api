@@ -2,7 +2,9 @@ package fr.cgi.learninghub.flashquizz.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+@Schema(description = "Represents the API response payload for user-specific game operations, providing the necessary user data within a game context.")
 public class GameUserApiResponse {
 
     @JsonProperty("id")
@@ -21,7 +23,7 @@ public class GameUserApiResponse {
     @NotNull
     private Long points;
 
-    @JsonProperty("user_id")
+    @JsonProperty("userId")
     @NotNull
     private String userId;
 

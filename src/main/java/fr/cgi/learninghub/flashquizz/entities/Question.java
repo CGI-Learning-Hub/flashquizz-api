@@ -1,7 +1,7 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
-import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionBody;
+import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
@@ -47,9 +47,9 @@ public class Question extends PanacheEntity implements Authorizable {
     private Quizz quizz;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    private List<QuestionResponse> questionResponses;
+    private List<Choice> choices;
 
-    public Question(CreateQuestionBody questionBody, Quizz quizz) {
+    public Question(CreateQuestionRequest questionBody, Quizz quizz) {
         this.title = questionBody.getTitle();
         this.orderNum = questionBody.getOrderNum();
         this.type = questionBody.getType();
@@ -61,8 +61,8 @@ public class Question extends PanacheEntity implements Authorizable {
             ? questionBody.getMediaMetadata().getFileId() : null;
         this.mediaLink = questionBody.getMediaLink();
         this.quizz = quizz;
-        this.questionResponses = questionBody.getResponses().stream()
-                .map(createResponseBody -> new QuestionResponse(createResponseBody, this))
+        this.choices = questionBody.getChoices().stream()
+                .map(createResponseBody -> new Choice(createResponseBody, this))
                 .collect(Collectors.toList());
     }
 
@@ -158,8 +158,8 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
-    public List<QuestionResponse> getQuestionResponses(){
-        return this.questionResponses;
+    public List<Choice> getQuestionChoices(){
+        return this.choices;
     }
 
     public Long getId() {

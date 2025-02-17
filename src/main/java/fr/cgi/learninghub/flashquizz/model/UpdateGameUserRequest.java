@@ -2,8 +2,10 @@ package fr.cgi.learninghub.flashquizz.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-public class UpdateGameUserBody {
+@Schema(description = "Represents the request payload for updating a user's information within a game context, capturing the necessary update fields.")
+public class UpdateGameUserRequest {
 
     @JsonProperty("username")
     @NotNull
@@ -21,7 +23,7 @@ public class UpdateGameUserBody {
         return username;
     }
 
-    public UpdateGameUserBody setUsername(@NotNull String username) {
+    public UpdateGameUserRequest setUsername(@NotNull String username) {
         this.username = username;
         return this;
     }
@@ -30,7 +32,7 @@ public class UpdateGameUserBody {
         return color;
     }
 
-    public UpdateGameUserBody setColor(@NotNull String color) {
+    public UpdateGameUserRequest setColor(@NotNull String color) {
         this.color = color;
         return this;
     }
@@ -39,7 +41,7 @@ public class UpdateGameUserBody {
         return points;
     }
 
-    public UpdateGameUserBody setPoints(@NotNull Long points) {
+    public UpdateGameUserRequest setPoints(@NotNull Long points) {
         this.points = points;
         return this;
     }

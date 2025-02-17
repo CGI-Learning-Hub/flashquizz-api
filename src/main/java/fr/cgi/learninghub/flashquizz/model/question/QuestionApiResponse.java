@@ -3,13 +3,15 @@ package fr.cgi.learninghub.flashquizz.model.question;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
-import fr.cgi.learninghub.flashquizz.model.question_response.CreateResponseBody;
+import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 import jakarta.validation.constraints.NotNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class ResponseQuestion {
+@Schema(description="Represents the API response payload for question-related operations, delivering the question data to the client.")
+public class QuestionApiResponse {
 
     @JsonProperty("id")
     @NotNull
@@ -19,7 +21,7 @@ public class ResponseQuestion {
     @NotNull
     private QuestionType type;
 
-    @JsonProperty("order_num")
+    @JsonProperty("orderNum")
     @NotNull
     private Long orderNum;
 
@@ -39,21 +41,21 @@ public class ResponseQuestion {
     @NotNull
     private boolean points;
 
-    @JsonProperty("question_text")
+    @JsonProperty("questionText")
     @NotNull
     private String questionText;
 
-    @JsonProperty("media_file")
+    @JsonProperty("mediaFile")
     private String mediaFile;
 
-    @JsonProperty("media_link")
+    @JsonProperty("mediaLink")
     private String mediaLink;
 
-    @JsonProperty("responses")
+    @JsonProperty("choices")
     @NotNull
-    private List<CreateResponseBody> questionResponses;
+    private List<CreateChoiceRequest> questionChoices;
 
-    public ResponseQuestion(Question question) {
+    public QuestionApiResponse(Question question) {
         this.setId(question.getId())
                 .setType(question.getType())
                 .setOrderNum(question.getOrderNum())
@@ -64,16 +66,16 @@ public class ResponseQuestion {
                 .setQuestionText(question.getQuestionText())
                 .setMediaFile(question.getMediaFile())
                 .setMediaLink(question.getMediaLink())
-                .setQuestionResponses(question.getQuestionResponses().stream().map(CreateResponseBody::new).collect(Collectors.toList()));
+                .setQuestionChoices(question.getQuestionChoices().stream().map(CreateChoiceRequest::new).collect(Collectors.toList()));
     }
 
-    public ResponseQuestion() {}
+    public QuestionApiResponse() {}
 
     public Long getId() {
         return id;
     }
 
-    public ResponseQuestion setId(Long id) {
+    public QuestionApiResponse setId(Long id) {
         this.id = id;
         return this;
     }
@@ -82,7 +84,7 @@ public class ResponseQuestion {
         return type;
     }
 
-    public ResponseQuestion setType(QuestionType type) {
+    public QuestionApiResponse setType(QuestionType type) {
         this.type = type;
         return this;
     }
@@ -91,7 +93,7 @@ public class ResponseQuestion {
         return orderNum;
     }
 
-    public ResponseQuestion setOrderNum(Long orderNum) {
+    public QuestionApiResponse setOrderNum(Long orderNum) {
         this.orderNum = orderNum;
         return this;
     }
@@ -100,7 +102,7 @@ public class ResponseQuestion {
         return title;
     }
 
-    public ResponseQuestion setTitle(String title) {
+    public QuestionApiResponse setTitle(String title) {
         this.title = title;
         return this;
     }
@@ -109,7 +111,7 @@ public class ResponseQuestion {
         return time;
     }
 
-    public ResponseQuestion setTime(Long time) {
+    public QuestionApiResponse setTime(Long time) {
         this.time = time;
         return this;
     }
@@ -118,7 +120,7 @@ public class ResponseQuestion {
         return poll;
     }
 
-    public ResponseQuestion setPoll(boolean poll) {
+    public QuestionApiResponse setPoll(boolean poll) {
         this.poll = poll;
         return this;
     }
@@ -127,7 +129,7 @@ public class ResponseQuestion {
         return points;
     }
 
-    public ResponseQuestion setPoints(boolean points) {
+    public QuestionApiResponse setPoints(boolean points) {
         this.points = points;
         return this;
     }
@@ -136,7 +138,7 @@ public class ResponseQuestion {
         return questionText;
     }
 
-    public ResponseQuestion setQuestionText(String questionText) {
+    public QuestionApiResponse setQuestionText(String questionText) {
         this.questionText = questionText;
         return this;
     }
@@ -145,7 +147,7 @@ public class ResponseQuestion {
         return mediaFile;
     }
 
-    public ResponseQuestion setMediaFile(String mediaFile) {
+    public QuestionApiResponse setMediaFile(String mediaFile) {
         this.mediaFile = mediaFile;
         return this;
     }
@@ -154,17 +156,17 @@ public class ResponseQuestion {
         return mediaLink;
     }
 
-    public ResponseQuestion setMediaLink(String mediaLink) {
+    public QuestionApiResponse setMediaLink(String mediaLink) {
         this.mediaLink = mediaLink;
         return this;
     }
 
-    public List<CreateResponseBody> getQuestionResponses() {
-        return questionResponses;
+    public List<CreateChoiceRequest> getQuestionChoices() {
+        return questionChoices;
     }
 
-    public ResponseQuestion setQuestionResponses(List<CreateResponseBody> responses) {
-        this.questionResponses = responses;
+    public QuestionApiResponse setQuestionChoices(List<CreateChoiceRequest> questionChoices) {
+        this.questionChoices = questionChoices;
         return this;
     }
 }

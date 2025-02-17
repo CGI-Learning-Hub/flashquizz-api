@@ -1,16 +1,13 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Question;
-import fr.cgi.learninghub.flashquizz.entities.QuestionResponse;
 import fr.cgi.learninghub.flashquizz.exception.question.GetAllQuestionsException;
 import fr.cgi.learninghub.flashquizz.exception.question.GetQuestionByIdException;
 import fr.cgi.learninghub.flashquizz.exception.question.QuestionCreateException;
 import fr.cgi.learninghub.flashquizz.exception.question.QuestionNotFoundException;
-import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
-import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionBody;
-import fr.cgi.learninghub.flashquizz.model.question.ResponseQuestion;
+import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.repository.QuestionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -34,26 +31,31 @@ public class QuestionService {
 
     private static final Logger log = Logger.getLogger(QuestionService.class);
 
-    public Uni<Question> createQuestion(CreateQuestionBody createQuestionBody, Long quizzId) {
+    public Uni<Question> createQuestion(CreateQuestionRequest createQuestionRequest, Long quizzId) {
         return quizzService.getQuizzById(quizzId)
-                .chain(quizz -> Uni.createFrom().item(new Question(createQuestionBody, quizz)))
+                .chain(quizz -> Uni.createFrom().item(new Question(createQuestionRequest, quizz)))
                 .flatMap(this::createQuestionEntity);
     }
 
     private Uni<Question> createQuestionEntity(Question question){
         return questionRepository.createQuestion(question)
                 .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "createQuestionEntity", "Failed to create question", err, new QuestionCreateException()));
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "createQuestionEntity",
+                                "Failed to create question",
+                                new QuestionCreateException()
+                        )
+                );
     }
 
     public Uni<Question> getQuestionById(Long quizzId, Long questionId) {
         return quizzService.getQuizzById(quizzId)
-                .map(quizz -> {
-                    securityHelper.checkOwnership(quizz);
-                    return quizz.getQuestions().
-                            stream().
-                            filter(question -> question.getId().equals(questionId)).findFirst().orElse(null);
-                })
+                .chain(quizz -> securityHelper.checkOwnership(quizz).chain(() -> Uni.createFrom().item(
+                        quizz.getQuestions().
+                                stream().
+                                filter(question -> question.getId().equals(questionId)).findFirst().orElse(null))))
                 .onItem().ifNull().failWith(new QuestionNotFoundException())
                 .onFailure()
                 .recoverWithUni(
@@ -68,10 +70,7 @@ public class QuestionService {
 
     public Uni<List<Question>> getAllQuestion(Long quizzId) {
         return quizzService.getQuizzById(quizzId)
-                .map(quizz -> {
-                    securityHelper.checkOwnership(quizz);
-                    return quizz.getQuestions();
-                })
+                .chain(quizz -> securityHelper.checkOwnership(quizz).chain(() -> Uni.createFrom().item(quizz.getQuestions())))
                 .onFailure().recoverWithUni(
                         UniFailureHelper.recoverFailureWithLog(
                                 this.getClass().getSimpleName(),

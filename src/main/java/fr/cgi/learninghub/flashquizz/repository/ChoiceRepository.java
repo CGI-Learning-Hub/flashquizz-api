@@ -1,6 +1,6 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
-import fr.cgi.learninghub.flashquizz.entities.QuestionResponse;
+import fr.cgi.learninghub.flashquizz.entities.Choice;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
@@ -9,12 +9,12 @@ import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 @Transactional
-public class QuestionResponseRepository implements PanacheRepository<QuestionResponse> {
+public class ChoiceRepository implements PanacheRepository<Choice> {
 
-    public Uni<QuestionResponse> createResponse(QuestionResponse questionResponse) {
+    public Uni<Choice> createChoice(Choice choice) {
         return Uni.createFrom().item(() -> {
-            persistAndFlush(questionResponse);
-            return questionResponse;
+            persistAndFlush(choice);
+            return choice;
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 }
