@@ -2,12 +2,14 @@ package fr.cgi.learninghub.flashquizz.entities;
 
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
+import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Entity
@@ -158,7 +160,7 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
-    public List<Choice> getQuestionChoices(){
+    public List<Choice> getChoices(){
         return this.choices;
     }
 
@@ -167,6 +169,31 @@ public class Question extends PanacheEntity implements Authorizable {
     }
 
     public String getAuthorId(){
-        return this.quizz.getAuthorId();
+        return this.getQuizz().getAuthorId();
+    }
+
+    public Question update(UpdateQuestionRequest updateQuestionRequest) {
+        Optional.ofNullable(updateQuestionRequest.getTitle()).ifPresent(this::setTitle);
+        Optional.ofNullable(updateQuestionRequest.getType()).ifPresent(this::setType);
+        Optional.ofNullable(updateQuestionRequest.getOrderNum()).ifPresent(this::setOrderNum);
+        Optional.ofNullable(updateQuestionRequest.getTime()).ifPresent(this::setTime);
+        Optional.ofNullable(updateQuestionRequest.isPoll()).ifPresent(this::setIsPoll);
+        Optional.ofNullable(updateQuestionRequest.isPoints()).ifPresent(this::setIsPoints);
+        Optional.ofNullable(updateQuestionRequest.getQuestionText()).ifPresent(this::setQuestionText);
+        Optional.ofNullable(updateQuestionRequest.getMediaMetadata())
+            .filter(mediaMetadata -> mediaMetadata.getFileId() != null)
+            .ifPresent(mediaMetadata -> {
+                this.setMediaFile(mediaMetadata.getFileId());
+            });
+        Optional.ofNullable(updateQuestionRequest.getMediaLink()).ifPresent(this::setMediaLink);
+        Optional.ofNullable(updateQuestionRequest.getChoices())
+            .filter(choices -> !choices.isEmpty())
+            .ifPresent(choices -> {
+                this.choices.clear();
+                this.choices.addAll(choices.stream()
+                        .map(createResponseBody -> new Choice(createResponseBody, this))
+                        .toList());
+            });
+        return this;
     }
 }

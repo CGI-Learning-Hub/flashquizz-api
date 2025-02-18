@@ -80,6 +80,10 @@ public class Quizz extends PanacheEntity implements Authorizable {
 
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public String getTitle() {
         return title;
     }

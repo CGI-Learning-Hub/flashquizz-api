@@ -68,7 +68,7 @@ public class CreateQuestionRequest {
     @RestForm("mediaFile")
     @PartType(MediaType.APPLICATION_OCTET_STREAM)
     @JsonProperty("mediaFile")
-    @ValidFileType(acceptedTypes = {FileType.JPEG, FileType.PNG, FileType.JPG, FileType.MP4, FileType.AVI, FileType.MOV, FileType.MP3,  FileType.WAV})
+    @ValidFileType(acceptedTypes = {FileType.WEBP, FileType.JPEG, FileType.PNG, FileType.JPG, FileType.MP4, FileType.AVI, FileType.MOV, FileType.MP3,  FileType.WAV})
     private FileUpload mediaFile;
 
     @RestForm("mediaLink")
@@ -171,6 +171,6 @@ public class CreateQuestionRequest {
     }
 
     public List<CreateChoiceRequest> getChoices() {
-        return this.choicesWrapper == null ? Collections.emptyList()  : choicesWrapper.getChoices();
+        return this.choicesWrapper == null ? Collections.emptyList() : choicesWrapper.getChoices();
     }
 }

@@ -45,9 +45,6 @@ public class QuestionResource {
 
     @Inject
     QuestionService questionService;
-    @Inject
-    JsonWebToken jwt;
-
 
     @GET
     @Operation(description = "Retrieve all questions for a specific quiz")
@@ -89,12 +86,6 @@ public class QuestionResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Uni<Response> createQuestion(@PathParam("quizzId") Long quizzId,
                                         @Valid CreateQuestionRequest createQuestionRequest) {
-        Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
-
-        if (userId.isEmpty()) {
-            return Uni.createFrom().failure(new UnauthorizedException());
-        }
-
         return questionService.createQuestion(createQuestionRequest, quizzId)
                 .replaceWith(Response.noContent().build());
     }
@@ -106,12 +97,12 @@ public class QuestionResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Uni<Response> updateQuestion(@PathParam("quizzId") Long quizzId,
                                         @PathParam("questionId") Long questionId,
                                         @Valid UpdateQuestionRequest updatedQuestion) {
-
-        return Uni.createFrom().item(Response.noContent().build());
+        return questionService.updateQuestion(quizzId, questionId, updatedQuestion)
+                .replaceWith(Response.noContent().build());
     }
 
     @DELETE

@@ -1,15 +1,20 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 
+import java.util.Optional;
+
 @Entity
 @Table(name = "choice")
 public class Choice extends PanacheEntity implements Authorizable{
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "question_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -28,6 +33,10 @@ public class Choice extends PanacheEntity implements Authorizable{
     }
 
     public Choice() {    }
+
+    public Long getId() {
+        return id;
+    }
 
     public Question getQuestion() {
         return question;
@@ -57,6 +66,13 @@ public class Choice extends PanacheEntity implements Authorizable{
     }
 
     public String getAuthorId(){
-        return this.question.getQuizz().getAuthorId();
+        return this.getQuestion().getAuthorId();
     }
+
+    public Choice update(UpdateChoiceRequest updateChoiceRequest) {
+        Optional.ofNullable(updateChoiceRequest.getTitle()).ifPresent(this::setTitle);
+        Optional.ofNullable(updateChoiceRequest.isCorrect()).ifPresent(this::setIsCorrect);
+        return this;
+    }
+
 }

@@ -3,6 +3,7 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
+import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.service.ChoiceService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.UnauthorizedException;
@@ -24,7 +25,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import java.util.Optional;
 
 
-@Path("/quizz/{quizzId}/questions/{questionId}/choice")
+@Path("/quizz/{quizzId}/questions/{questionId}/choices")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Choice", description = "This API is used to manage question choices")
 @OpenAPIDefinition(
@@ -40,9 +41,6 @@ import java.util.Optional;
 public class ChoiceResource {
 
     @Inject
-    JsonWebToken jwt;
-
-    @Inject
     ChoiceService choiceService;
 
 
@@ -55,16 +53,9 @@ public class ChoiceResource {
     public Uni<Response> createChoice(@PathParam("quizzId") Long quizzId,
                                       @PathParam("questionId") Long questionId,
                                       @Valid CreateChoiceRequest newChoice) {
-        Optional<String> userId = jwt.claim(Token.CLAIM_SUB);
-
-        if (userId.isEmpty()) {
-            return Uni.createFrom().failure(new UnauthorizedException());
-        }
-
         return choiceService.createChoice(newChoice, quizzId, questionId)
                 .replaceWith(Response.noContent().build());
     }
-
 
     @PUT
     @Path("/{choiceId}")
@@ -74,10 +65,11 @@ public class ChoiceResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> updateChoice(@PathParam("quizzId") Long quizzId,
-                                        @PathParam("questionId") Long questionId,
-                                        @PathParam("choiceId") Long choiceId,
-                                        @Valid CreateChoiceRequest updatedChoice) {
-        return Uni.createFrom().item(Response.noContent().build());
+                                      @PathParam("questionId") Long questionId,
+                                      @PathParam("choiceId") Long choiceId,
+                                      @Valid UpdateChoiceRequest updatedChoice) {
+        return choiceService.updateChoice(quizzId, questionId, choiceId, updatedChoice)
+                .replaceWith(Response.noContent().build());
     }
 
     @DELETE

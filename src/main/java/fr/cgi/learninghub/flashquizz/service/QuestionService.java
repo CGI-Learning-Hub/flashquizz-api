@@ -1,18 +1,17 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Question;
-import fr.cgi.learninghub.flashquizz.exception.question.GetAllQuestionsException;
-import fr.cgi.learninghub.flashquizz.exception.question.GetQuestionByIdException;
-import fr.cgi.learninghub.flashquizz.exception.question.QuestionCreateException;
-import fr.cgi.learninghub.flashquizz.exception.question.QuestionNotFoundException;
+import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
+import fr.cgi.learninghub.flashquizz.exception.question.*;
+import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
+import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.repository.QuestionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import org.jboss.logging.Logger;
 import io.smallrye.mutiny.Uni;
 
 import java.util.List;
@@ -27,13 +26,12 @@ public class QuestionService {
     QuestionRepository questionRepository;
     @Inject
     SecurityHelper  securityHelper;
-
-
-    private static final Logger log = Logger.getLogger(QuestionService.class);
+    @Inject
+    FilesService filesService;
 
     public Uni<Question> createQuestion(CreateQuestionRequest createQuestionRequest, Long quizzId) {
         return quizzService.getQuizzById(quizzId)
-                .chain(quizz -> Uni.createFrom().item(new Question(createQuestionRequest, quizz)))
+                .map(quizz -> new Question(createQuestionRequest, quizz))
                 .flatMap(this::createQuestionEntity);
     }
 
@@ -79,5 +77,35 @@ public class QuestionService {
                                 new GetAllQuestionsException()
                         )
                 );
+    }
+
+    public Uni<Question> updateQuestion(Long quizzId, Long questionId, UpdateQuestionRequest updateQuestionRequest) {
+        return this.getQuestionById(quizzId, questionId)
+                .chain(question -> securityHelper.checkOwnership(question)
+                        .chain(() -> {
+                            if (updateQuestionRequest.getMediaFile() != null) {
+                                return deleteFileIfNoDuplicate(question)
+                                        .chain(() -> questionRepository.updateQuestion(question, updateQuestionRequest));
+                            } else {
+                                return questionRepository.updateQuestion(question, updateQuestionRequest);
+                            }
+                        }))
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "updateQuestion",
+                                "Failed to update question",
+                                new QuestionUpdateException()
+                        )
+                );
+    }
+
+    private Uni<Void> deleteFileIfNoDuplicate(Question question){
+        return questionRepository.getQuestionCountByFiles(question)
+                .chain(count -> filesService.deleteFile(count, question.getMediaFile()))
+                .replaceWithVoid()
+                .onFailure()
+                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "deleteFileIfNoDuplicate", "Failed to delete ImageFile", err, new FileDeleteException()));
     }
 }

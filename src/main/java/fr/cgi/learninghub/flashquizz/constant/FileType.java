@@ -5,6 +5,7 @@ public class FileType {
     public static final String JPEG = "image/jpeg";
     public static final String PNG = "image/png";
     public static final String JPG  = "image/jpg";
+    public static final String WEBP = "image/webp";
 
     //VIDEO
     public static final String MP4  = "video/mp4";

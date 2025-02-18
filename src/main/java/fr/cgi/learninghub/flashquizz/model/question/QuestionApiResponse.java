@@ -3,6 +3,7 @@ package fr.cgi.learninghub.flashquizz.model.question;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
+import fr.cgi.learninghub.flashquizz.model.choice.ChoiceApiResponse;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -53,7 +54,7 @@ public class QuestionApiResponse {
 
     @JsonProperty("choices")
     @NotNull
-    private List<CreateChoiceRequest> questionChoices;
+    private List<ChoiceApiResponse> choices;
 
     public QuestionApiResponse(Question question) {
         this.setId(question.getId())
@@ -66,7 +67,7 @@ public class QuestionApiResponse {
                 .setQuestionText(question.getQuestionText())
                 .setMediaFile(question.getMediaFile())
                 .setMediaLink(question.getMediaLink())
-                .setQuestionChoices(question.getQuestionChoices().stream().map(CreateChoiceRequest::new).collect(Collectors.toList()));
+                .setChoices(question.getChoices().stream().map(ChoiceApiResponse::new).collect(Collectors.toList()));
     }
 
     public QuestionApiResponse() {}
@@ -161,12 +162,12 @@ public class QuestionApiResponse {
         return this;
     }
 
-    public List<CreateChoiceRequest> getQuestionChoices() {
-        return questionChoices;
+    public List<ChoiceApiResponse> getChoices() {
+        return choices;
     }
 
-    public QuestionApiResponse setQuestionChoices(List<CreateChoiceRequest> questionChoices) {
-        this.questionChoices = questionChoices;
+    public QuestionApiResponse setChoices(List<ChoiceApiResponse> choices) {
+        this.choices = choices;
         return this;
     }
 }

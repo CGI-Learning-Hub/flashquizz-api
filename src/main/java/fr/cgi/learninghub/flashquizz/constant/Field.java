@@ -12,5 +12,6 @@ public class Field {
     public static final String IMAGE = "image";
     public static final String KEYWORD = "keyword";
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
+    public static final String MEDIA_FILE = "mediaFile";
 
 }

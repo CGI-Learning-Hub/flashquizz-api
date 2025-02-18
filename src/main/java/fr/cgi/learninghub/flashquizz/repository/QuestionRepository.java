@@ -1,6 +1,8 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Question;
+import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
@@ -23,4 +25,15 @@ public class QuestionRepository implements PanacheRepository<Question> {
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
+    public Uni<Question> updateQuestion(Question oldQuestion, UpdateQuestionRequest updateRequest) {
+        return Uni.createFrom().item(() -> {
+            oldQuestion.update(updateRequest);
+            return oldQuestion;
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Long> getQuestionCountByFiles(Question question) {
+        return Uni.createFrom().item(() -> Question.find(Field.MEDIA_FILE, question.getMediaFile()).count())
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
 }

@@ -1,6 +1,7 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.entities.Choice;
+import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
@@ -15,6 +16,17 @@ public class ChoiceRepository implements PanacheRepository<Choice> {
         return Uni.createFrom().item(() -> {
             persistAndFlush(choice);
             return choice;
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Choice> getChoiceById(Long choiceId) {
+        return Uni.createFrom().item(() -> findById(choiceId)).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Choice> updateChoice(Choice oldChoice,  UpdateChoiceRequest updateRequest) {
+        return Uni.createFrom().item(() -> {
+            oldChoice.update(updateRequest);
+            return oldChoice;
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 }
