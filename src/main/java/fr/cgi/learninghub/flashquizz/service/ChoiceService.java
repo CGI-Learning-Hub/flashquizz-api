@@ -2,9 +2,10 @@ package fr.cgi.learninghub.flashquizz.service;
 
 
 import fr.cgi.learninghub.flashquizz.entities.Choice;
+import fr.cgi.learninghub.flashquizz.exception.choice.ChoiceDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.choice.ChoiceNotFoundException;
 import fr.cgi.learninghub.flashquizz.exception.choice.ChoiceUpdateException;
-import fr.cgi.learninghub.flashquizz.exception.choice.CreateChoiceException;
+import fr.cgi.learninghub.flashquizz.exception.choice.ChoiceCreateException;
 import fr.cgi.learninghub.flashquizz.exception.question.QuestionNotFoundException;
 import fr.cgi.learninghub.flashquizz.exception.quizz.QuizzNotFoundException;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
@@ -13,6 +14,7 @@ import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.repository.ChoiceRepository;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.unchecked.Unchecked;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -44,7 +46,7 @@ public class ChoiceService {
                             this.getClass().getSimpleName(),
                             "createChoiceEntity",
                             "Failed to create question choice",
-                            new CreateChoiceException()
+                            new ChoiceCreateException()
                     )
             );
     }
@@ -65,6 +67,7 @@ public class ChoiceService {
             );
     }
 
+
     public Uni<Choice> updateChoice(Long quizzId, Long questionId, Long choiceId, UpdateChoiceRequest updateChoiceRequest) {
         return this.getChoiceById(choiceId)
             .chain(choice -> verifyChoiceHierarchy(choice, quizzId, questionId))
@@ -78,6 +81,28 @@ public class ChoiceService {
                             new ChoiceUpdateException()
                     )
             );
+    }
+
+    public Uni<Void> deleteChoice(Long quizzId, Long questionId, Long choiceId) {
+        return this.getChoiceById(choiceId)
+            .chain(choice -> verifyChoiceHierarchy(choice, quizzId, questionId))
+            .chain(choice -> securityHelper.checkOwnership(choice))
+            .chain(() -> choiceRepository.deleteChoice(choiceId))
+            .chain(Unchecked.function(wasSuccessful -> {
+                if (!wasSuccessful){
+                    throw new ChoiceDeleteException();
+                }
+                return Uni.createFrom().voidItem();
+            }))
+            .replaceWithVoid()
+            .onFailure()
+            .recoverWithUni(
+                UniFailureHelper.recoverFailureWithLog(
+                        this.getClass().getSimpleName(),
+                        "deleteChoice",
+                        String.format("Failed to delete choice %d", choiceId),
+                        new ChoiceDeleteException()
+                ));
     }
 
     private Uni<Choice> verifyChoiceHierarchy(Choice choice, Long quizzId, Long questionId) {

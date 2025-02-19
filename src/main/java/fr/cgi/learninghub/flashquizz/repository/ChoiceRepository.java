@@ -23,10 +23,15 @@ public class ChoiceRepository implements PanacheRepository<Choice> {
         return Uni.createFrom().item(() -> findById(choiceId)).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
-    public Uni<Choice> updateChoice(Choice oldChoice,  UpdateChoiceRequest updateRequest) {
+    public Uni<Choice> updateChoice(Choice oldChoice, UpdateChoiceRequest updateRequest) {
         return Uni.createFrom().item(() -> {
             oldChoice.update(updateRequest);
             return oldChoice;
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Boolean> deleteChoice(Long choiceId) {
+        return Uni.createFrom().item(() -> deleteById(choiceId))
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 }

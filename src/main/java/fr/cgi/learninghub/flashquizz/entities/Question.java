@@ -48,7 +48,7 @@ public class Question extends PanacheEntity implements Authorizable {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Quizz quizz;
 
-    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Choice> choices;
 
     public Question(CreateQuestionRequest questionBody, Quizz quizz) {

@@ -101,6 +101,33 @@ public class QuestionService {
                 );
     }
 
+    public Uni<Void> deleteQuestion(Long quizzId, Long questionId) {
+        return this.getQuestionById(quizzId, questionId)
+            .chain(question -> securityHelper.checkOwnership(question)
+                .chain(() -> {
+                    if (question.getMediaFile() != null) {
+                        return deleteFileIfNoDuplicate(question).chain(() -> questionRepository.deleteQuestion(questionId));
+                    } else {
+                        return questionRepository.deleteQuestion(questionId);
+                    }
+                }))
+            .chain(wasSuccessful -> {
+                if (!wasSuccessful) {
+                    throw new QuestionNotFoundException();
+                }
+                return Uni.createFrom().voidItem();
+            })
+            .replaceWithVoid()
+            .onFailure()
+            .recoverWithUni(
+                UniFailureHelper.recoverFailureWithLog(
+                    this.getClass().getSimpleName(),
+                    "deleteQuestion",
+                    String.format("Failed to delete question %d", questionId),
+                    new QuestionDeleteException()
+                ));
+    }
+
     private Uni<Void> deleteFileIfNoDuplicate(Question question){
         return questionRepository.getQuestionCountByFiles(question)
                 .chain(count -> filesService.deleteFile(count, question.getMediaFile()))

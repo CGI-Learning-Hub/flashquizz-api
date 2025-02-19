@@ -1,12 +1,10 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 
-import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.service.ChoiceService;
 import io.quarkus.security.Authenticated;
-import io.quarkus.security.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -15,15 +13,11 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.info.Info;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
-
-import java.util.Optional;
-
 
 @Path("/quizz/{quizzId}/questions/{questionId}/choices")
 @Produces(MediaType.APPLICATION_JSON)
@@ -82,7 +76,8 @@ public class ChoiceResource {
     public Uni<Response> deleteChoice(@PathParam("quizzId") Long quizzId,
                                         @PathParam("questionId") Long questionId,
                                         @PathParam("choiceId") Long choiceId) {
-        return Uni.createFrom().item(Response.noContent().build());
+        return choiceService.deleteChoice(quizzId, questionId, choiceId)
+                .replaceWith(Response.noContent().build());
     }
 
 }

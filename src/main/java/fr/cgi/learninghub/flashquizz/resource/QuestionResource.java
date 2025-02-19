@@ -1,13 +1,10 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
-
-import fr.cgi.learninghub.flashquizz.constant.Token;
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.model.question.QuestionApiResponse;
 import fr.cgi.learninghub.flashquizz.service.QuestionService;
 import io.quarkus.security.Authenticated;
-import io.quarkus.security.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -16,7 +13,6 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -25,8 +21,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
-
-import java.util.Optional;
 
 @Path("/quizz/{quizzId}/questions")
 @Produces(MediaType.APPLICATION_JSON)
@@ -114,7 +108,7 @@ public class QuestionResource {
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> deleteQuestion(@PathParam("quizzId") Long quizzId,
                                         @PathParam("questionId") Long questionId) {
-
-        return Uni.createFrom().item(Response.noContent().build());
+        return questionService.deleteQuestion(quizzId, questionId)
+                .replaceWith(Response.noContent().build());
     }
 }

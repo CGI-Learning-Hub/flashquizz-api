@@ -20,16 +20,16 @@ public class QuestionRepository implements PanacheRepository<Question> {
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
-    public Uni<Question> getQuestionById(Long questionId) {
-        return Uni.createFrom().item(() -> findById(questionId))
-                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
-    }
-
     public Uni<Question> updateQuestion(Question oldQuestion, UpdateQuestionRequest updateRequest) {
         return Uni.createFrom().item(() -> {
             oldQuestion.update(updateRequest);
             return oldQuestion;
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Boolean> deleteQuestion(Long questionId) {
+        return Uni.createFrom().item(() -> delete(Field.ID, questionId) > 0)
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
     public Uni<Long> getQuestionCountByFiles(Question question) {
