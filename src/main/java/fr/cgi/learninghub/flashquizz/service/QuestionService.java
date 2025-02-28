@@ -83,7 +83,7 @@ public class QuestionService {
         return this.getQuestionById(quizzId, questionId)
                 .chain(question -> securityHelper.checkOwnership(question)
                         .chain(() -> {
-                            if (updateQuestionRequest.getMediaFile() != null) {
+                            if (updateQuestionRequest.getMediaFile() != null || updateQuestionRequest.isDeleteMediaFile()) {
                                 return deleteFileIfNoDuplicate(question)
                                         .chain(() -> questionRepository.updateQuestion(question, updateQuestionRequest));
                             } else {

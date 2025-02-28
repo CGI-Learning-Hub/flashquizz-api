@@ -185,6 +185,12 @@ public class Question extends PanacheEntity implements Authorizable {
             .ifPresent(mediaMetadata -> {
                 this.setMediaFile(mediaMetadata.getFileId());
             });
+        Optional.of(updateQuestionRequest.isDeleteMediaFile())
+                .ifPresent(deleteMediaFile -> {
+                    if (deleteMediaFile) {
+                        this.setMediaFile(null);
+                    }
+                });
         Optional.ofNullable(updateQuestionRequest.getMediaLink()).ifPresent(this::setMediaLink);
         Optional.ofNullable(updateQuestionRequest.getChoices())
             .filter(choices -> !choices.isEmpty())

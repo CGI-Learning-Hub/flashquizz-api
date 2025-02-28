@@ -4,13 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.annotation.ValidFileType;
 import fr.cgi.learninghub.flashquizz.constant.FileType;
-import fr.cgi.learninghub.flashquizz.entities.Choice;
-import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.FileMetadata;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceListWrapper;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
-import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jboss.resteasy.reactive.PartType;
@@ -19,7 +17,6 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Schema(description="Represents the request payload for updating an existing question, capturing the fields necessary for modifications.")
 public class UpdateQuestionRequest {
@@ -64,6 +61,12 @@ public class UpdateQuestionRequest {
     @JsonProperty("mediaFile")
     @ValidFileType(acceptedTypes = {FileType.WEBP, FileType.JPEG, FileType.PNG, FileType.JPG, FileType.MP4, FileType.AVI, FileType.MOV, FileType.MP3,  FileType.WAV})
     private FileUpload mediaFile;
+
+    @RestForm("deleteMediaFile")
+    @PartType("text/plain")
+    @JsonProperty("deleteMediaFile")
+    @DefaultValue("false")
+    private boolean deleteMediaFile;
 
     @RestForm("mediaLink")
     @PartType("text/plain")
@@ -165,5 +168,14 @@ public class UpdateQuestionRequest {
 
     public List<CreateChoiceRequest> getChoices() {
         return this.choicesWrapper == null ? Collections.emptyList() : choicesWrapper.getChoices();
+    }
+
+    public boolean isDeleteMediaFile() {
+        return deleteMediaFile;
+    }
+
+    public UpdateQuestionRequest setDeleteMediaFile(boolean deleteMediaFile) {
+        this.deleteMediaFile = deleteMediaFile;
+        return this;
     }
 }
