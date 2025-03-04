@@ -167,7 +167,7 @@ public class UpdateQuestionRequest {
     }
 
     public List<CreateChoiceRequest> getChoices() {
-        return this.choicesWrapper == null ? Collections.emptyList() : choicesWrapper.getChoices();
+        return this.choicesWrapper == null ? null : choicesWrapper.getChoices();
     }
 
     public boolean isDeleteMediaFile() {

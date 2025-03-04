@@ -193,13 +193,12 @@ public class Question extends PanacheEntity implements Authorizable {
                 });
         Optional.ofNullable(updateQuestionRequest.getMediaLink()).ifPresent(this::setMediaLink);
         Optional.ofNullable(updateQuestionRequest.getChoices())
-            .filter(choices -> !choices.isEmpty())
-            .ifPresent(choices -> {
-                this.choices.clear();
-                this.choices.addAll(choices.stream()
-                        .map(createResponseBody -> new Choice(createResponseBody, this))
-                        .toList());
-            });
+                .ifPresent(choices -> {
+                    this.choices.clear();
+                    this.choices.addAll(choices.stream()
+                            .map(createResponseBody -> new Choice(createResponseBody, this))
+                            .toList());
+                });
         return this;
     }
 }
