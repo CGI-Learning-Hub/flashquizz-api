@@ -22,6 +22,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import java.util.Collections;
+
 @Path("/quizz/{quizzId}/questions")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Question", description = "This API is used to manage questions")
@@ -110,5 +112,15 @@ public class QuestionResource {
                                         @PathParam("questionId") Long questionId) {
         return questionService.deleteQuestion(quizzId, questionId)
                 .replaceWith(Response.noContent().build());
+    }
+
+    @GET
+    @Path("/{questionId}/mediatype")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Uni<Response> getQuestionMediaType(@PathParam("quizzId") String quizzId,
+                                         @PathParam("questionId") String questionId) {
+        return questionService.getQuestionById(Long.parseLong(quizzId), Long.parseLong(questionId))
+                .map(question -> Response.ok(Collections.singletonMap("contentType", question.getMediaType())).build());
+
     }
 }

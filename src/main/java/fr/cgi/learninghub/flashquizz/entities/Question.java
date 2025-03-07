@@ -43,6 +43,9 @@ public class Question extends PanacheEntity implements Authorizable {
     @Column(name = "media_link")
     private String mediaLink;
 
+    @Column(name = "media_type")
+    private String mediaType;
+
     @ManyToOne
     @JoinColumn(name = "quizz_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -62,6 +65,8 @@ public class Question extends PanacheEntity implements Authorizable {
         this.mediaFile = questionBody.getMediaMetadata() != null && questionBody.getMediaMetadata().getFileId() != null
             ? questionBody.getMediaMetadata().getFileId() : null;
         this.mediaLink = questionBody.getMediaLink();
+        this.mediaType = questionBody.getMediaMetadata() != null && questionBody.getMediaMetadata().getContentType() != null
+            ? questionBody.getMediaMetadata().getContentType() : null;
         this.quizz = quizz;
         this.choices = questionBody.getChoices().stream()
                 .map(createResponseBody -> new Choice(createResponseBody, this))
@@ -104,6 +109,10 @@ public class Question extends PanacheEntity implements Authorizable {
 
     public String getMediaFile() {
         return mediaFile;
+    }
+
+    public String getMediaType() {
+        return mediaType;
     }
 
     public Quizz getQuizz() {
@@ -155,6 +164,11 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
+    public Question setMediaType(String mediaType) {
+        this.mediaType = mediaType;
+        return this;
+    }
+
     public Question setQuizz(Quizz quizz) {
         this.quizz = quizz;
         return this;
@@ -184,6 +198,7 @@ public class Question extends PanacheEntity implements Authorizable {
             .filter(mediaMetadata -> mediaMetadata.getFileId() != null)
             .ifPresent(mediaMetadata -> {
                 this.setMediaFile(mediaMetadata.getFileId());
+                this.setMediaType(mediaMetadata.getContentType());
             });
         Optional.of(updateQuestionRequest.isDeleteMediaFile())
                 .ifPresent(deleteMediaFile -> {

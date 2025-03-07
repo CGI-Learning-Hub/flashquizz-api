@@ -52,6 +52,10 @@ public class QuestionApiResponse {
     @JsonProperty("mediaLink")
     private String mediaLink;
 
+    @JsonProperty("mediaType")
+    private String mediaType;
+
+
     @JsonProperty("choices")
     @NotNull
     private List<ChoiceApiResponse> choices;
@@ -67,6 +71,7 @@ public class QuestionApiResponse {
                 .setQuestionText(question.getQuestionText())
                 .setMediaFile(question.getMediaFile())
                 .setMediaLink(question.getMediaLink())
+                .setMediaType(question.getMediaType())
                 .setChoices(question.getChoices().stream().map(ChoiceApiResponse::new).collect(Collectors.toList()));
     }
 
@@ -159,6 +164,15 @@ public class QuestionApiResponse {
 
     public QuestionApiResponse setMediaLink(String mediaLink) {
         this.mediaLink = mediaLink;
+        return this;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public QuestionApiResponse setMediaType(String mediaType) {
+        this.mediaType = mediaType;
         return this;
     }
 
