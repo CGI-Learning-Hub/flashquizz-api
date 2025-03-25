@@ -56,7 +56,7 @@ public class Question extends PanacheEntity implements Authorizable {
 
     public Question(CreateQuestionRequest questionBody, Quizz quizz) {
         this.title = questionBody.getTitle();
-        this.orderNum = questionBody.getOrderNum();
+        this.orderNum = questionBody.getOrderNum() != null ? questionBody.getOrderNum() : 1L;
         this.type = questionBody.getType();
         this.time = questionBody.getTime();
         this.poll = questionBody.isPoll();

@@ -37,7 +37,6 @@ public class CreateQuestionRequest {
 
     @RestForm("orderNum")
     @PartType("text/plain")
-    @NotNull
     @JsonProperty("orderNum")
     private Long orderNum;
 
