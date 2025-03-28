@@ -216,4 +216,36 @@ public class Question extends PanacheEntity implements Authorizable {
                 });
         return this;
     }
+
+    public Question duplicate(Quizz newQuizz) {
+        Question newQuestion = new Question();
+
+        newQuestion.setTitle(this.title)
+                .setOrderNum(this.orderNum)
+                .setType(this.type)
+                .setTime(this.time)
+                .setIsPoll(this.poll)
+                .setIsPoints(this.points)
+                .setQuestionText(this.questionText)
+                .setMediaFile(this.mediaFile)
+                .setMediaLink(this.mediaLink)
+                .setMediaType(this.mediaType)
+                .setQuizz(newQuizz);
+
+        if (this.choices != null && !this.choices.isEmpty()) {
+            newQuestion.choices = this.choices.stream()
+                    .map(originalChoice -> {
+                        Choice newChoice = new Choice();
+                        newChoice.setTitle(originalChoice.getTitle());
+                        newChoice.setIsCorrect(originalChoice.isCorrect());
+
+                        newChoice.setQuestion(newQuestion);
+
+                        return newChoice;
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        return newQuestion;
+    }
 }

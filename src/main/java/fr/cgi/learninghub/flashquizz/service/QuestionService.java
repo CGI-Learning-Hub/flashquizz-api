@@ -1,8 +1,10 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Question;
+import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.question.*;
+import fr.cgi.learninghub.flashquizz.exception.quizz.QuizzDuplicateException;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
@@ -17,7 +19,10 @@ import jakarta.transaction.Transactional;
 import io.smallrye.mutiny.Uni;
 import org.jboss.logging.Logger;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Transactional
 @ApplicationScoped
@@ -210,6 +215,36 @@ public class QuestionService {
                 );
     }
 
+    public Uni<Void> duplicateQuestions(List<Question> originalQuestions, Quizz targetQuizz) {
+        if (originalQuestions == null || originalQuestions.isEmpty()) {
+            return Uni.createFrom().voidItem();
+        }
+
+        List<Question> sortedQuestions = new ArrayList<>(originalQuestions);
+        sortedQuestions.sort(Comparator.comparing(Question::getOrderNum));
+
+        return duplicateQuestionsSequentially(sortedQuestions, targetQuizz, 0);
+    }
+
+    private Uni<Void> duplicateQuestionsSequentially(List<Question> originalQuestions, Quizz targetQuizz, int index) {
+        if (index >= originalQuestions.size()) {
+            return Uni.createFrom().voidItem();
+        }
+
+        Question originalQuestion = originalQuestions.get(index);
+        Question duplicatedQuestion = originalQuestion.duplicate(targetQuizz);
+
+        return createQuestionEntity(duplicatedQuestion)
+            .chain(savedQuestion -> duplicateQuestionsSequentially(originalQuestions, targetQuizz, index + 1))
+            .onFailure()
+            .recoverWithUni(
+                UniFailureHelper.recoverFailureWithLog(
+                        this.getClass().getSimpleName(),
+                        "duplicateQuizz",
+                        String.format("Failed to duplicate quizz %d", targetQuizz.getId()),
+                        new QuizzDuplicateException()
+                ));
+    }
 
     private Uni<Void> deleteFileIfNoDuplicate(Question question){
         return questionRepository.getQuestionCountByFiles(question)

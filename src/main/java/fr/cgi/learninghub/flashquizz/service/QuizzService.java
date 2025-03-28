@@ -1,5 +1,6 @@
 package fr.cgi.learninghub.flashquizz.service;
 
+import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.quizz.*;
@@ -17,7 +18,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Transactional
 @ApplicationScoped
@@ -31,27 +35,36 @@ public class QuizzService {
     FilesService filesService;
     @Inject
     SecurityHelper securityHelper;
+    @Inject
+    QuestionService questionService;
 
     public Uni<Quizz> createQuizz(CreateQuizzRequest createQuizzRequest, String userId) {
         Quizz quizz = new Quizz(createQuizzRequest, userId);
-
         return this.createQuizzEntity(quizz);
     }
 
     public Uni<Quizz> duplicateQuizz(Long quizzId){
         return this.getQuizzById(quizzId)
                 .chain(quizz -> securityHelper.checkOwnership(quizz).chain(() -> {
-                     Quizz copy = new Quizz(quizz);
-                     return this.createQuizzEntity(copy);
+                    Quizz copyQuizz = new Quizz(quizz);
+                    copyQuizz.setQuestions(new ArrayList<>());
+                    return this.createQuizzEntity(copyQuizz)
+                        .chain(newQuizz -> {
+                            if (quizz.getQuestions() == null || quizz.getQuestions().isEmpty()) {
+                                return Uni.createFrom().item(newQuizz);
+                            }
+                            return questionService.duplicateQuestions(quizz.getQuestions(), newQuizz)
+                                    .chain(() -> this.getQuizzById(newQuizz.id));
+                        });
                 }))
                 .onFailure()
                 .recoverWithUni(
-                        UniFailureHelper.recoverFailureWithLog(
-                                this.getClass().getSimpleName(),
-                                "duplicateQuizz",
-                                String.format("Failed to duplicate quizz %d", quizzId),
-                                new QuizzDuplicateException()
-                        ));
+                    UniFailureHelper.recoverFailureWithLog(
+                            this.getClass().getSimpleName(),
+                            "duplicateQuizz",
+                            String.format("Failed to duplicate quizz %d", quizzId),
+                            new QuizzDuplicateException()
+                    ));
     }
 
     public Uni<Quizz> updateQuizz(Long quizzId, CreateQuizzRequest updateQuizzBody) {
