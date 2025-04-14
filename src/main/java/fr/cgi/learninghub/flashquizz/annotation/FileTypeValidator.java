@@ -6,8 +6,9 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
-public class FileTypeValidator implements ConstraintValidator<ValidFileType, FileUpload> {
+public class FileTypeValidator implements ConstraintValidator<ValidFileType, Optional<FileUpload>> {
 
     private List<String> acceptedTypes;
 
@@ -17,12 +18,12 @@ public class FileTypeValidator implements ConstraintValidator<ValidFileType, Fil
     }
 
     @Override
-    public boolean isValid(FileUpload file, ConstraintValidatorContext context) {
+    public boolean isValid(Optional<FileUpload> file, ConstraintValidatorContext context) {
         // If file is null, let @NotNull handle it if necessary
-        if (file == null) {
+        if (file.isEmpty()) {
             return true;
         }
-        String fileContentType = file.contentType();
+        String fileContentType = file.get().contentType();
         return acceptedTypes.contains(fileContentType);
     }
 }

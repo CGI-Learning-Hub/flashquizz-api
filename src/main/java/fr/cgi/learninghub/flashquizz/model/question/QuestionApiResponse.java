@@ -38,9 +38,9 @@ public class QuestionApiResponse {
     @NotNull
     private boolean poll;
 
-    @JsonProperty("points")
+    @JsonProperty("scoreable")
     @NotNull
-    private boolean points;
+    private boolean scoreable;
 
     @JsonProperty("questionText")
     @NotNull
@@ -67,7 +67,7 @@ public class QuestionApiResponse {
                 .setTitle(question.getTitle())
                 .setTime(question.getTime())
                 .setPoll(question.isPoll())
-                .setPoints(question.isPoints())
+                .setScoreable(question.isScoreable())
                 .setQuestionText(question.getQuestionText())
                 .setMediaFile(question.getMediaFile())
                 .setMediaLink(question.getMediaLink())
@@ -131,12 +131,12 @@ public class QuestionApiResponse {
         return this;
     }
 
-    public boolean isPoints() {
-        return points;
+    public boolean isScoreable() {
+        return scoreable;
     }
 
-    public QuestionApiResponse setPoints(boolean points) {
-        this.points = points;
+    public QuestionApiResponse setScoreable(boolean scoreable) {
+        this.scoreable = scoreable;
         return this;
     }
 

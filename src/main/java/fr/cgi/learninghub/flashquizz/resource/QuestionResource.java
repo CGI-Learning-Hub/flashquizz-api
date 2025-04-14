@@ -1,7 +1,6 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
-import fr.cgi.learninghub.flashquizz.model.question.OrderQuestionRequest;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.model.question.QuestionApiResponse;
 import fr.cgi.learninghub.flashquizz.service.QuestionService;
@@ -98,6 +97,7 @@ public class QuestionResource {
     public Uni<Response> updateQuestion(@PathParam("quizzId") Long quizzId,
                                         @PathParam("questionId") Long questionId,
                                         @Valid UpdateQuestionRequest updatedQuestion) {
+
         return questionService.updateQuestion(quizzId, questionId, updatedQuestion)
                 .replaceWith(Response.noContent().build());
     }
@@ -125,8 +125,8 @@ public class QuestionResource {
 
     }
 
-    @POST
-    @Path("/{questionId}/order")
+    @PUT
+    @Path("/{questionId}/order/{newOrder}")
     @Operation(description = "Order a question")
     @APIResponse(responseCode = "204", description = "No Content")
     @APIResponse(responseCode = "400", description = "Bad Request")
@@ -134,8 +134,8 @@ public class QuestionResource {
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> orderQuestion(@PathParam("quizzId") Long quizzId,
                                        @PathParam("questionId") Long questionId,
-                                       @Valid OrderQuestionRequest orderQuestionRequest) {
-        return questionService.orderQuestion(quizzId, questionId, orderQuestionRequest)
+                                       @PathParam("newOrder") Long newOrder) {
+        return questionService.orderQuestion(quizzId, questionId, newOrder)
                 .replaceWith(Response.noContent().build());
     }
 }

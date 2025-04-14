@@ -8,15 +8,14 @@ import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.FileMetadata;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceListWrapper;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
-import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Schema(description="Represents the request payload for updating an existing question, capturing the fields necessary for modifications.")
 public class UpdateQuestionRequest {
@@ -24,54 +23,63 @@ public class UpdateQuestionRequest {
     @RestForm("title")
     @PartType("text/plain")
     @JsonProperty("title")
-    private String title;
+    private Optional<String> title;
 
     @RestForm("type")
     @PartType("text/plain")
     @JsonProperty("type")
-    private QuestionType type;
+    private Optional<QuestionType> type;
 
     @RestForm("orderNum")
     @PartType("text/plain")
     @JsonProperty("orderNum")
-    private Long orderNum;
+    private Optional<Long> orderNum;
 
     @RestForm("time")
     @PartType("text/plain")
     @JsonProperty("time")
-    private Long time;
+    private Optional<Long> time;
 
     @RestForm("poll")
     @PartType("text/plain")
     @JsonProperty("poll")
-    private boolean poll;
+    private Optional<Boolean> poll;
 
-    @RestForm("points")
+    @RestForm("scoreable")
     @PartType("text/plain")
-    @JsonProperty("points")
-    private boolean points;
+    @JsonProperty("scoreable")
+    private Optional<Boolean> scoreable;
 
     @RestForm("questionText")
     @PartType("text/plain")
     @JsonProperty("questionText")
-    private String questionText;
+    private Optional<String> questionText;
 
     @RestForm("mediaFile")
     @PartType(MediaType.APPLICATION_OCTET_STREAM)
     @JsonProperty("mediaFile")
     @ValidFileType(acceptedTypes = {FileType.WEBP, FileType.JPEG, FileType.PNG, FileType.JPG, FileType.GIF, FileType.MP4, FileType.AVI, FileType.MOV, FileType.MP3,  FileType.WAV, FileType.MPEG})
-    private FileUpload mediaFile;
+    private Optional<FileUpload> mediaFile;
 
-    @RestForm("deleteMediaFile")
+    @RestForm("existingMedia")
     @PartType("text/plain")
-    @JsonProperty("deleteMediaFile")
-    @DefaultValue("false")
-    private boolean deleteMediaFile;
+    @JsonProperty("existingMedia")
+    private Optional<String> existingMedia;
+
+    @RestForm("mediaType")
+    @PartType("text/plain")
+    @JsonProperty("mediaType")
+    private Optional<String> mediaType;
+
+    @RestForm("deleteMedia")
+    @PartType("text/plain")
+    @JsonProperty("deleteMedia")
+    private Optional<Boolean> deleteMedia;
 
     @RestForm("mediaLink")
     @PartType("text/plain")
     @JsonProperty("mediaLink")
-    private String mediaLink;
+    private Optional<String> mediaLink;
 
     @RestForm("choices")
     @PartType(MediaType.APPLICATION_JSON)
@@ -80,102 +88,111 @@ public class UpdateQuestionRequest {
 
     public UpdateQuestionRequest() {}
 
-    public QuestionType getType() {
+    public Optional<QuestionType> getType() {
         return type;
     }
 
     public UpdateQuestionRequest setType(QuestionType type) {
-        this.type = type;
+        this.type = Optional.ofNullable(type);
         return this;
     }
 
-    public Long getOrderNum() {
-        return orderNum;
-    }
-
-    public UpdateQuestionRequest setOrderNum(Long orderNum) {
-        this.orderNum = orderNum;
-        return this;
-    }
-
-    public String getTitle() {
+    public Optional<String> getTitle() {
         return title;
     }
 
-    public UpdateQuestionRequest setTitle(String title) {
+    public UpdateQuestionRequest setTitle(Optional<String> title) {
         this.title = title;
         return this;
     }
 
-    public Long getTime() {
+    public Optional<Long> getTime() {
         return time;
     }
 
-    public UpdateQuestionRequest setTime(Long time) {
+    public UpdateQuestionRequest setTime(Optional<Long> time) {
         this.time = time;
         return this;
     }
 
-    public Boolean isPoll() {
+    public Optional<Boolean> isPoll() {
         return poll;
     }
 
-    public UpdateQuestionRequest setPoll(Boolean poll) {
+    public UpdateQuestionRequest setPoll(Optional<Boolean> poll) {
         this.poll = poll;
         return this;
     }
 
-    public Boolean isPoints() {
-        return points;
+    public Optional<Boolean> isScoreable() {
+        return scoreable;
     }
 
-    public UpdateQuestionRequest setPoints(Boolean points) {
-        this.points = points;
+    public UpdateQuestionRequest setScoreable(Optional<Boolean> scoreable) {
+        this.scoreable = scoreable;
         return this;
     }
 
-    public String getQuestionText() {
+    public Optional<String> getQuestionText() {
         return questionText;
     }
 
-    public UpdateQuestionRequest setQuestionText(String questionText) {
+    public UpdateQuestionRequest setQuestionText(Optional<String> questionText) {
         this.questionText = questionText;
         return this;
     }
 
     @JsonIgnore
-    public FileMetadata getMediaMetadata(){
-        return new FileMetadata(mediaFile);
+    public Optional<FileMetadata> getMediaMetadata(){
+        return mediaFile.map(FileMetadata::new);
     }
 
-    public FileUpload getMediaFile() {
+    public Optional<FileUpload> getMediaFile() {
         return mediaFile;
     }
 
-    public UpdateQuestionRequest setMediaFile(FileUpload mediaFile) {
+    public UpdateQuestionRequest setMediaFile(Optional<FileUpload> mediaFile) {
         this.mediaFile = mediaFile;
         return this;
     }
 
-    public String getMediaLink() {
+    public Optional<Boolean> isDeleteMedia() {
+        return deleteMedia;
+    }
+
+    public UpdateQuestionRequest setDeleteMedia(Optional<Boolean> deleteMedia) {
+        this.deleteMedia = deleteMedia;
+        return this;
+    }
+
+    public Optional<String> getExistingMedia() {
+        return existingMedia;
+    }
+
+    public UpdateQuestionRequest setExistingMedia(Optional<String> existingMedia) {
+        this.existingMedia = existingMedia;
+        return this;
+    }
+
+    public Optional<String> getMediaType() {
+        return mediaType;
+    }
+
+    public UpdateQuestionRequest setMediaType(Optional<String> mediaType) {
+        this.mediaType = mediaType;
+        return this;
+    }
+
+    public Optional<String> getMediaLink() {
         return mediaLink;
     }
 
-    public UpdateQuestionRequest setMediaLink(String mediaLink) {
+    public UpdateQuestionRequest setMediaLink(Optional<String> mediaLink) {
         this.mediaLink = mediaLink;
         return this;
     }
 
     public List<CreateChoiceRequest> getChoices() {
         return this.choicesWrapper == null ? null : choicesWrapper.getChoices();
-    }
-
-    public boolean isDeleteMediaFile() {
-        return deleteMediaFile;
-    }
-
-    public UpdateQuestionRequest setDeleteMediaFile(boolean deleteMediaFile) {
-        this.deleteMediaFile = deleteMediaFile;
-        return this;
     }
 }

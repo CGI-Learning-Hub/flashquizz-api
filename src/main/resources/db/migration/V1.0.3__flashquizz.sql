@@ -1,0 +1,1 @@
+alter table if exists question rename column points to scoreable;

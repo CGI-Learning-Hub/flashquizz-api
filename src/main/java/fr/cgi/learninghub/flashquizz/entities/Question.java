@@ -31,8 +31,8 @@ public class Question extends PanacheEntity implements Authorizable {
     @Column(name = "poll", nullable = false)
     private Boolean poll;
 
-    @Column(name = "points", nullable = false)
-    private Boolean points;
+    @Column(name = "scoreable", nullable = false)
+    private Boolean scoreable;
 
     @Column(name = "question_text", nullable = false)
     private String questionText;
@@ -60,13 +60,13 @@ public class Question extends PanacheEntity implements Authorizable {
         this.type = questionBody.getType();
         this.time = questionBody.getTime();
         this.poll = questionBody.isPoll();
-        this.points = questionBody.isPoints();
+        this.scoreable = questionBody.isScoreable();
         this.questionText = questionBody.getQuestionText();
-        this.mediaFile = questionBody.getMediaMetadata() != null && questionBody.getMediaMetadata().getFileId() != null
-            ? questionBody.getMediaMetadata().getFileId() : null;
+        this.mediaFile = questionBody.getMediaMetadata().isPresent() && questionBody.getMediaMetadata().get().getFileId() != null
+            ? questionBody.getMediaMetadata().get().getFileId() : null;
         this.mediaLink = questionBody.getMediaLink();
-        this.mediaType = questionBody.getMediaMetadata() != null && questionBody.getMediaMetadata().getContentType() != null
-            ? questionBody.getMediaMetadata().getContentType() : null;
+        this.mediaType = questionBody.getMediaMetadata().isPresent() && questionBody.getMediaMetadata().get().getContentType() != null
+            ? questionBody.getMediaMetadata().get().getContentType() : null;
         this.quizz = quizz;
         this.choices = questionBody.getChoices().stream()
                 .map(createResponseBody -> new Choice(createResponseBody, this))
@@ -95,8 +95,8 @@ public class Question extends PanacheEntity implements Authorizable {
         return poll;
     }
 
-    public Boolean isPoints() {
-        return points;
+    public Boolean isScoreable() {
+        return scoreable;
     }
 
     public String getQuestionText() {
@@ -139,13 +139,13 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
-    public Question setIsPoll(Boolean poll) {
+    public Question setPoll(Boolean poll) {
         this.poll = poll;
         return this;
     }
 
-    public Question setIsPoints(Boolean points) {
-        this.points = points;
+    public Question setScoreable(Boolean scoreable) {
+        this.scoreable = scoreable;
         return this;
     }
 
@@ -187,26 +187,28 @@ public class Question extends PanacheEntity implements Authorizable {
     }
 
     public Question update(UpdateQuestionRequest updateQuestionRequest) {
-        Optional.ofNullable(updateQuestionRequest.getTitle()).ifPresent(this::setTitle);
-        Optional.ofNullable(updateQuestionRequest.getType()).ifPresent(this::setType);
-        Optional.ofNullable(updateQuestionRequest.getOrderNum()).ifPresent(this::setOrderNum);
-        Optional.ofNullable(updateQuestionRequest.getTime()).ifPresent(this::setTime);
-        Optional.ofNullable(updateQuestionRequest.isPoll()).ifPresent(this::setIsPoll);
-        Optional.ofNullable(updateQuestionRequest.isPoints()).ifPresent(this::setIsPoints);
-        Optional.ofNullable(updateQuestionRequest.getQuestionText()).ifPresent(this::setQuestionText);
-        Optional.ofNullable(updateQuestionRequest.getMediaMetadata())
+        updateQuestionRequest.getTitle().ifPresent(this::setTitle);
+        updateQuestionRequest.getType().ifPresent(this::setType);
+        updateQuestionRequest.getTime().ifPresent(this::setTime);
+        updateQuestionRequest.isPoll().ifPresent(this::setPoll);
+        updateQuestionRequest.isScoreable().ifPresent(this::setScoreable);
+        updateQuestionRequest.getQuestionText().ifPresent(this::setQuestionText);
+        updateQuestionRequest.isDeleteMedia()
+            .ifPresent(isDeleteMedia -> {
+                if (isDeleteMedia) {
+                    this.setMediaFile(null);
+                    this.setMediaType(null);
+                }
+            });
+        updateQuestionRequest.getMediaMetadata()
             .filter(mediaMetadata -> mediaMetadata.getFileId() != null)
             .ifPresent(mediaMetadata -> {
                 this.setMediaFile(mediaMetadata.getFileId());
                 this.setMediaType(mediaMetadata.getContentType());
             });
-        Optional.of(updateQuestionRequest.isDeleteMediaFile())
-                .ifPresent(deleteMediaFile -> {
-                    if (deleteMediaFile) {
-                        this.setMediaFile(null);
-                    }
-                });
-        Optional.ofNullable(updateQuestionRequest.getMediaLink()).ifPresent(this::setMediaLink);
+        updateQuestionRequest.getExistingMedia().ifPresent(this::setMediaFile);
+        updateQuestionRequest.getMediaType().ifPresent(this::setMediaType);
+        updateQuestionRequest.getMediaLink().ifPresent(this::setMediaLink);
         Optional.ofNullable(updateQuestionRequest.getChoices())
                 .ifPresent(choices -> {
                     this.choices.clear();
@@ -224,8 +226,8 @@ public class Question extends PanacheEntity implements Authorizable {
                 .setOrderNum(this.orderNum)
                 .setType(this.type)
                 .setTime(this.time)
-                .setIsPoll(this.poll)
-                .setIsPoints(this.points)
+                .setPoll(this.poll)
+                .setScoreable(this.scoreable)
                 .setQuestionText(this.questionText)
                 .setMediaFile(this.mediaFile)
                 .setMediaLink(this.mediaLink)

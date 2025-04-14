@@ -17,6 +17,7 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Schema(description="Represents the request payload for creating a new question, including all required attributes for its creation.")
 public class CreateQuestionRequest {
@@ -50,13 +51,13 @@ public class CreateQuestionRequest {
     @PartType("text/plain")
     @NotNull
     @JsonProperty("poll")
-    private boolean isPoll;
+    private boolean poll;
 
-    @RestForm("points")
+    @RestForm("scoreable")
     @PartType("text/plain")
     @NotNull
-    @JsonProperty("points")
-    private boolean isPoints;
+    @JsonProperty("scoreable")
+    private boolean scoreable;
 
     @RestForm("questionText")
     @PartType("text/plain")
@@ -68,7 +69,7 @@ public class CreateQuestionRequest {
     @PartType(MediaType.APPLICATION_OCTET_STREAM)
     @JsonProperty("mediaFile")
     @ValidFileType(acceptedTypes = {FileType.WEBP, FileType.JPEG, FileType.PNG, FileType.JPG, FileType.MP4, FileType.GIF, FileType.AVI, FileType.MOV, FileType.MP3,  FileType.WAV, FileType.MPEG})
-    private FileUpload mediaFile;
+    private Optional<FileUpload> mediaFile;
 
     @RestForm("mediaLink")
     @PartType("text/plain")
@@ -118,21 +119,21 @@ public class CreateQuestionRequest {
 
 
     public boolean isPoll() {
-        return isPoll;
+        return poll;
     }
 
     public CreateQuestionRequest setPoll(boolean poll) {
-        isPoll = poll;
+        this.poll = poll;
         return this;
     }
 
 
-    public boolean isPoints() {
-        return isPoints;
+    public boolean isScoreable() {
+        return scoreable;
     }
 
-    public CreateQuestionRequest setPoints(boolean points) {
-        isPoints = points;
+    public CreateQuestionRequest setScoreable(boolean scoreable) {
+        this.scoreable = scoreable;
         return this;
     }
 
@@ -145,16 +146,16 @@ public class CreateQuestionRequest {
         return this;
     }
 
-    public FileUpload getMediaFile() {
+    public Optional<FileUpload> getMediaFile() {
         return mediaFile;
     }
 
     @JsonIgnore
-    public FileMetadata getMediaMetadata(){
-        return new FileMetadata(mediaFile);
+    public Optional<FileMetadata> getMediaMetadata(){
+        return mediaFile.map(FileMetadata::new);
     }
 
-    public CreateQuestionRequest setMediaFile(FileUpload mediaFile) {
+    public CreateQuestionRequest setMediaFile(Optional<FileUpload> mediaFile) {
         this.mediaFile = mediaFile;
         return this;
     }

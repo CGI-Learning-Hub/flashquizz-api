@@ -2,9 +2,9 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Question;
-import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import io.quarkus.panache.common.Parameters;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -55,21 +55,28 @@ public class QuestionRepository implements PanacheRepository<Question> {
     }
 
     public Uni<Void> reorderQuestions(Long quizzId, Long questionId, Long currentOrderNum, Long targetOrderNum) {
+        boolean isMovingUp = currentOrderNum < targetOrderNum;
         return Uni.createFrom().item(() -> {
-            if (currentOrderNum < targetOrderNum) {
-                // déplacer vers le bas : décaler les questions entre current+1 et target vers le haut
-                update(
-                        "orderNum = orderNum - 1 WHERE quizz.id = ?1 AND orderNum > ?2 AND orderNum <= ?3 AND id != ?4",
-                        quizzId, currentOrderNum, targetOrderNum, questionId
-                );
-            } else if (currentOrderNum > targetOrderNum) {
-                // déplacer vers le haut: décaler les questions entre target et current-1 vers le bas
-                update(
-                        "orderNum = orderNum + 1 WHERE quizz.id = ?1 AND orderNum >= ?2 AND orderNum < ?3 AND id != ?4",
-                        quizzId, targetOrderNum, currentOrderNum, questionId
-                );
-            }
+            String query1 = isMovingUp
+                ? "orderNum = orderNum - 1 WHERE quizz.id = :quizzId AND orderNum > :currentOrderNum AND orderNum <= :targetOrderNum AND id != :questionId"
+                : "orderNum = orderNum + 1 WHERE quizz.id = :quizzId AND orderNum >= :targetOrderNum AND orderNum < :currentOrderNum AND id != :questionId";
+
+            Parameters param1 = Parameters.with("quizzId", quizzId)
+                .and("currentOrderNum", currentOrderNum)
+                .and("targetOrderNum", targetOrderNum)
+                .and("questionId", questionId);
+
+            String query2 = "orderNum = :targetOrderNum WHERE id = :questionId";
+
+            Parameters param2 = Parameters.with("targetOrderNum", targetOrderNum)
+                .and("questionId", questionId);
+
+            update(query1, param1);
+            update(query2, param2);
+
             return null;
         }).replaceWithVoid().runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
+
+
 }
