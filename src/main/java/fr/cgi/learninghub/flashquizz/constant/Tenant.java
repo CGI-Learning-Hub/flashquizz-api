@@ -8,6 +8,6 @@ public class Tenant {
     public static final String AUTHORIZATION_HEADER = "Authorization";
     public static final String ISSUER_CLAIM = "iss";
     public static final String TENANTID = "tenantId";
-    public static final String TENANT_DEFAULT = "default";
+    public static final String TENANT_DEFAULT = "localhost";
 
 }

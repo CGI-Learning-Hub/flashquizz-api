@@ -8,16 +8,16 @@ import java.util.Date;
 @Schema(description = "Represents the request payload for creating a game question, encapsulating all necessary details for the operation.")
 public class CreateGameQuestionRequest {
 
-    @JsonProperty("begin")
+    @JsonProperty("beginDate")
     @NotNull
-    private Date begin;
+    private Date beginDate;
 
-    public @NotNull Date getBegin() {
-        return begin;
+    public @NotNull Date beginDate() {
+        return beginDate;
     }
 
-    public CreateGameQuestionRequest setBegin(@NotNull Date begin) {
-        this.begin = begin;
+    public CreateGameQuestionRequest setBeginDate(@NotNull Date beginDate) {
+        this.beginDate = beginDate;
         return this;
     }
 }

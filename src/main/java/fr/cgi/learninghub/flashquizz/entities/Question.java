@@ -1,5 +1,6 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
@@ -53,6 +54,10 @@ public class Question extends PanacheEntity implements Authorizable {
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Choice> choices;
+
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<GameQuestion> gameQuestions;
 
     public Question(CreateQuestionRequest questionBody, Quizz quizz) {
         this.title = questionBody.getTitle();
@@ -176,6 +181,10 @@ public class Question extends PanacheEntity implements Authorizable {
 
     public List<Choice> getChoices(){
         return this.choices;
+    }
+
+    public List<GameQuestion> getGameQuestions(){
+        return this.gameQuestions;
     }
 
     public Long getId() {

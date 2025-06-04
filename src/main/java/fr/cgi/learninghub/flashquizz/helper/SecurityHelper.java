@@ -32,7 +32,7 @@ public class SecurityHelper {
      * @throws UnauthorizedException if the user is not the owner
      */
     public <T extends Authorizable> Uni<Void> checkOwnership(T resource) {
-        if(resource == null ){
+        if (resource == null) {
             return Uni.createFrom().voidItem();
         }
         if (!getCurrentUserId().equals(resource.getAuthorId())) {

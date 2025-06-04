@@ -55,7 +55,6 @@ public class QuestionApiResponse {
     @JsonProperty("mediaType")
     private String mediaType;
 
-
     @JsonProperty("choices")
     @NotNull
     private List<ChoiceApiResponse> choices;

@@ -51,6 +51,10 @@ public class Quizz extends PanacheEntity implements Authorizable {
     @JsonIgnore
     private List<Question> questions;
 
+    @OneToMany(mappedBy = "quizz", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Game> games;
+
     public Quizz(CreateQuizzRequest createQuizzRequest, String userId){
         setTitle(createQuizzRequest.getTitle())
             .setImage(
@@ -73,7 +77,8 @@ public class Quizz extends PanacheEntity implements Authorizable {
                 .setNbOfWinnersDisplayed(quizz.getNbOfWinnersDisplayed())
                 .setAuthorId(quizz.getAuthorId())
                 .setDeleted(quizz.isDeleted())
-                .setQuestions(quizz.getQuestions());
+                .setQuestions(quizz.getQuestions())
+                .setGames(quizz.getGames());
     }
 
     public Quizz(){
@@ -171,6 +176,15 @@ public class Quizz extends PanacheEntity implements Authorizable {
 
     public Quizz setQuestions(List<Question> questions) {
         this.questions = questions;
+        return this;
+    }
+
+    public List<Game> getGames() {
+        return games;
+    }
+
+    public Quizz setGames(List<Game> games) {
+        this.games = games;
         return this;
     }
 

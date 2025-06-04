@@ -39,7 +39,15 @@ public class HomeQuizzApiResponse {
         this.questions = questions;
     }
 
-    public HomeQuizzApiResponse() {}
+    public HomeQuizzApiResponse(Quizz quizz) {
+        this.id = quizz.id;
+        this.title = quizz.getTitle();
+        this.image = quizz.getImage();
+        this.creationDate = quizz.getCreationDate();
+        this.isDeleted = quizz.isDeleted();
+        this.isPublic = quizz.isPublic();
+        this.questions = quizz.getQuestions() != null ? quizz.getQuestions().size() : 0;
+    }
 
     public @NotNull Date getCreationDate() {
         return creationDate;
