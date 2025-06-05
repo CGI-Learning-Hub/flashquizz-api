@@ -28,6 +28,12 @@ public class GameRepository implements PanacheRepository<Game> {
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
+    public Uni<Game> getGameByCode(String code) {
+        return Uni.createFrom().item(() -> find("code", code).firstResultOptional())
+                .map(optional -> optional.orElse(null))
+                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
     public Uni<List<Game>> findByQuizzId(Long quizzId) {
         return Uni.createFrom().item(() ->
                 list("quizz.id", quizzId)

@@ -1,7 +1,6 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
-import fr.cgi.learninghub.flashquizz.model.game.GameApiResponse;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
 import fr.cgi.learninghub.flashquizz.service.GameService;
 import io.quarkus.security.Authenticated;
@@ -16,14 +15,10 @@ import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.OpenAPIDefinition;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.info.Info;
-import org.eclipse.microprofile.openapi.annotations.media.Content;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-@Path("/game")
+@Path("/quizz/{quizzId}/game")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Game", description = "This API is used to manage games")
 @OpenAPIDefinition(
@@ -38,14 +33,12 @@ import org.slf4j.LoggerFactory;
 @RequestScoped
 public class GameResource {
 
-    private static final Logger log = LoggerFactory.getLogger(GameResource.class);
     @Inject
     SecurityHelper securityHelper;
     @Inject
     GameService gameService;
 
     @POST
-    @Path("/quizz/{quizzId}")
     @Operation(description = "Create a new game for a specific quiz")
     @APIResponse(responseCode = "204", description = "No Content")
     @APIResponse(responseCode = "400", description = "Bad Request")
@@ -56,36 +49,8 @@ public class GameResource {
                 .map(game -> Response.status(Response.Status.CREATED).entity(game).build());
     }
 
-    @GET
-    @Path("/{gameId}")
-    @Operation(description = "Retrieve a specific game by ID for a quiz")
-    @APIResponse(responseCode = "200", description = "Game retrieved successfully",
-            content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = GameApiResponse.class)))
-    @APIResponse(responseCode = "400", description = "Bad Request")
-    @APIResponse(responseCode = "401", description = "Unauthorized")
-    @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> getGameById(@PathParam("gameId") Long gameId) {
-        return gameService.getGameById(gameId)
-            .map(game -> Response.ok(new GameApiResponse(game)).build());
-    }
-
-    @GET
-    @Path("/quizz/{quizzId}")
-    @Operation(description = "Retrieve a all games for a quiz")
-    @APIResponse(responseCode = "200", description = "Games retrieved successfully",
-            content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = GameApiResponse.class)))
-    @APIResponse(responseCode = "400", description = "Bad Request")
-    @APIResponse(responseCode = "401", description = "Unauthorized")
-    @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> getGames(@PathParam("quizzId") Long quizzId) {
-        return gameService.getGamesByQuizzId(quizzId)
-                .map(quizzes -> Response.ok(quizzes).build());
-    }
-
     @PUT
-    @Path("/{gameId}/quizz/{quizzId}")
+    @Path("/{gameId}")
     @Operation(description = "Update a specific game by ID for a quiz")
     @APIResponse(responseCode = "204", description = "No Content")
     @APIResponse(responseCode = "400", description = "Bad Request")
@@ -100,7 +65,7 @@ public class GameResource {
     }
 
     @DELETE
-    @Path("/{gameId}/quizz/{quizzId}")
+    @Path("/{gameId}")
     @Operation(description = "Delete a specific game by ID for a quiz")
     @APIResponse(responseCode = "204", description = "No Content")
     @APIResponse(responseCode = "400", description = "Bad Request")

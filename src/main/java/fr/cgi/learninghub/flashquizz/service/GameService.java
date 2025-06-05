@@ -73,6 +73,19 @@ public class GameService {
                         ));
     }
 
+    public Uni<Game> getGameByCode(String gameCode) {
+        return gameRepository.getGameByCode(gameCode)
+                .onItem().ifNull().fail()
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "getGameByCode",
+                                String.format("Failed to get game with code %s", gameCode),
+                                new GameNotFoundException()
+                        ));
+    }
+
     public Uni<List<GameApiResponse>> getGamesByQuizzId(Long quizzId) {
         return quizzService.getQuizzById(quizzId)
             .onItem().transformToUni(quizz ->

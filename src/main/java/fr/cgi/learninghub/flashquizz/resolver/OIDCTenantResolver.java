@@ -1,6 +1,7 @@
  package fr.cgi.learninghub.flashquizz.resolver;
 
  import fr.cgi.learninghub.flashquizz.constant.Tenant;
+ import jakarta.inject.Inject;
  import jakarta.json.Json;
  import jakarta.json.JsonObject;
  import org.jboss.logging.Logger;
@@ -16,14 +17,12 @@
  @ApplicationScoped
  public class OIDCTenantResolver implements TenantResolver {
 
-
      private static final Logger log = Logger.getLogger(OIDCTenantResolver.class);
 
      @Override
      @ActivateRequestContext
      public String resolve(RoutingContext context) {
          String authHeader = context.request().getHeader(Tenant.AUTHORIZATION_HEADER);
-         log.debug("Calling endpoint: " + context.request().path());
 
          // "public" API will go in this condition since it has no Authorization header or other headers useful for tenant resolver
          if (authHeader == null || !authHeader.startsWith(Tenant.BEARER_PREFIX)) {
