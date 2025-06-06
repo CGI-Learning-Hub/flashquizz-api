@@ -2,7 +2,6 @@ package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.model.game.GameApiResponse;
 import fr.cgi.learninghub.flashquizz.service.GameService;
-import io.quarkus.security.Authenticated;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;

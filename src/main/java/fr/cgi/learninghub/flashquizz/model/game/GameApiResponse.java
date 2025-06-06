@@ -2,15 +2,11 @@ package fr.cgi.learninghub.flashquizz.model.game;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.entities.Game;
-import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
-import fr.cgi.learninghub.flashquizz.model.gameQuestion.GameQuestionApiResponse;
 import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Schema(description = "Represents the API response payload for general game-related operations, delivering the game data to the client.")
 public class GameApiResponse {

@@ -7,13 +7,9 @@ import fr.cgi.learninghub.flashquizz.repository.FileStorage;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import org.jboss.logging.Logger;
 
 @ApplicationScoped
 public class FilesService {
-
-    private static final Logger log = Logger.getLogger(FilesService.class);
-
     private final FileStorage fileStorage;
 
     @Inject

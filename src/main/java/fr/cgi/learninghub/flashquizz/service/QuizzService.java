@@ -1,6 +1,5 @@
 package fr.cgi.learninghub.flashquizz.service;
 
-import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.quizz.*;
@@ -10,25 +9,18 @@ import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
 import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzRequest;
 import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
-import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.unchecked.Unchecked;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import org.jboss.logging.Logger;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Transactional
 @ApplicationScoped
 public class QuizzService {
-
-    private static final Logger log = Logger.getLogger(QuizzResource.class);
-
     @Inject
     QuizzRepository quizzRepository;
     @Inject

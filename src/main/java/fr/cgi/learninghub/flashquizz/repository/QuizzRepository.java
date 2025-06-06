@@ -3,7 +3,6 @@ package fr.cgi.learninghub.flashquizz.repository;
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
-import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.quarkus.panache.common.Parameters;
@@ -11,17 +10,12 @@ import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
-import org.jboss.logging.Logger;
 
 import java.util.List;
 
 @ApplicationScoped
 @Transactional
 public class QuizzRepository implements PanacheRepository<Quizz> {
-
-    private static final Logger log = Logger.getLogger(QuizzResource.class);
-
-
     public Uni<Quizz> createQuizz(Quizz quizz) {
         return Uni.createFrom().item(() -> {
             persistAndFlush(quizz);

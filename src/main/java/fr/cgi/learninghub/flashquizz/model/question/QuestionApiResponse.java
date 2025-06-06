@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.choice.ChoiceApiResponse;
-import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 

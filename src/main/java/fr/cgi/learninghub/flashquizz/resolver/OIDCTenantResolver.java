@@ -1,7 +1,6 @@
  package fr.cgi.learninghub.flashquizz.resolver;
 
  import fr.cgi.learninghub.flashquizz.constant.Tenant;
- import jakarta.inject.Inject;
  import jakarta.json.Json;
  import jakarta.json.JsonObject;
  import org.jboss.logging.Logger;

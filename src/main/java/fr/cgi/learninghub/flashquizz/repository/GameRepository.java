@@ -2,7 +2,6 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
-import fr.cgi.learninghub.flashquizz.model.game.GameApiResponse;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.smallrye.mutiny.Uni;
@@ -11,7 +10,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
-import java.util.Objects;
 
 @ApplicationScoped
 @Transactional

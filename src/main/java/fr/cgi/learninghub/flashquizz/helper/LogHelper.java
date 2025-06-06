@@ -1,6 +1,5 @@
 package fr.cgi.learninghub.flashquizz.helper;
 
-import fr.cgi.learninghub.flashquizz.resource.QuizzResource;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.WebApplicationException;
 import org.jboss.logging.Logger;

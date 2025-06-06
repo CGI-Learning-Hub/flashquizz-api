@@ -44,7 +44,7 @@ public class HibernateSchemaTenantResolver implements TenantResolver {
     @PostConstruct
     public void postConstruct() {
         log.info(String.format("[Flashquizz@%s::postConstruct] HibernateSchemaTenantResolver initialized", this.getClass().getSimpleName()));
-    }
+    } 
 
     @Override
     public String getDefaultTenantId() {

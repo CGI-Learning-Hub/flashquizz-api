@@ -29,6 +29,9 @@ public class HomeQuizzApiResponse {
     @NotNull
     private int questions;
 
+    @NotNull
+    private String authorId;
+
     public HomeQuizzApiResponse(Quizz quizz, int questions) {
         this.id = quizz.id;
         this.title = quizz.getTitle();
@@ -37,6 +40,7 @@ public class HomeQuizzApiResponse {
         this.isDeleted = quizz.isDeleted();
         this.isPublic = quizz.isPublic();
         this.questions = questions;
+        this.authorId = quizz.getAuthorId();
     }
 
     public HomeQuizzApiResponse(Quizz quizz) {
@@ -47,6 +51,7 @@ public class HomeQuizzApiResponse {
         this.isDeleted = quizz.isDeleted();
         this.isPublic = quizz.isPublic();
         this.questions = quizz.getQuestions() != null ? quizz.getQuestions().size() : 0;
+        this.authorId = quizz.getAuthorId();
     }
 
     public @NotNull Date getCreationDate() {
@@ -106,5 +111,9 @@ public class HomeQuizzApiResponse {
     public HomeQuizzApiResponse setQuestions(int questions) {
         this.questions = questions;
         return this;
+    }
+
+    public @NotNull String getAuthorId() {
+        return authorId;
     }
 }
