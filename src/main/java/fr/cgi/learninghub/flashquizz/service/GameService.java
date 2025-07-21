@@ -32,7 +32,6 @@ public class GameService {
     @Inject
     QuestionService questionService;
 
-    @Transactional
     public Uni<Game> createGame(Long quizzId, String userId) {
         return quizzService.getQuizzById(quizzId)
             .flatMap(quizz -> securityHelper.checkOwnership(quizz)
@@ -168,5 +167,10 @@ public class GameService {
 
         return securityHelper.checkOwnership(game.getQuizz())
                 .replaceWith(game);
+    }
+
+    // This method is used in the WebSocket handler to get the game by code
+    public Game getWebsocketGameByCode(String code) {
+        return gameRepository.getWebsocketGameByCode(code);
     }
 }

@@ -14,5 +14,16 @@ public class Field {
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
     public static final String CONTENT_TYPE = "Content-Type";
     public static final String MEDIA_FILE = "mediaFile";
-
+    public static final String PAYLOAD = "payload";
+    public static final String TYPE = "type";
+    public static final String USERNAME = "username";
+    public static final String COLOR = "color";
+    public static final String EXTERNAL_ID = "externalId";
+    public static final String CODE = "code";
+    public static final String MEMBERS = "members";
+    public static final String POINTS = "points";
+    public static final String QUESTION_ID = "questionId";
+    public static final String CURRENT_ORDER_NUM = "currentOrderNum";
+    public static final String TARGET_ORDER_NUM = "targetOrderNum";
+    public static final String MESSAGE = "message";
 }

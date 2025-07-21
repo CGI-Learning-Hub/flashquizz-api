@@ -40,6 +40,10 @@ public class Game extends PanacheEntity implements Authorizable {
     @JsonIgnore
     private List<GameQuestion> gameQuestions;
 
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<GameUser> gameUsers;
+
     public Game(Quizz quizz) {
         this.quizz = quizz;
         this.questionOrder = 0L;

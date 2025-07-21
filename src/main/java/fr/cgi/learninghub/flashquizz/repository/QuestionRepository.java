@@ -61,15 +61,15 @@ public class QuestionRepository implements PanacheRepository<Question> {
                 ? "orderNum = orderNum - 1 WHERE quizz.id = :quizzId AND orderNum > :currentOrderNum AND orderNum <= :targetOrderNum AND id != :questionId"
                 : "orderNum = orderNum + 1 WHERE quizz.id = :quizzId AND orderNum >= :targetOrderNum AND orderNum < :currentOrderNum AND id != :questionId";
 
-            Parameters param1 = Parameters.with("quizzId", quizzId)
-                .and("currentOrderNum", currentOrderNum)
-                .and("targetOrderNum", targetOrderNum)
-                .and("questionId", questionId);
+            Parameters param1 = Parameters.with(Field.QUIZZ_ID, quizzId)
+                .and(Field.CURRENT_ORDER_NUM, currentOrderNum)
+                .and(Field.TARGET_ORDER_NUM, targetOrderNum)
+                .and(Field.QUESTION_ID, questionId);
 
             String query2 = "orderNum = :targetOrderNum WHERE id = :questionId";
 
-            Parameters param2 = Parameters.with("targetOrderNum", targetOrderNum)
-                .and("questionId", questionId);
+            Parameters param2 = Parameters.with(Field.TARGET_ORDER_NUM, targetOrderNum)
+                .and(Field.QUESTION_ID, questionId);
 
             update(query1, param1);
             update(query2, param2);

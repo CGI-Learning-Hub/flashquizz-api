@@ -278,7 +278,7 @@ quarkus.dev-ui.hosts=localdev,localhost,<your-host>
 
 Now your realm is deployed when quarkus is started
 
-## Hibernate
+## Tenant mapper
 
 You can create a map to link your domain and your tenant
 
@@ -286,7 +286,7 @@ In `applications.properties`
 
 ```bash
 # applications.properties
-quarkus.hibernate.tenant.mapping=localhost:3000=localhost,localdev:3000=localdev,<domain>=<tenant>
+flashquizz.tenant.mapping=localhost:3000=localhost,localdev:3000=localdev,<domain>=<tenant>
 ```
 
 ## Flyway

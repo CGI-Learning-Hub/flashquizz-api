@@ -27,7 +27,7 @@ public class GameRepository implements PanacheRepository<Game> {
     }
 
     public Uni<Game> getGameByCode(String code) {
-        return Uni.createFrom().item(() -> find("code", code).firstResultOptional())
+        return Uni.createFrom().item(() -> find(Field.CODE, code).firstResultOptional())
                 .map(optional -> optional.orElse(null))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
@@ -56,6 +56,10 @@ public class GameRepository implements PanacheRepository<Game> {
     }
 
     public Uni<Boolean> existsByCode(String code) {
-        return Uni.createFrom().item(() -> count("code", code) > 0).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+        return Uni.createFrom().item(() -> count(Field.CODE, code) > 0).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Game getWebsocketGameByCode(String code) {
+        return find(Field.CODE, code).firstResultOptional().orElse(null);
     }
 }
