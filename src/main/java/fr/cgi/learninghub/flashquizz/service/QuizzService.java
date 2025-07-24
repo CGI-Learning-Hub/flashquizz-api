@@ -8,6 +8,7 @@ import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
 import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzRequest;
 import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
+import fr.cgi.learninghub.flashquizz.model.quizz.QuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.unchecked.Unchecked;
@@ -29,6 +30,9 @@ public class QuizzService {
     SecurityHelper securityHelper;
     @Inject
     QuestionService questionService;
+    @Inject
+    GameService gameService;
+
 
     public Uni<Quizz> createQuizz(CreateQuizzRequest createQuizzRequest, String userId) {
         Quizz quizz = new Quizz(createQuizzRequest, userId);
@@ -129,6 +133,37 @@ public class QuizzService {
                                 String.format("Failed to get quizz %d", quizzId),
                                 new QuizzNotFoundException()
                         ));
+    }
+
+    public Uni<QuizzApiResponse> getQuizzWithGameById(Long quizzId) {
+        return getQuizzById(quizzId)
+            .onItem().ifNull().fail()
+            .chain(quizz -> gameService.getGameActiveByQuizzId(quizzId)
+                .chain(game -> {
+                    return Uni.createFrom().item(
+                        new QuizzApiResponse(
+                            quizz, 
+                            quizz.getQuestions() != null ? quizz.getQuestions().size() : 0, 
+                            game != null ? game.getCode() : null    
+                        )
+                    );
+                })
+                .onFailure().recoverWithItem(failure -> {
+                    return new QuizzApiResponse(
+                        quizz, 
+                        quizz.getQuestions() != null ? quizz.getQuestions().size() : 0, 
+                        null
+                    );
+                })
+            )
+            .onFailure()
+            .recoverWithUni(
+                UniFailureHelper.recoverFailureWithLog(
+                    this.getClass().getSimpleName(),
+                    "getQuizzWithGameById",
+                    String.format("Failed to get quizz with game %d", quizzId),
+                    new QuizzNotFoundException()
+                ));
     }
 
     public Uni<List<HomeQuizzApiResponse>> getAllQuizz(Boolean deleted, String search, Integer page, Integer limit, String userId) {

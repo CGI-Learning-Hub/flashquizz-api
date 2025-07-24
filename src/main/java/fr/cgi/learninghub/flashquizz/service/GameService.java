@@ -73,6 +73,18 @@ public class GameService {
                         ));
     }
 
+    public Uni<Game> getGameActiveByQuizzId(Long quizzId) {
+        return gameRepository.getGameActiveByQuizzId(quizzId)
+            .onFailure()
+            .recoverWithUni(
+                UniFailureHelper.recoverFailureWithLog(
+                    this.getClass().getSimpleName(),
+                    "getGameByQuizzId",
+                    String.format("Failed to get game for quizz %d", quizzId),
+                    new GameNotFoundException()
+                ));
+    }
+
     public Uni<Game> getGameByCode(String gameCode) {
         return gameRepository.getGameByCode(gameCode)
                 .onItem().ifNull().fail()

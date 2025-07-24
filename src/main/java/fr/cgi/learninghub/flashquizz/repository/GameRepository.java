@@ -45,6 +45,12 @@ public class GameRepository implements PanacheRepository<Game> {
         ).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
+    public Uni<Game> getGameActiveByQuizzId(Long quizzId) {
+        return Uni.createFrom().item(() ->
+                find("quizz.id = ?1 and finishedDate is null", quizzId).firstResultOptional()
+        ).map(optional -> optional.orElse(null)).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
     public Uni<Game> updateGame(Game oldGame, UpdateGameRequest updateRequest) {
         return Uni.createFrom().item(() -> {
             oldGame.update(updateRequest);

@@ -5,6 +5,7 @@ import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.model.quizz.CreateQuizzRequest;
 import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
+import fr.cgi.learninghub.flashquizz.model.quizz.QuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import io.quarkus.security.Authenticated;
 import io.smallrye.mutiny.Uni;
@@ -68,12 +69,12 @@ public class QuizzResource {
     @APIResponse(responseCode = "200",
             description = "Successful operation",
             content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = HomeQuizzApiResponse.class)))
+                    schema = @Schema(implementation = QuizzApiResponse.class)))
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> getQuizzById(@PathParam(Field.ID) Long id) {
-        return quizzService.getQuizzById(id)
+        return quizzService.getQuizzWithGameById(id)
                 .map(quizz -> Response.ok(quizz).build());
     }
 
