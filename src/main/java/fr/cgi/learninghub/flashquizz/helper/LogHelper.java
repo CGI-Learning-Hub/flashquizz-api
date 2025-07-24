@@ -12,4 +12,14 @@ public class LogHelper {
         log.error(String.format("[Flashquizz@%s::%s] %s: %s", className, methodName, message, err.getMessage()));
         return Uni.createFrom().failure(fallbackException);
     }
+
+    public static void handleWebsocketFailure(String className,
+                                     String methodName,
+                                     String message,
+                                     Throwable err,
+                                     WebApplicationException fallbackException) {
+        log.errorf("[Flashquizz@%s::%s] %s: %s",
+                   className, methodName, message, err.getMessage(), err);
+        throw fallbackException;
+    }
 }

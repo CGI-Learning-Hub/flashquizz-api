@@ -1,6 +1,7 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.exception.game.*;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
@@ -169,8 +170,13 @@ public class GameService {
                 .replaceWith(game);
     }
 
-    // This method is used in the WebSocket handler to get the game by code
+    // This method is used in the WebSocket handler to get the game by code without reactive
     public Game getWebsocketGameByCode(String code) {
         return gameRepository.getWebsocketGameByCode(code);
+    }
+
+    // This method is used in the WebSocket handler to update the game by code without reactive
+    public void updateWebsocketGameStatus(Game game, GameStatus status) {
+        gameRepository.updateWebsocketGameStatus(game.getCode(), status);
     }
 }

@@ -2,11 +2,14 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
@@ -14,6 +17,10 @@ import java.util.List;
 @ApplicationScoped
 @Transactional
 public class GameRepository implements PanacheRepository<Game> {
+
+    @Inject
+    EntityManager entityManager;
+
     public Uni<Game> createGame(Game game) {
         return Uni.createFrom().item(() -> {
             persistAndFlush(game);
@@ -61,5 +68,9 @@ public class GameRepository implements PanacheRepository<Game> {
 
     public Game getWebsocketGameByCode(String code) {
         return find(Field.CODE, code).firstResultOptional().orElse(null);
+    }
+
+    public void updateWebsocketGameStatus(String code, GameStatus status) {
+        update("status = ?1 where code = ?2", status, code); 
     }
 }

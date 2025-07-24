@@ -26,4 +26,5 @@ public class Field {
     public static final String CURRENT_ORDER_NUM = "currentOrderNum";
     public static final String TARGET_ORDER_NUM = "targetOrderNum";
     public static final String MESSAGE = "message";
+    public static final String STATUS = "status";
 }

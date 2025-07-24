@@ -1,6 +1,9 @@
 package fr.cgi.learninghub.flashquizz.model.game;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import fr.cgi.learninghub.flashquizz.enums.GameStatus;
+
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.Date;
@@ -17,6 +20,9 @@ public class UpdateGameRequest {
 
     @JsonProperty("questionOrder")
     private Optional<Long> questionOrder = Optional.empty();
+
+    @JsonProperty("status")
+    private Optional<GameStatus> status = Optional.empty();
 
     public UpdateGameRequest() {}
 
@@ -44,6 +50,15 @@ public class UpdateGameRequest {
 
     public UpdateGameRequest setQuestionOrder(Optional<Long> questionOrder) {
         this.questionOrder = questionOrder;
+        return this;
+    }
+
+    public Optional<GameStatus> getStatus() {
+        return status;
+    }
+
+    public UpdateGameRequest setStatus(Optional<GameStatus> status) {
+        this.status = status;
         return this;
     }
 }

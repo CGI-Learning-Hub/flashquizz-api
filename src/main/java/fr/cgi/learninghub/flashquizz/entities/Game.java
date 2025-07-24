@@ -1,6 +1,8 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
@@ -31,6 +33,10 @@ public class Game extends PanacheEntity implements Authorizable {
     @Column(name = "created_date", nullable = false)
     private Date createdDate;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private GameStatus status;
+
     @ManyToOne
     @JoinColumn(name = "quizz_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -47,18 +53,28 @@ public class Game extends PanacheEntity implements Authorizable {
     public Game(Quizz quizz) {
         this.quizz = quizz;
         this.questionOrder = 0L;
+        this.status = GameStatus.WAITING;
     }
 
     public Game(Quizz quizz, String code) {
         this.quizz = quizz;
         this.code = code;
         this.questionOrder = 0L;
+        this.status = GameStatus.WAITING;
     }
 
     public Game(Quizz quizz, String code, Long questionOrder) {
         this.quizz = quizz;
         this.code = code;
         this.questionOrder = questionOrder;
+        this.status = GameStatus.WAITING;
+    }
+
+    public Game(Quizz quizz, String code, Long questionOrder, GameStatus status) {
+        this.quizz = quizz;
+        this.code = code;
+        this.questionOrder = questionOrder;
+        this.status = status;
     }
 
     public Game() {}
@@ -135,10 +151,20 @@ public class Game extends PanacheEntity implements Authorizable {
         return this.id;
     }
 
+    public GameStatus getStatus() {
+        return status;
+    }
+
+    public Game setStatus(GameStatus status) {
+        this.status = status;
+        return this;
+    }
+
     public Game update(UpdateGameRequest updateGameRequest) {
         Optional.ofNullable(updateGameRequest.getStartedDate()).orElse(Optional.empty()).ifPresent(this::setStartedDate);
         Optional.ofNullable(updateGameRequest.getFinishedDate()).orElse(Optional.empty()).ifPresent(this::setFinishedDate);
         Optional.ofNullable(updateGameRequest.getQuestionOrder()).orElse(Optional.empty()).ifPresent(this::setQuestionOrder);
+        Optional.ofNullable(updateGameRequest.getStatus()).orElse(Optional.empty()).ifPresent(this::setStatus);
         return this;
     }
 }

@@ -2,7 +2,9 @@ package fr.cgi.learninghub.flashquizz.constant;
 
 public enum WebsocketType {
     JOIN,
+    STATUS,
+    START_QUIZ,
     LEAVE,
-    MEMBERS,
+    MEMBERS_SIZE,
     ERROR,
 }

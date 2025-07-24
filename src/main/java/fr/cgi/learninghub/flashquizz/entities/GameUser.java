@@ -1,7 +1,10 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.model.gameUser.CreateGameUserRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -83,5 +86,21 @@ public class GameUser extends PanacheEntity {
 
     public Long getId() {
         return id;
+    }
+
+    public JsonObjectBuilder toJson() {
+        JsonObjectBuilder builder = Json.createObjectBuilder()
+            .add(Field.ID, this.getId())
+            .add(Field.USERNAME, this.getUsername())
+            .add(Field.POINTS, this.getPoints() != null ? this.getPoints() : 0L);
+
+        if (this.getColor() != null){
+            builder.add(Field.COLOR, this.getColor());
+        }
+        if (this.getExternalId() != null) {
+            builder.add(Field.EXTERNAL_ID, this.getExternalId());
+        }
+
+        return builder;
     }
 }
