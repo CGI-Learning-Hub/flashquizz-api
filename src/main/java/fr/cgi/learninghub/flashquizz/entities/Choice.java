@@ -3,9 +3,13 @@ package fr.cgi.learninghub.flashquizz.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 
 import java.util.Optional;
@@ -73,6 +77,12 @@ public class Choice extends PanacheEntity implements Authorizable{
         Optional.ofNullable(updateChoiceRequest.getTitle()).ifPresent(this::setTitle);
         Optional.ofNullable(updateChoiceRequest.isCorrect()).ifPresent(this::setIsCorrect);
         return this;
+    }
+
+    public JsonObjectBuilder toJsonObjectBuilder() {
+        return Json.createObjectBuilder()
+            .add(Field.ID, this.getId())
+            .add(Field.TITLE, this.getTitle() != null ? this.getTitle() : "");
     }
 
 }

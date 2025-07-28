@@ -1,4 +1,4 @@
-package fr.cgi.learninghub.flashquizz.websockets.handlers;
+package fr.cgi.learninghub.flashquizz.websockets.actions;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
@@ -17,12 +17,12 @@ import jakarta.json.JsonObject;
 import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
-public class JoinHandler implements MessageHandler {
+public class JoinAction implements MessageAction {
     
     @Inject GameService gameService;
     @Inject GameUserService gameUserService;
     @Inject WebSocketHelper webSocketHelper;
-    @Inject GameBroadcastHandler gameBroadcastHandler;
+    @Inject GameBroadcastAction gameBroadcastAction;
 
     @Override
     public WebsocketType type() {
@@ -70,17 +70,17 @@ public class JoinHandler implements MessageHandler {
 
                 String message = Json.createObjectBuilder()
                     .add(Field.TYPE, WebsocketType.JOIN.name())
-                    .add(Field.PAYLOAD, gameUser.toJson())
+                    .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
                     .build()
                     .toString();
 
                 webSocketHelper.sendMessage(connection, message);
             }
             
-            gameBroadcastHandler.broadcastGameState(connection);
+            gameBroadcastAction.broadcastGameState(connection);
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(
-                JoinHandler.class.getName(),
+                JoinAction.class.getName(),
                 "join",
                 "Failed to join game",
                 e,

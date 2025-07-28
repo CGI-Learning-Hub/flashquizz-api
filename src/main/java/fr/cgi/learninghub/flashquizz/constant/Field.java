@@ -27,4 +27,16 @@ public class Field {
     public static final String TARGET_ORDER_NUM = "targetOrderNum";
     public static final String MESSAGE = "message";
     public static final String STATUS = "status";
+    public static final String BEGIN_DATE = "beginDate";
+    public static final String QUESTION = "question";
+    public static final String TITLE = "title";
+    public static final String TIME = "time";
+    public static final String POLL = "poll";
+    public static final String SCOREABLE = "scoreable";
+    public static final String MEDIA_LINK = "mediaLink";
+    public static final String MEDIA_TYPE = "mediaType";
+    public static final String QUESTION_TEXT = "questionText";
+    public static final String ORDER_NUM = "orderNum";
+    public static final String IS_CORRECT = "isCorrect";
+    public static final String CHOICES = "choices";
 }

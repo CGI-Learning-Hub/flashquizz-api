@@ -1,12 +1,14 @@
 package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.exception.game.*;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
 import fr.cgi.learninghub.flashquizz.model.game.GameApiResponse;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
+import fr.cgi.learninghub.flashquizz.model.gameQuestion.GameQuestionWebsocketResponse;
 import fr.cgi.learninghub.flashquizz.repository.GameRepository;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -190,5 +192,11 @@ public class GameService {
     // This method is used in the WebSocket handler to update the game by code without reactive
     public void updateWebsocketGameStatus(Game game, GameStatus status) {
         gameRepository.updateWebsocketGameStatus(game.getCode(), status);
+    }
+
+    public GameQuestionWebsocketResponse getCurrentQuestion(Game game) {
+        Long currentQuestionOrder = game.getQuestionOrder();
+        GameQuestion gameQuestion = gameQuestionService.getGameCurrentQuestion(game, currentQuestionOrder);
+        return new GameQuestionWebsocketResponse(gameQuestion);
     }
 }

@@ -4,20 +4,20 @@ import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.websockets.GameWebsocket;
 import io.quarkus.websockets.next.WebSocketConnection;
-import io.smallrye.mutiny.CompositeException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.Json;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
-import java.nio.channels.ClosedChannelException;
+import java.util.Map;
 
 @ApplicationScoped
 public class WebSocketHelper {
 
     @Inject
     GameWebsocket gameWebsocket;
+
 
     /**
      * Envoie un message d'erreur standardisé via WebSocket
@@ -139,29 +139,64 @@ public class WebSocketHelper {
      * @param message Le message à envoyer
      */
     public void sendBroadcastMessage(WebSocketConnection connection, String message) {
-        try {
-            if (connection != null && connection.isOpen()) {
-                connection.broadcast()
-                    .filter(conn -> conn.isOpen())
-                    .sendTextAndAwait(message);
+        if (connection == null || !connection.isOpen()) {
+            return;
+        }
+
+        String code = connection.pathParam(Field.CODE);
+        if (code == null) {
+            return;
+        }
+
+        Map<String, WebSocketConnection> connectionsByIds = gameWebsocket.getConnectionsForCode(code);
+        for (WebSocketConnection conn : connectionsByIds.values()) {
+            if (!conn.isOpen()) {
+                continue;
             }
-        } catch (CompositeException ce) {
-            ce.getCauses().stream()
-                .filter(c -> !(c instanceof ClosedChannelException))
-                .forEach(c -> LogHelper.handleWebsocketFailure(
-                    WebSocketHelper.class.getSimpleName(), 
-                    "sendBroadcastMessage", 
-                    "Erreur lors du broadcast WebSocket", 
-                    c,
-                    new WebApplicationException("Erreur de broadcast: " + c.getMessage(), Response.Status.INTERNAL_SERVER_ERROR)
-                ));
+            try {
+                conn.sendTextAndAwait(message);
+            } catch (Exception e) {
+                LogHelper.handleWebsocketFailure(
+                    WebSocketHelper.class.getSimpleName(),
+                    "sendBroadcastMessage",
+                    "Erreur lors de l'envoi à la connexion (ID: " + conn.id() + ")",
+                    e,
+                    new WebApplicationException(
+                        "Erreur d'envoi à une connexion: " + e.getMessage(),
+                        Response.Status.INTERNAL_SERVER_ERROR
+                    )
+                );
+            }
+        }
+    }
+
+    public void sendMessageToAuthor(WebSocketConnection connection, String message) {
+        if (connection == null || !connection.isOpen()) {
+            return;
+        }
+
+        String code = connection.pathParam(Field.CODE);
+        if (code == null) {
+            return;
+        }
+
+        WebSocketConnection authorConn = gameWebsocket.getAuthorConnection(code);
+        if (authorConn == null || !authorConn.isOpen()) {
+            return;
+        }
+
+        try {
+            authorConn.sendTextAndAwait(message);
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(
-                WebSocketHelper.class.getSimpleName(), 
-                "sendBroadcastMessage", 
-                "Échec du broadcast WebSocket", 
+                WebSocketHelper.class.getSimpleName(),
+                "sendMessageToAuthor",
+                "Erreur lors de l'envoi à l'auteur",
                 e,
-                new WebApplicationException("Erreur lors du broadcast WebSocket", Response.Status.INTERNAL_SERVER_ERROR)
+                new WebApplicationException(
+                    "Erreur d'envoi à l'auteur: " + e.getMessage(),
+                    Response.Status.INTERNAL_SERVER_ERROR
+                )
             );
         }
     }

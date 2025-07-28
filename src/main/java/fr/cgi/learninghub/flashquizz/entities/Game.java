@@ -52,14 +52,14 @@ public class Game extends PanacheEntity implements Authorizable {
 
     public Game(Quizz quizz) {
         this.quizz = quizz;
-        this.questionOrder = 0L;
+        this.questionOrder = 1L;
         this.status = GameStatus.WAITING;
     }
 
     public Game(Quizz quizz, String code) {
         this.quizz = quizz;
         this.code = code;
-        this.questionOrder = 0L;
+        this.questionOrder = 1L;
         this.status = GameStatus.WAITING;
     }
 

@@ -3,7 +3,7 @@ package fr.cgi.learninghub.flashquizz.websockets;
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
-import fr.cgi.learninghub.flashquizz.websockets.handlers.MessageHandler;
+import fr.cgi.learninghub.flashquizz.websockets.actions.MessageAction;
 import io.quarkus.websockets.next.WebSocketConnection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
@@ -19,7 +19,7 @@ import java.util.Optional;
 public class GameMessageDispatcher {
     
     @Inject
-    Instance<MessageHandler> handlerInstances;
+    Instance<MessageAction> handlerInstances;
     
     @Inject
     WebSocketHelper webSocketHelper;
@@ -31,7 +31,7 @@ public class GameMessageDispatcher {
             JsonObject payload = json.getJsonObject(Field.PAYLOAD);
             WebsocketType type = WebsocketType.valueOf(typeStr.toUpperCase());
 
-            Optional<MessageHandler> handlerOpt = handlerInstances.stream()
+            Optional<MessageAction> handlerOpt = handlerInstances.stream()
                     .filter(h -> h.type() == type)
                     .findFirst();
 

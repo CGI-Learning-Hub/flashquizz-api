@@ -88,7 +88,7 @@ public class GameUser extends PanacheEntity {
         return id;
     }
 
-    public JsonObjectBuilder toJson() {
+    public JsonObjectBuilder toJsonObjectBuilder() {
         JsonObjectBuilder builder = Json.createObjectBuilder()
             .add(Field.ID, this.getId())
             .add(Field.USERNAME, this.getUsername())

@@ -3,11 +3,13 @@ package fr.cgi.learninghub.flashquizz.websockets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jboss.logging.Logger;
+
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.service.GameService;
-import fr.cgi.learninghub.flashquizz.websockets.handlers.GameBroadcastHandler;
+import fr.cgi.learninghub.flashquizz.websockets.actions.GameBroadcastAction;
 import io.quarkus.websockets.next.HandshakeRequest;
 import io.quarkus.websockets.next.OnClose;
 import io.quarkus.websockets.next.OnOpen;
@@ -36,10 +38,13 @@ public class GameWebsocket {
   WebSocketHelper webSocketHelper;
 
   @Inject
-  GameBroadcastHandler gameBroadcastHandler;
+  GameBroadcastAction gameBroadcastAction;
 
   @Inject
   GameService gameService;
+
+  private static final Logger log = Logger.getLogger(WebSocketHelper.class);
+
 
   @OnOpen
   public void onOpen(WebSocketConnection conn, HandshakeRequest req) {
@@ -74,7 +79,7 @@ public class GameWebsocket {
       authorConnections.remove(code);
     }
 
-    gameBroadcastHandler.broadcastGameState(connection);
+    gameBroadcastAction.broadcastGameState(connection);
   }
 
   @OnTextMessage

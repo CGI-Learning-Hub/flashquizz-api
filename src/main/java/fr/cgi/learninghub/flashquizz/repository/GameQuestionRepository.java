@@ -1,5 +1,6 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
+import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.model.gameQuestion.UpdateGameQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -28,5 +29,17 @@ public class GameQuestionRepository implements PanacheRepository<GameQuestion> {
             oldGameQuestion.update(updateGameQuestionRequest);
             return oldGameQuestion;
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public GameQuestion getGameCurrentQuestion(Game game, Long orderNum) {
+        return find(
+            "select gq " +
+            "from GameQuestion gq " +
+            "join fetch gq.question q " +
+            "join fetch q.choices " +
+            "where gq.game = ?1 and gq.orderNum = ?2",
+            game, orderNum
+        ).singleResultOptional()
+        .orElse(null);
     }
 }

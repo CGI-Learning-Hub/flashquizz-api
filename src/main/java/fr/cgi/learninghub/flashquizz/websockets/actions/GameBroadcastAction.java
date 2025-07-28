@@ -1,4 +1,4 @@
-package fr.cgi.learninghub.flashquizz.websockets.handlers;
+package fr.cgi.learninghub.flashquizz.websockets.actions;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
@@ -14,7 +14,7 @@ import jakarta.json.Json;
 
 
 @ApplicationScoped
-public class GameBroadcastHandler {
+public class GameBroadcastAction {
 
     @Inject
     GameUserService gameUserService;
@@ -53,5 +53,13 @@ public class GameBroadcastHandler {
             .toString();
 
         webSocketHelper.sendBroadcastMessage(connection, statusMessage);
+
+        String currentQuestionMessage = Json.createObjectBuilder()
+            .add(Field.TYPE, WebsocketType.CURRENT_QUESTION.name())
+            .add(Field.PAYLOAD, gameService.getCurrentQuestion(game).toJsonObjectBuilder())
+            .build()
+            .toString();
+
+        webSocketHelper.sendBroadcastMessage(connection, currentQuestionMessage);
     }
 }

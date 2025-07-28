@@ -1,10 +1,15 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.model.question.CreateQuestionRequest;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.json.Json;
+import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -258,5 +263,36 @@ public class Question extends PanacheEntity implements Authorizable {
         }
 
         return newQuestion;
+    }
+
+    public JsonObjectBuilder toJsonObjectBuilder() {
+        JsonObjectBuilder builder = Json.createObjectBuilder()
+            .add(Field.ID, this.getId())
+            .add(Field.TITLE, this.getTitle() != null ? this.getTitle() : "")
+            .add(Field.TIME, this.getTime() != null ? this.getTime() : 0L)
+            .add(Field.POLL, this.isPoll() != null ? this.isPoll() : false)
+            .add(Field.SCOREABLE, this.isScoreable() != null ? this.isScoreable() : false)
+            .add(Field.QUESTION_TEXT, this.getQuestionText() != null ? this.getQuestionText() : "")
+            .add(Field.ORDER_NUM, this.getOrderNum() != null ? this.getOrderNum() : 0L);
+
+        if (this.getMediaFile() != null) {
+            builder.add(Field.MEDIA_FILE, this.getMediaFile());
+        }
+        if (this.getMediaLink() != null) {
+            builder.add(Field.MEDIA_LINK, this.getMediaLink());
+        }
+        if (this.getMediaType() != null) {
+            builder.add(Field.MEDIA_TYPE, this.getMediaType());
+        }
+        if (this.getType() != null) {
+            builder.add(Field.TYPE, this.getType().name());
+        }
+        if (this.getChoices() != null && !this.getChoices().isEmpty()) {
+            JsonArrayBuilder arrayBuilder = Json.createArrayBuilder();
+            this.getChoices().forEach(choice -> arrayBuilder.add(choice.toJsonObjectBuilder()));
+            builder.add(Field.CHOICES, arrayBuilder);
+        }
+
+        return builder;
     }
 }

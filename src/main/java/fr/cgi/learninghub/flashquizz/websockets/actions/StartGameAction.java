@@ -1,4 +1,8 @@
-package fr.cgi.learninghub.flashquizz.websockets.handlers;
+package fr.cgi.learninghub.flashquizz.websockets.actions;
+
+import java.util.concurrent.ScheduledExecutorService;
+
+import org.jboss.logging.Logger;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
@@ -15,7 +19,7 @@ import jakarta.json.JsonObject;
 import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
-public class StartGameHandler implements MessageHandler {
+public class StartGameAction implements MessageAction {
 
   @Inject
   GameService gameService;
@@ -24,10 +28,19 @@ public class StartGameHandler implements MessageHandler {
   WebSocketHelper webSocketHelper;
 
   @Inject 
-  GameBroadcastHandler gameBroadcastHandler;
+  GameBroadcastAction gameBroadcastAction;
 
   @Inject
   GameWebsocket gameWebsocket;
+
+  @Inject
+  StartQuestionTimerAction startQuestionTimerAction;
+
+  @Inject
+  ScheduledExecutorService scheduler;
+
+  private static final Logger log = Logger.getLogger(StartGameAction.class);
+
 
   @Override
   public WebsocketType type() {
@@ -52,10 +65,14 @@ public class StartGameHandler implements MessageHandler {
 
       gameService.updateWebsocketGameStatus(game, GameStatus.BEFORE_QUESTION);
 
-      gameBroadcastHandler.broadcastGameState(connection);
+      gameBroadcastAction.broadcastGameState(connection);
+
+      Thread.sleep(5000);
+
+      startQuestionTimerAction.startQuestionTimer(connection);
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
-          StartGameHandler.class.getName(),
+          StartGameAction.class.getName(),
           "startGame",
           "Failed to start game",
           e,

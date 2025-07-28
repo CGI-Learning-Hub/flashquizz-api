@@ -60,4 +60,9 @@ public class GameQuestionService {
                         )
                 );
     }
+
+    // This method retrieves the current question for the game based on the game's question order for websocket only
+    public GameQuestion getGameCurrentQuestion(Game game, Long currentQuestionOrder) {
+        return gameQuestionRepository.getGameCurrentQuestion(game, currentQuestionOrder);
+    }
 }
