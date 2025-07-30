@@ -18,7 +18,6 @@ public class WebSocketHelper {
     @Inject
     GameWebsocket gameWebsocket;
 
-
     /**
      * Envoie un message d'erreur standardisé via WebSocket
      * @param connection La connexion WebSocket
@@ -181,6 +180,7 @@ public class WebSocketHelper {
         }
 
         WebSocketConnection authorConn = gameWebsocket.getAuthorConnection(code);
+
         if (authorConn == null || !authorConn.isOpen()) {
             return;
         }

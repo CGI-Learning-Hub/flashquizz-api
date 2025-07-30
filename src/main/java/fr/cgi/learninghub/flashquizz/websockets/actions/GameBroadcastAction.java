@@ -31,7 +31,6 @@ public class GameBroadcastAction {
     // broadcast all informations about the game to author & all connected users
     public void broadcastGameState(WebSocketConnection connection) {
         Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
-        WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(connection.pathParam(Field.CODE));
 
         String updateMembersMessage = Json.createObjectBuilder()
             .add(Field.TYPE, WebsocketType.MEMBERS_SIZE.name())
@@ -42,7 +41,7 @@ public class GameBroadcastAction {
             .build()
             .toString();
 
-        webSocketHelper.sendMessage(authorConnection, updateMembersMessage);
+        webSocketHelper.sendMessageToAuthor(connection, updateMembersMessage);
 
         String statusMessage = Json.createObjectBuilder()
             .add(Field.TYPE, WebsocketType.STATUS.name())

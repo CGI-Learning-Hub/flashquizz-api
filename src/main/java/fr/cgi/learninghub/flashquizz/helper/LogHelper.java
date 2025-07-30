@@ -22,35 +22,50 @@ public class LogHelper {
             Throwable err,
             WebApplicationException fallbackException
     ) {
-        // 1) Si c'est un ClosedChannelException, on ignore
-        if (err instanceof ClosedChannelException) {
-            log.debugf("[Flashquizz@%s::%s] ClosedChannel ignored: %s",
-                       className, methodName, err.getMessage());
-            return;
+        Throwable t = err;
+        while (t != null) {
+            if (t instanceof ClosedChannelException) {
+                log.debugf("[Flashquizz@%s::%s] ClosedChannel ignored: %s",
+                        className, methodName, t.getMessage());
+                return;
+            }
+            t = t.getCause();
         }
 
-        // 2) Si c'est un CompositeException, on filtre les ClosedChannel et on gère les autres
         if (err instanceof CompositeException) {
             CompositeException ce = (CompositeException) err;
-            // loggue chaque cause non‑fermée
             ce.getCauses().stream()
-              .filter(cause -> !(cause instanceof ClosedChannelException))
-              .forEach(cause ->
-                  log.errorf("[Flashquizz@%s::%s] %s: %s",
-                             className, methodName, message, cause.getMessage(), cause)
-              );
-            // si toutes les causes étaient des ClosedChannel, on arrête là
-            boolean hasNonClosed = ce.getCauses().stream()
-                                     .anyMatch(cause -> !(cause instanceof ClosedChannelException));
+            .filter(cause -> {
+                Throwable inner = cause;
+                while (inner != null) {
+                    if (inner instanceof ClosedChannelException) {
+                        return false;
+                    }
+                    inner = inner.getCause();
+                }
+                return true;
+            })
+            .forEach(cause ->
+                log.errorf("[Flashquizz@%s::%s] %s: %s",
+                            className, methodName, message, cause.getMessage(), cause)
+            );
+            boolean hasNonClosed = ce.getCauses().stream().anyMatch(cause -> {
+                Throwable inner = cause;
+                while (inner != null) {
+                    if (inner instanceof ClosedChannelException) {
+                        return false;
+                    }
+                    inner = inner.getCause();
+                }
+                return true;
+            });
             if (!hasNonClosed) {
                 return;
             }
-            // sinon on continue pour remonter l'erreur globale
         }
 
-        // 3) Pour les autres exceptions, on loggue en ERROR et on throw
         log.errorf("[Flashquizz@%s::%s] %s: %s",
-                   className, methodName, message, err.getMessage(), err);
+                className, methodName, message, err.getMessage(), err);
         throw fallbackException;
     }
 }

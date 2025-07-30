@@ -1,9 +1,5 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
-import java.util.concurrent.ScheduledExecutorService;
-
-import org.jboss.logging.Logger;
-
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
@@ -34,13 +30,7 @@ public class StartGameAction implements MessageAction {
   GameWebsocket gameWebsocket;
 
   @Inject
-  StartQuestionTimerAction startQuestionTimerAction;
-
-  @Inject
-  ScheduledExecutorService scheduler;
-
-  private static final Logger log = Logger.getLogger(StartGameAction.class);
-
+  StartCountdownTimerAction startCountdownTimerAction;
 
   @Override
   public WebsocketType type() {
@@ -69,7 +59,7 @@ public class StartGameAction implements MessageAction {
 
       Thread.sleep(5000);
 
-      startQuestionTimerAction.startQuestionTimer(connection);
+      startCountdownTimerAction.startCountdownTimer(connection);
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
           StartGameAction.class.getName(),

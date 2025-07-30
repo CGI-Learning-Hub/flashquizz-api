@@ -3,8 +3,6 @@ package fr.cgi.learninghub.flashquizz.websockets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.jboss.logging.Logger;
-
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
@@ -29,9 +27,6 @@ public class GameWebsocket {
   Map<String, WebSocketConnection> authorConnections = new ConcurrentHashMap<>();
 
   @Inject
-  WebSocketConnection connection;
-
-  @Inject
   GameMessageDispatcher dispatcher;
 
   @Inject
@@ -41,10 +36,7 @@ public class GameWebsocket {
   GameBroadcastAction gameBroadcastAction;
 
   @Inject
-  GameService gameService;
-
-  private static final Logger log = Logger.getLogger(WebSocketHelper.class);
-
+  GameService gameService; 
 
   @OnOpen
   public void onOpen(WebSocketConnection conn, HandshakeRequest req) {
@@ -66,6 +58,7 @@ public class GameWebsocket {
   @OnClose
   public void onClose(WebSocketConnection conn) {
     String code = conn.pathParam("code");
+
     var map = connectionsByCode.get(code);
     if (map != null) {
         map.remove(conn.id());
@@ -77,13 +70,13 @@ public class GameWebsocket {
     WebSocketConnection authorConn = authorConnections.get(code);
     if (authorConn != null && authorConn.id().equals(conn.id())) {
       authorConnections.remove(code);
+    } else {
+      gameBroadcastAction.broadcastGameState(conn);
     }
-
-    gameBroadcastAction.broadcastGameState(connection);
   }
 
   @OnTextMessage
-  public void onTextMessage(String message) {
+  public void onTextMessage(WebSocketConnection connection, String message) {
     dispatcher.handle(connection, message);
   }
 

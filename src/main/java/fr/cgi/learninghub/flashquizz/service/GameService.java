@@ -197,6 +197,9 @@ public class GameService {
     public GameQuestionWebsocketResponse getCurrentQuestion(Game game) {
         Long currentQuestionOrder = game.getQuestionOrder();
         GameQuestion gameQuestion = gameQuestionService.getGameCurrentQuestion(game, currentQuestionOrder);
+        if (gameQuestion == null) {
+            return null;
+        }
         return new GameQuestionWebsocketResponse(gameQuestion);
     }
 }

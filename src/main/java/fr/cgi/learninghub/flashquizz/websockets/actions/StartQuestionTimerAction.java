@@ -1,7 +1,5 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
-import org.jboss.logging.Logger;
-
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
@@ -25,24 +23,21 @@ public class StartQuestionTimerAction {
   @Inject
   GameBroadcastAction gameBroadcastAction;
 
-  private static final Logger log = Logger.getLogger(StartQuestionTimerAction.class);
-
-
-  public void startQuestionTimer(WebSocketConnection connection) {
+  public void startQuestionDisplayTimer(WebSocketConnection connection) {
     try {
       Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
 
-      gameService.updateWebsocketGameStatus(game, GameStatus.COUNTDOWN);
+      gameService.updateWebsocketGameStatus(game, GameStatus.QUESTION_DISPLAY);
 
       gameBroadcastAction.broadcastGameState(connection);
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
           StartQuestionTimerAction.class.getName(),
-          "startQuestionTimer",
-          "Failed to start question timer",
+          "startQuestionDisplayTimer",
+          "Failed to start question display timer",
           e,
-          new WebApplicationException("Failed to start question timer", 500));
-      webSocketHelper.sendError(connection, e, "Failed to handle start question timer request");
+          new WebApplicationException("Failed to start question display timer", 500));
+      webSocketHelper.sendError(connection, e, "Failed to handle start question display timer request");
     }
   }
   
