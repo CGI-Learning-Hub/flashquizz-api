@@ -1,8 +1,8 @@
 
-create sequence game_SEQ start with 1 increment by 50;
-create sequence game_question_SEQ start with 1 increment by 50;
+create sequence if not exists game_SEQ start with 1 increment by 50;
+create sequence if not exists game_question_SEQ start with 1 increment by 50;
 
-create table game (
+create table if not exists game  (
                       id bigint not null,
                       code varchar(255) not null,
                       started_date timestamp(6),
@@ -13,7 +13,7 @@ create table game (
                       primary key (id)
 );
 
-create table game_question (
+create table if not exists game_question (
                        id bigint not null,
                        begin_date timestamp(6),
                        order_num bigint,
@@ -23,16 +23,25 @@ create table game_question (
 );
 
 alter table if exists game
+  drop constraint if exists FK_game_quizz;
+
+alter table if exists game
     add constraint FK_game_quizz
     foreign key (quizz_id)
     references quizz
     on delete cascade;
+
+alter table game_question
+  drop constraint if exists FK_gamequestion_game;
 
 alter table if exists game_question
     add constraint FK_gamequestion_game
     foreign key (game_id)
     references game
     on delete cascade;
+
+alter table if exists game_question
+  drop constraint if exists FK_gamequestion_question;
 
 alter table if exists game_question
     add constraint FK_gamequestion_question
