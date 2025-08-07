@@ -1,5 +1,8 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
@@ -26,7 +29,10 @@ public class StartCountdownTimerAction {
   @Inject
   StartQuestionTimerAction startQuestionTimerAction;
 
+  private static final Logger log = LoggerFactory.getLogger(StartCountdownTimerAction.class);
+
   public void startCountdownTimer(WebSocketConnection connection) {
+    log.debug("[Flashquizz::StartCountdownTimerAction] Start countdown timer from connection: {}", connection.id());
     try {
       Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
 

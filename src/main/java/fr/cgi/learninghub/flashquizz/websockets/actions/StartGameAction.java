@@ -1,5 +1,8 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
@@ -32,6 +35,8 @@ public class StartGameAction implements MessageAction {
   @Inject
   StartCountdownTimerAction startCountdownTimerAction;
 
+  private static final Logger log = LoggerFactory.getLogger(StartGameAction.class);
+
   @Override
   public WebsocketType type() {
     return WebsocketType.START_QUIZ;
@@ -39,6 +44,7 @@ public class StartGameAction implements MessageAction {
 
   @Override
   public void handle(WebSocketConnection connection, JsonObject payload) {
+    log.debug("[Flashquizz::StartGameAction] Received start game request from connection: {}", connection.id());
     try {
       Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
       WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(connection.pathParam(Field.CODE));

@@ -8,7 +8,6 @@ import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.helper.UniFailureHelper;
 import fr.cgi.learninghub.flashquizz.model.game.GameApiResponse;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
-import fr.cgi.learninghub.flashquizz.model.gameQuestion.GameQuestionWebsocketResponse;
 import fr.cgi.learninghub.flashquizz.repository.GameRepository;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -194,12 +193,12 @@ public class GameService {
         gameRepository.updateWebsocketGameStatus(game.getCode(), status);
     }
 
-    public GameQuestionWebsocketResponse getCurrentQuestion(Game game) {
+    public GameQuestion getCurrentQuestion(Game game) {
         Long currentQuestionOrder = game.getQuestionOrder();
         GameQuestion gameQuestion = gameQuestionService.getGameCurrentQuestion(game, currentQuestionOrder);
         if (gameQuestion == null) {
             return null;
         }
-        return new GameQuestionWebsocketResponse(gameQuestion);
+        return gameQuestion;
     }
 }

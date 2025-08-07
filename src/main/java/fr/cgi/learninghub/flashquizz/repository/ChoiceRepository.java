@@ -34,4 +34,8 @@ public class ChoiceRepository implements PanacheRepository<Choice> {
         return Uni.createFrom().item(() -> deleteById(choiceId))
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
+
+    public Choice getWebsocketChoiceById(Long choiceId) {
+        return findById(choiceId);
+    }
 }

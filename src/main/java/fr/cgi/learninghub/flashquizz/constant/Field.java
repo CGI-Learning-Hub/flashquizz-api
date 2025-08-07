@@ -39,4 +39,15 @@ public class Field {
     public static final String ORDER_NUM = "orderNum";
     public static final String IS_CORRECT = "isCorrect";
     public static final String CHOICES = "choices";
+    public static final String GAME_USER = "gameUser";
+    public static final String GAME_QUESTION = "gameQuestion";
+    public static final String CHOICE = "choice";
+    public static final String RESPONSE_TIME = "responseTime";
+    public static final String GAME = "game";
+    public static final String CREATED_DATE = "createdDate";
+    public static final String STARTED_DATE = "startedDate";
+    public static final String FINISHED_DATE = "finishedDate";
+    public static final String QUESTION_ORDER = "questionOrder";
+    public static final String CHOICE_ID = "choiceId";
+    public static final String RESPONSES = "responses";
 }

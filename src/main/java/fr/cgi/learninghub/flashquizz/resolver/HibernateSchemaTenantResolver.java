@@ -46,7 +46,6 @@ public class HibernateSchemaTenantResolver implements TenantResolver {
     @PostConstruct
     public void postConstruct() {
         log.info(String.format("[Flashquizz@%s::postConstruct] HibernateSchemaTenantResolver initialized", this.getClass().getSimpleName()));
-        log.infof("[TenantMapping] %s", mapping);
     } 
 
     @Override
@@ -70,7 +69,6 @@ public class HibernateSchemaTenantResolver implements TenantResolver {
         // 2. Si échec, essayer via le RoutingContext HTTP
         if (origin == null && context != null) {
             origin = context.request().authority().toString();
-            log.info("[resolveTenantId] origin : " + origin);
         }
 
         // 3. Si toujours pas trouvé, fallback
@@ -90,7 +88,6 @@ public class HibernateSchemaTenantResolver implements TenantResolver {
     }
 
     private String resolveFromHost(String origin) {
-        log.infof("[TenantMapping::resolveFromHost] %s", mapping);
         String key = origin.replace("http://", "").replace("https://", "");
         return mapping.getOrDefault(key, null);
     }

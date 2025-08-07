@@ -1,5 +1,8 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
@@ -9,6 +12,7 @@ import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.model.gameUser.CreateGameUserRequest;
 import fr.cgi.learninghub.flashquizz.service.GameService;
 import fr.cgi.learninghub.flashquizz.service.GameUserService;
+import fr.cgi.learninghub.flashquizz.websockets.GameWebsocket;
 import io.quarkus.websockets.next.WebSocketConnection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -23,6 +27,9 @@ public class JoinAction implements MessageAction {
     @Inject GameUserService gameUserService;
     @Inject WebSocketHelper webSocketHelper;
     @Inject GameBroadcastAction gameBroadcastAction;
+    @Inject GameWebsocket gameWebsocket;
+
+    private static final Logger log = LoggerFactory.getLogger(JoinAction.class);
 
     @Override
     public WebsocketType type() {
@@ -31,6 +38,7 @@ public class JoinAction implements MessageAction {
 
     @Override
     public void handle(WebSocketConnection connection, JsonObject payload) {
+        log.debug("[Flashquizz::JoinAction] Received join request from connection: {}", connection.id());
         String username = payload.getString(Field.USERNAME);
         String color = payload.getString(Field.COLOR, null);
         String id = payload.getString(Field.ID, null);
@@ -67,6 +75,8 @@ public class JoinAction implements MessageAction {
                         return;
                     }
                 }
+
+                gameWebsocket.registerUser(connection, gameUser.getId());
 
                 String message = Json.createObjectBuilder()
                     .add(Field.TYPE, WebsocketType.JOIN.name())

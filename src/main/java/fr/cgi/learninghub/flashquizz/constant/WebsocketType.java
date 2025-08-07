@@ -8,4 +8,8 @@ public enum WebsocketType {
     LEAVE,
     MEMBERS_SIZE,
     ERROR,
+    TIME_LEFT,
+    ANSWER,
+    END_QUESTION_TIME,
+    CHOICES_RESULTS,
 }

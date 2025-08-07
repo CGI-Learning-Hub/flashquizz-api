@@ -1,5 +1,8 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
@@ -23,13 +26,23 @@ public class StartQuestionTimerAction {
   @Inject
   GameBroadcastAction gameBroadcastAction;
 
+  @Inject
+  StartQuestionDisplay startQuestionDisplay;
+
+  private static final Logger log = LoggerFactory.getLogger(StartQuestionTimerAction.class);
+
   public void startQuestionDisplayTimer(WebSocketConnection connection) {
+    log.debug("[Flashquizz::StartQuestionTimerAction] Start question display timer from connection: {}", connection.id());
     try {
       Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
 
       gameService.updateWebsocketGameStatus(game, GameStatus.QUESTION_DISPLAY);
 
       gameBroadcastAction.broadcastGameState(connection);
+
+      Thread.sleep(5000);
+
+      startQuestionDisplay.startQuestionDisplay(connection);
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
           StartQuestionTimerAction.class.getName(),

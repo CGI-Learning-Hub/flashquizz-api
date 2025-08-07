@@ -1,12 +1,18 @@
 package fr.cgi.learninghub.flashquizz.entities;
 
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.model.gameQuestion.UpdateGameQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.json.Json;
+import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Entity
@@ -27,6 +33,9 @@ public class GameQuestion extends PanacheEntity implements Authorizable {
     @JoinColumn(name = "question_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Question question;
+
+    @OneToMany(mappedBy = "gameQuestion", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<GameResponse> responses = new ArrayList<>();
 
     public GameQuestion(Game game, Question question) {
         this.game = game;
@@ -85,5 +94,18 @@ public class GameQuestion extends PanacheEntity implements Authorizable {
         Optional.ofNullable(updateGameQuestionRequest.getBeginDate()).orElse(Optional.empty()).ifPresent(this::setBeginDate);
         Optional.ofNullable(updateGameQuestionRequest.getOrderNum()).orElse(Optional.empty()).ifPresent(this::setOrderNum);
         return this;
+    }
+
+    public JsonObjectBuilder toJsonObjectBuilder() {
+        JsonArrayBuilder arr = Json.createArrayBuilder();
+        Optional.ofNullable(responses).orElseGet(List::of)
+            .forEach(r -> arr.add(r.toJsonObjectBuilder()));
+        return Json.createObjectBuilder()
+            .add(Field.ID, this.getId())
+            .add(Field.GAME, this.getGame().toJsonObjectBuilder())
+            .add(Field.QUESTION, this.getQuestion().toJsonObjectBuilder())
+            .add(Field.BEGIN_DATE, Optional.ofNullable(this.getBeginDate()).map(Date::getTime).orElse(null))
+            .add(Field.ORDER_NUM, this.getOrderNum())
+            .add(Field.RESPONSES, arr);
     }
 }

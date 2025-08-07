@@ -12,6 +12,8 @@ import org.hibernate.annotations.OnDeleteAction;
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Entity
@@ -29,6 +31,15 @@ public class Choice extends PanacheEntity implements Authorizable{
 
     @Column(name = "is_correct", nullable = false)
     private boolean isCorrect;
+
+    @ManyToMany
+    @JoinTable(
+    name = "game_response_choice",
+    joinColumns = @JoinColumn(name = "choice_id"),
+    inverseJoinColumns = @JoinColumn(name = "game_response_id")
+    )
+    @JsonIgnore
+    private List<GameResponse> responses = new ArrayList<>();
 
     public Choice(CreateChoiceRequest createChoiceRequest, Question question){
         this.setQuestion(question)
@@ -80,9 +91,19 @@ public class Choice extends PanacheEntity implements Authorizable{
     }
 
     public JsonObjectBuilder toJsonObjectBuilder() {
-        return Json.createObjectBuilder()
+        return toJsonObjectBuilder(false);
+    }
+
+    public JsonObjectBuilder toJsonObjectBuilder(Boolean includeIsCorrect) {
+        JsonObjectBuilder builder = Json.createObjectBuilder()
             .add(Field.ID, this.getId())
             .add(Field.TITLE, this.getTitle() != null ? this.getTitle() : "");
+
+        if (includeIsCorrect) {
+            builder.add(Field.IS_CORRECT, this.isCorrect());
+        }
+
+        return builder;
     }
 
 }

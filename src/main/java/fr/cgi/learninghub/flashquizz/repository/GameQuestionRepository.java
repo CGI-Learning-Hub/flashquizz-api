@@ -1,5 +1,9 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
+import java.util.Date;
+import java.util.List;
+
+import fr.cgi.learninghub.flashquizz.entities.Choice;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.model.gameQuestion.UpdateGameQuestionRequest;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
@@ -43,5 +47,27 @@ public class GameQuestionRepository implements PanacheRepository<GameQuestion> {
             gq.getQuestion().getChoices().size();
         }
         return gq;
+    }
+
+    public int updateBeginDate(Long questionId, Date beginDate) {
+        return getEntityManager()
+            .createQuery("UPDATE GameQuestion g SET g.beginDate = :bd WHERE g.id = :id")
+            .setParameter("bd", beginDate)
+            .setParameter("id", questionId)
+            .executeUpdate();
+    }
+
+    public List<Choice> getWebsocketChoices(Long gameQuestionId) {
+        return getEntityManager()
+            .createQuery(
+                "SELECT DISTINCT c " +
+                "FROM   GameQuestion g " +
+                "  JOIN g.question q " +
+                "  JOIN q.choices    c " +
+                "WHERE  g.id = :id",
+                Choice.class
+            )
+            .setParameter("id", gameQuestionId)
+            .getResultList();
     }
 }

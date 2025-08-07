@@ -1,6 +1,5 @@
 package fr.cgi.learninghub.flashquizz.service;
 
-
 import fr.cgi.learninghub.flashquizz.entities.Choice;
 import fr.cgi.learninghub.flashquizz.exception.choice.ChoiceDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.choice.ChoiceNotFoundException;
@@ -113,5 +112,10 @@ public class ChoiceService {
             return Uni.createFrom().failure(new QuestionNotFoundException());
         }
         return Uni.createFrom().item(choice);
+    }
+
+    // This method is used for WebSocket to get a choice by its ID without ownership check without Uni and reactive part
+    public Choice getWebsocketChoiceById(Long choiceId) {
+        return choiceRepository.getWebsocketChoiceById(choiceId);
     }
 }

@@ -3,6 +3,9 @@ package fr.cgi.learninghub.flashquizz.websockets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
@@ -26,6 +29,8 @@ public class GameWebsocket {
 
   Map<String, WebSocketConnection> authorConnections = new ConcurrentHashMap<>();
 
+  private final Map<String, Long> userByConnections = new ConcurrentHashMap<>();
+
   @Inject
   GameMessageDispatcher dispatcher;
 
@@ -38,8 +43,11 @@ public class GameWebsocket {
   @Inject
   GameService gameService; 
 
+  private static final Logger log = LoggerFactory.getLogger(GameWebsocket.class);
+
   @OnOpen
   public void onOpen(WebSocketConnection conn, HandshakeRequest req) {
+    log.debug("[Flashquizz::GameWebsocket::onOpen] New WebSocket connection opened: {}", conn.id());
     String code = conn.pathParam("code");
     String query = req.query();
 
@@ -57,6 +65,7 @@ public class GameWebsocket {
 
   @OnClose
   public void onClose(WebSocketConnection conn) {
+    log.debug("[Flashquizz::GameWebsocket::onClose] WebSocket connection closed: {}", conn.id());
     String code = conn.pathParam("code");
 
     var map = connectionsByCode.get(code);
@@ -66,6 +75,8 @@ public class GameWebsocket {
           connectionsByCode.remove(code);
         }
     }
+
+    userByConnections.remove(conn.id());
 
     WebSocketConnection authorConn = authorConnections.get(code);
     if (authorConn != null && authorConn.id().equals(conn.id())) {
@@ -77,6 +88,7 @@ public class GameWebsocket {
 
   @OnTextMessage
   public void onTextMessage(WebSocketConnection connection, String message) {
+    log.debug("[Flashquizz::GameWebsocket::onTextMessage] Received message on WebSocket connection {}: {}", connection.id(), message);
     dispatcher.handle(connection, message);
   }
 
@@ -86,5 +98,17 @@ public class GameWebsocket {
 
   public WebSocketConnection getAuthorConnection(String code) {
     return authorConnections.get(code);
+  }
+
+  public void registerUser(WebSocketConnection conn, Long gameUserId) {
+    userByConnections.put(conn.id(), gameUserId);
+  }
+
+  public void unregisterUser(WebSocketConnection conn) {
+    userByConnections.remove(conn.id());
+  }
+
+  public Long getUserIdFor(WebSocketConnection conn) {
+    return userByConnections.get(conn.id());
   }
 }

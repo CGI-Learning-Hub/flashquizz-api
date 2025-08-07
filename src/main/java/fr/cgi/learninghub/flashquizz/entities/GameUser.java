@@ -6,8 +6,14 @@ import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.json.Json;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "game_user")
@@ -28,6 +34,10 @@ public class GameUser extends PanacheEntity {
     @JoinColumn(name = "game_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Game game;
+
+    @OneToMany(mappedBy = "gameUser", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<GameResponse> responses = new ArrayList<>();
 
     public GameUser (Game game, CreateGameUserRequest createGameUserRequest) {
         this.game = game;

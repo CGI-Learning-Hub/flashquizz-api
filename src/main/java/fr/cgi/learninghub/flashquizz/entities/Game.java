@@ -2,9 +2,12 @@ package fr.cgi.learninghub.flashquizz.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.model.game.UpdateGameRequest;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
@@ -166,5 +169,17 @@ public class Game extends PanacheEntity implements Authorizable {
         Optional.ofNullable(updateGameRequest.getQuestionOrder()).orElse(Optional.empty()).ifPresent(this::setQuestionOrder);
         Optional.ofNullable(updateGameRequest.getStatus()).orElse(Optional.empty()).ifPresent(this::setStatus);
         return this;
+    }
+
+    public JsonObjectBuilder toJsonObjectBuilder() {
+        return Json.createObjectBuilder()
+            .add(Field.ID, this.getId())
+            .add(Field.CODE, this.getCode())
+            .add(Field.QUESTION_ORDER, this.getQuestionOrder())
+            .add(Field.STATUS, this.getStatus().name())
+            .add(Field.CREATED_DATE, Optional.ofNullable(this.getCreatedDate()).map(Date::getTime).orElse(null))
+            .add(Field.STARTED_DATE, Optional.ofNullable(this.getStartedDate()).map(Date::getTime).orElse(null))
+            .add(Field.FINISHED_DATE, Optional.ofNullable(this.getFinishedDate()).map(Date::getTime).orElse(null))
+            .add(Field.QUIZZ_ID, this.getQuizz().getId());
     }
 }

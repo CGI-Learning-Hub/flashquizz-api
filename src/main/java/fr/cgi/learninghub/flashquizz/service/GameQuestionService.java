@@ -1,5 +1,9 @@
 package fr.cgi.learninghub.flashquizz.service;
 
+import java.util.Date;
+import java.util.List;
+
+import fr.cgi.learninghub.flashquizz.entities.Choice;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.entities.Question;
@@ -64,5 +68,15 @@ public class GameQuestionService {
     // This method retrieves the current question for the game based on the game's question order for websocket only
     public GameQuestion getGameCurrentQuestion(Game game, Long currentQuestionOrder) {
         return gameQuestionRepository.getGameCurrentQuestion(game.getId(), currentQuestionOrder);
+    }
+
+    public void startQuestion(GameQuestion gameQuestion) {
+        Date now = new Date();
+        gameQuestionRepository.updateBeginDate(gameQuestion.getId(), now);
+        gameQuestion.setBeginDate(now);
+    }
+
+    public List<Choice> getWebsocketChoices(Long gameQuestionId) {
+        return gameQuestionRepository.getWebsocketChoices(gameQuestionId);
     }
 }

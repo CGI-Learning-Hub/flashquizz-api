@@ -37,6 +37,10 @@ public class GameUserService {
         return gameUserRepository.findUserInGame(id, code);
     }
 
+    public GameUser getById(Long id) {
+        return gameUserRepository.getById(id);
+    }
+
     public List<GameUser> getGameUsersByGameCode(String code) {
         return gameUserRepository.getAllGameUsersByGameCode(code);
     }

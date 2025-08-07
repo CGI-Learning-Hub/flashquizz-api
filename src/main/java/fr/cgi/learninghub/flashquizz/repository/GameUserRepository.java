@@ -20,6 +20,10 @@ public class GameUserRepository implements PanacheRepository<GameUser> {
         return find("id = ?1 and game.code = ?2", id, code).firstResult();
     }
 
+    public GameUser getById(Long id) {
+        return findById(id);
+    }
+
     public List<GameUser> getAllGameUsersByGameCode(String code) {
         return find("game.code", code).list();
     }
