@@ -1,17 +1,23 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.service.GameService;
+import fr.cgi.learninghub.flashquizz.service.GameUserService;
 import io.quarkus.websockets.next.WebSocketConnection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.json.Json;
 import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
@@ -27,6 +33,9 @@ public class StartQuestionTimerAction {
   GameBroadcastAction gameBroadcastAction;
 
   @Inject
+  GameUserService gameUserService;
+
+  @Inject
   StartQuestionDisplay startQuestionDisplay;
 
   private static final Logger log = LoggerFactory.getLogger(StartQuestionTimerAction.class);
@@ -37,6 +46,14 @@ public class StartQuestionTimerAction {
       Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
 
       gameService.updateWebsocketGameStatus(game, GameStatus.QUESTION_DISPLAY);
+
+      List<GameUser> gameUsers = gameUserService.getGameUsersByGameCode(connection.pathParam(Field.CODE));
+
+      webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+          .add(Field.TYPE, WebsocketType.ALL_PLAYERS.name())
+          .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_PLAYERS_SIZE, gameUsers.size()))
+          .build()
+          .toString());
 
       gameBroadcastAction.broadcastGameState(connection);
 

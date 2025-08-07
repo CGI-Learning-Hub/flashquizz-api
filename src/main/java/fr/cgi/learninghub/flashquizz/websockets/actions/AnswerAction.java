@@ -93,6 +93,12 @@ public class AnswerAction implements MessageAction {
             List<GameResponse> gameResponses = gameResponseService.getResponses(currentQuestion);
             List<GameUser> gameUsers = gameUserService.getGameUsersByGameCode(code);
 
+            webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+                .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
+                .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_ANSWERS_SIZE, gameResponses.size()))
+                .build()
+                .toString());
+
             if (gameResponses.size() == gameUsers.size()) {
                 gameBroadcastAction.broadcastAllChoices(connection);
                 gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);

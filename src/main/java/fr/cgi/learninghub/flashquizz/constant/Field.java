@@ -50,4 +50,6 @@ public class Field {
     public static final String QUESTION_ORDER = "questionOrder";
     public static final String CHOICE_ID = "choiceId";
     public static final String RESPONSES = "responses";
+    public static final String ALL_ANSWERS_SIZE = "allAnswersSize";
+    public static final String ALL_PLAYERS_SIZE = "allPlayersSize";
 }

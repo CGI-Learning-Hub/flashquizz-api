@@ -1,12 +1,14 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
+import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
@@ -58,6 +60,14 @@ public class StartQuestionDisplay {
             gameQuestionService.startQuestion(currentQuestion);
 
             gameBroadcastAction.broadcastGameState(connection);
+
+            List<GameUser> gameUsers = gameUserService.getGameUsersByGameCode(code);
+
+            webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+                .add(Field.TYPE, WebsocketType.ALL_PLAYERS.name())
+                .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_PLAYERS_SIZE, gameUsers.size()))
+                .build()
+                .toString());
 
             int duration = currentQuestion.getQuestion().getTime().intValue();
             if (duration > 0) {

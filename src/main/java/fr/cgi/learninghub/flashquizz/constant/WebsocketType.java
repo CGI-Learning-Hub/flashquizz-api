@@ -12,4 +12,6 @@ public enum WebsocketType {
     ANSWER,
     END_QUESTION_TIME,
     CHOICES_RESULTS,
+    ALL_ANSWERS,
+    ALL_PLAYERS,
 }

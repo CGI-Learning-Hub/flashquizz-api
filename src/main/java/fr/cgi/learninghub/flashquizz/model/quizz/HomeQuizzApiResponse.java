@@ -1,6 +1,8 @@
 package fr.cgi.learninghub.flashquizz.model.quizz;
 
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
+import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
+import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -32,6 +34,12 @@ public class HomeQuizzApiResponse {
     @NotNull
     private String authorId;
 
+    @NotNull
+    private DisplayRanking displayRanking;
+
+    @NotNull
+    private NbOfWinnersDisplayed nbOfWinnersDisplayed;
+
     public HomeQuizzApiResponse(Quizz quizz, int questions) {
         this.id = quizz.id;
         this.title = quizz.getTitle();
@@ -41,6 +49,8 @@ public class HomeQuizzApiResponse {
         this.isPublic = quizz.isPublic();
         this.questions = questions;
         this.authorId = quizz.getAuthorId();
+        this.displayRanking = quizz.getDisplayRanking();
+        this.nbOfWinnersDisplayed = quizz.getNbOfWinnersDisplayed();
     }
 
     public HomeQuizzApiResponse(Quizz quizz) {
@@ -52,6 +62,8 @@ public class HomeQuizzApiResponse {
         this.isPublic = quizz.isPublic();
         this.questions = quizz.getQuestions() != null ? quizz.getQuestions().size() : 0;
         this.authorId = quizz.getAuthorId();
+        this.displayRanking = quizz.getDisplayRanking();
+        this.nbOfWinnersDisplayed = quizz.getNbOfWinnersDisplayed();
     }
 
     public @NotNull Date getCreationDate() {
@@ -115,5 +127,23 @@ public class HomeQuizzApiResponse {
 
     public @NotNull String getAuthorId() {
         return authorId;
+    }
+
+    public @NotNull DisplayRanking getDisplayRanking() {
+        return displayRanking;
+    }
+
+    public HomeQuizzApiResponse setDisplayRanking(@NotNull DisplayRanking displayRanking) {
+        this.displayRanking = displayRanking;
+        return this;
+    }
+
+    public @NotNull NbOfWinnersDisplayed getNbOfWinnersDisplayed() {
+        return nbOfWinnersDisplayed;
+    }
+
+    public HomeQuizzApiResponse setNbOfWinnersDisplayed(@NotNull NbOfWinnersDisplayed nbOfWinnersDisplayed) {
+        this.nbOfWinnersDisplayed = nbOfWinnersDisplayed;
+        return this;
     }
 }
