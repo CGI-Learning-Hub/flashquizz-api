@@ -60,6 +60,16 @@ public class GameBroadcastAction {
 
         webSocketHelper.sendMessageToAuthor(connection, updateMembersMessage);
 
+        String maxQuestionMessage = Json.createObjectBuilder()
+            .add(Field.TYPE, WebsocketType.MAX_QUESTION.name())
+            .add(Field.PAYLOAD, Json.createObjectBuilder()
+                .add(Field.MAX_QUESTION, gameService.getMaxQuestion(game))
+            )
+            .build()
+            .toString();
+
+        webSocketHelper.sendMessageToAuthor(connection, maxQuestionMessage);
+
         String statusMessage = Json.createObjectBuilder()
             .add(Field.TYPE, WebsocketType.STATUS.name())
             .add(Field.PAYLOAD, Json.createObjectBuilder()

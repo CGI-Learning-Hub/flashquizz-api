@@ -201,4 +201,8 @@ public class GameService {
         }
         return gameQuestion;
     }
+
+    public Long getMaxQuestion(Game game) {
+        return gameRepository.getMaxQuestion(game);
+    }
 }

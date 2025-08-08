@@ -52,4 +52,5 @@ public class Field {
     public static final String RESPONSES = "responses";
     public static final String ALL_ANSWERS_SIZE = "allAnswersSize";
     public static final String ALL_PLAYERS_SIZE = "allPlayersSize";
+    public static final String MAX_QUESTION = "maxQuestion";
 }

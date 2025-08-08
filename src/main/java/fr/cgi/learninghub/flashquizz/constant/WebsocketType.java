@@ -14,4 +14,5 @@ public enum WebsocketType {
     CHOICES_RESULTS,
     ALL_ANSWERS,
     ALL_PLAYERS,
+    MAX_QUESTION,
 }

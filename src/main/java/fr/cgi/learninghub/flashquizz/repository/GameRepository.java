@@ -79,4 +79,15 @@ public class GameRepository implements PanacheRepository<Game> {
     public void updateWebsocketGameStatus(String code, GameStatus status) {
         update("status = ?1 where code = ?2", status, code); 
     }
+
+    public Long getMaxQuestion(Game game) {
+        if (game == null || game.getQuizz() == null) {
+            return 0L;
+        }
+        return entityManager.createQuery(
+            "SELECT COUNT(q) FROM Question q WHERE q.quizz.id = :quizzId", Long.class
+        )
+        .setParameter("quizzId", game.getQuizz().getId())
+        .getSingleResult();
+    }
 }
