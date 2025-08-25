@@ -86,8 +86,8 @@ public class JoinAction implements MessageAction {
 
                 webSocketHelper.sendMessage(connection, message);
             }
-            
-            gameBroadcastAction.broadcastGameState(connection);
+
+            gameBroadcastAction.broadcastGameState(connection, false);
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(
                 JoinAction.class.getName(),

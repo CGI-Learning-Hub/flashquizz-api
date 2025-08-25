@@ -43,8 +43,12 @@ public class GameBroadcastAction {
 
     private static final Logger log = LoggerFactory.getLogger(GameBroadcastAction.class);
 
-    // broadcast all informations about the game to author & all connected users
     public void broadcastGameState(WebSocketConnection connection) {
+        broadcastGameState(connection, true);
+    }
+
+    // broadcast all informations about the game to author & all connected users
+    public void broadcastGameState(WebSocketConnection connection, boolean broadcastPublic) {
         log.debug("[Flashquizz::GameBroadcastAction] Broadcasting game state for connection: {}", connection.id());
 
         Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
@@ -78,15 +82,19 @@ public class GameBroadcastAction {
             .build()
             .toString();
 
-        webSocketHelper.sendBroadcastMessage(connection, statusMessage);
-
         String currentQuestionMessage = Json.createObjectBuilder()
             .add(Field.TYPE, WebsocketType.CURRENT_QUESTION.name())
             .add(Field.PAYLOAD, new GameQuestionWebsocketResponse(gameService.getCurrentQuestion(game)).toJsonObjectBuilder())
             .build()
             .toString();
 
-        webSocketHelper.sendBroadcastMessage(connection, currentQuestionMessage);
+        if (broadcastPublic) {
+            webSocketHelper.sendBroadcastMessage(connection, statusMessage);
+            webSocketHelper.sendBroadcastMessage(connection, currentQuestionMessage);
+        } else {
+            webSocketHelper.sendMessage(connection, statusMessage);
+            webSocketHelper.sendMessage(connection, currentQuestionMessage);
+        }
     }
 
     public void broadcastAllChoices(WebSocketConnection connection) {
