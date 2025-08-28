@@ -5,7 +5,7 @@ import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Schema(description = "Represents the API response payload for general game questions operations, delivering the game question data to the client.")
 public class GameQuestionApiResponse {
@@ -16,7 +16,7 @@ public class GameQuestionApiResponse {
 
     @JsonProperty("beginDate")
     @NotNull
-    private Date beginDate;
+    private Instant beginDate;
 
     @JsonProperty("orderNum")
     @NotNull
@@ -37,11 +37,11 @@ public class GameQuestionApiResponse {
         return this;
     }
 
-    public @NotNull Date getBeginDate() {
+    public @NotNull Instant getBeginDate() {
         return beginDate;
     }
 
-    public GameQuestionApiResponse setBeginDate(@NotNull Date beginDate) {
+    public GameQuestionApiResponse setBeginDate(@NotNull Instant beginDate) {
         this.beginDate = beginDate;
         return this;
     }

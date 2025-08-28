@@ -1,5 +1,6 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -54,6 +55,7 @@ public class AnswerAction implements MessageAction {
     public void handle(WebSocketConnection connection, JsonObject payload) {
         log.debug("[Flashquizz::AnswerAction] Received answer request from connection: {}", connection.id());
         try {
+            Instant responseTime = Instant.now(); // calculate before all
             Long userId = gameWebsocket.getUserIdFor(connection);
             if (userId == null) {
                 webSocketHelper.sendError(connection, "Utilisateur non autorisé");
@@ -86,9 +88,17 @@ public class AnswerAction implements MessageAction {
                 .map(choiceService::getWebsocketChoiceById)
                 .collect(Collectors.toList());
 
-            gameResponseService.createGameResponse(currentQuestion, user, choices);
+            Boolean isScoreable = !currentQuestion.getQuestion().isPoll() && currentQuestion.getQuestion().isScoreable();
 
-            // Calculer les résultats en fonction du temps de réponse
+            if (isScoreable) {
+                Integer points = gameResponseService.calculatePoints(choices, currentQuestion, responseTime);
+
+                gameResponseService.createGameResponse(currentQuestion, user, choices, points, responseTime);
+
+                gameUserService.addPoints(user, points);
+            } else {
+                gameResponseService.createGameResponse(currentQuestion, user, choices, 0, responseTime);
+            }
 
             List<GameResponse> gameResponses = gameResponseService.getResponses(currentQuestion);
             List<GameUser> gameUsers = gameUserService.getGameUsersByGameCode(code);

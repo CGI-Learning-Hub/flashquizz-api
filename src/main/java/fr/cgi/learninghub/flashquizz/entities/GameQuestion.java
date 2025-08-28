@@ -10,8 +10,8 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +19,7 @@ import java.util.Optional;
 @Table(name = "game_question")
 public class GameQuestion extends PanacheEntity implements Authorizable {
     @Column(name = "begin_date")
-    private Date beginDate;
+    private Instant beginDate;
 
     @Column(name = "order_num")
     private Long orderNum;
@@ -45,11 +45,11 @@ public class GameQuestion extends PanacheEntity implements Authorizable {
 
     public GameQuestion() {}
 
-    public Date getBeginDate() {
+    public Instant getBeginDate() { 
         return beginDate;
     }
 
-    public GameQuestion setBeginDate(Date beginDate) {
+    public GameQuestion setBeginDate(Instant beginDate) {
         this.beginDate = beginDate;
         return this;
     }
@@ -104,7 +104,7 @@ public class GameQuestion extends PanacheEntity implements Authorizable {
             .add(Field.ID, this.getId())
             .add(Field.GAME, this.getGame().toJsonObjectBuilder())
             .add(Field.QUESTION, this.getQuestion().toJsonObjectBuilder())
-            .add(Field.BEGIN_DATE, Optional.ofNullable(this.getBeginDate()).map(Date::getTime).orElse(null))
+            .add(Field.BEGIN_DATE, Optional.ofNullable(this.getBeginDate()).map(Instant::toEpochMilli).orElse(null))
             .add(Field.ORDER_NUM, this.getOrderNum())
             .add(Field.RESPONSES, arr);
     }

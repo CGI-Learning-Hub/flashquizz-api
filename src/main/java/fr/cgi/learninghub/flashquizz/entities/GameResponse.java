@@ -8,8 +8,8 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -35,16 +35,27 @@ public class GameResponse extends PanacheEntity implements Authorizable {
     private List<Choice> choices = new ArrayList<>();
 
     @Column(name = "response_time", nullable = false)
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date responseTime;
+    private Instant responseTime;
+
+    @Column(name = "points", nullable = false)
+    private Integer points = 0;
 
     public GameResponse() {}
 
-    public GameResponse(GameQuestion gameQuestion, GameUser gameUser, List<Choice> choices) {
+    public GameResponse(GameQuestion gameQuestion, GameUser gameUser, List<Choice> choices, Integer points) {
       this.gameQuestion = gameQuestion;
       this.gameUser = gameUser;
       this.choices = choices;
-      this.responseTime = new Date();
+      this.responseTime = Instant.now();
+      this.points = points;
+    }
+
+    public GameResponse(GameQuestion gameQuestion, GameUser gameUser, List<Choice> choices, Integer points, Instant responseTime) {
+      this.gameQuestion = gameQuestion;
+      this.gameUser = gameUser;
+      this.choices = choices;
+      this.responseTime = responseTime;
+      this.points = points;
     }
 
     public GameQuestion getGameQuestion() {
@@ -74,13 +85,22 @@ public class GameResponse extends PanacheEntity implements Authorizable {
       return this;
     }
 
-    public Date getResponseTime() {
-        return responseTime;
+    public Instant getResponseTime() { 
+        return responseTime; 
     }
 
-    public GameResponse setResponseTime(Date responseTime) {
-        this.responseTime = responseTime;
-        return this;
+    public GameResponse setResponseTime(Instant responseTime) { 
+        this.responseTime = responseTime; 
+        return this; 
+    }
+
+    public Integer getPoints() { 
+        return points; 
+    }
+
+    public GameResponse setPoints(Integer points) { 
+        this.points = points; 
+        return this; 
     }
 
     public Long getId() {
@@ -101,6 +121,7 @@ public class GameResponse extends PanacheEntity implements Authorizable {
             .add(Field.GAME_USER, this.getGameUser().toJsonObjectBuilder())
             .add(Field.GAME_QUESTION, this.getGameQuestion().toJsonObjectBuilder())
             .add(Field.CHOICES, arr)
-            .add(Field.RESPONSE_TIME, this.getResponseTime().getTime());
+            .add(Field.RESPONSE_TIME, this.getResponseTime().toEpochMilli())
+            .add(Field.POINTS, this.getPoints());
     }
 }

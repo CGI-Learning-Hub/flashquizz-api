@@ -1,6 +1,6 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 import fr.cgi.learninghub.flashquizz.entities.Choice;
@@ -49,7 +49,7 @@ public class GameQuestionRepository implements PanacheRepository<GameQuestion> {
         return gq;
     }
 
-    public int updateBeginDate(Long questionId, Date beginDate) {
+    public int updateBeginDate(Long questionId, Instant beginDate) {
         return getEntityManager()
             .createQuery("UPDATE GameQuestion g SET g.beginDate = :bd WHERE g.id = :id")
             .setParameter("bd", beginDate)

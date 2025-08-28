@@ -1,6 +1,6 @@
 package fr.cgi.learninghub.flashquizz.service;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 import fr.cgi.learninghub.flashquizz.entities.Choice;
@@ -71,7 +71,7 @@ public class GameQuestionService {
     }
 
     public void startQuestion(GameQuestion gameQuestion) {
-        Date now = new Date();
+        Instant now = Instant.now();
         gameQuestionRepository.updateBeginDate(gameQuestion.getId(), now);
         gameQuestion.setBeginDate(now);
     }

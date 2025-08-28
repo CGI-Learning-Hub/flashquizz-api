@@ -44,4 +44,8 @@ public class GameUserService {
     public List<GameUser> getGameUsersByGameCode(String code) {
         return gameUserRepository.getAllGameUsersByGameCode(code);
     }
+
+    public void addPoints(GameUser user, Integer points) {
+        gameUserRepository.addPoints(user, points);
+    }
 }

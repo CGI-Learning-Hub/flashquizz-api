@@ -10,7 +10,7 @@ import jakarta.json.JsonObjectBuilder;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Schema(description = "Represents the API response payload for general game questions operations, delivering the game question data to the client.")
 public class GameQuestionWebsocketResponse {
@@ -19,7 +19,7 @@ public class GameQuestionWebsocketResponse {
     private Long id;
 
     @JsonProperty("beginDate")
-    private Date beginDate;
+    private Instant beginDate;
 
     @JsonProperty("question")
     private Question question;
@@ -39,11 +39,11 @@ public class GameQuestionWebsocketResponse {
         return this;
     }
 
-    public Date getBeginDate() {
+    public Instant getBeginDate() {
         return beginDate;
     }
 
-    public GameQuestionWebsocketResponse setBeginDate(Date beginDate) {
+    public GameQuestionWebsocketResponse setBeginDate(Instant beginDate) {
         this.beginDate = beginDate;
         return this;
     }

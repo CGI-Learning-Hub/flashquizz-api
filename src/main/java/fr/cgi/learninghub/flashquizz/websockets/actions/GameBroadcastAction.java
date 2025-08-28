@@ -106,8 +106,8 @@ public class GameBroadcastAction {
 
           JsonArray choicesArray = Json.createArrayBuilder(
               choices.stream()
-                    .map(choice -> choice.toJsonObjectBuilder(true).build())
-                    .toList()
+                .map(choice -> choice.toJsonObjectBuilder(!currentQuestion.getQuestion().isPoll()).build())
+                .toList()
           ).build();
 
           String choicesMessage = Json.createObjectBuilder()
