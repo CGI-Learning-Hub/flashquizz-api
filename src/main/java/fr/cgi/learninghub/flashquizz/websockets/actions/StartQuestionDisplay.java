@@ -44,6 +44,9 @@ public class StartQuestionDisplay {
     @Inject
     GameUserService gameUserService;
 
+    @Inject
+    StartResultAction startResultAction;
+
     @Inject  
     GameBroadcastAction gameBroadcastAction;
 
@@ -100,10 +103,7 @@ public class StartQuestionDisplay {
                     Thread.sleep(TimeUnit.SECONDS.toMillis(1));
                 }
 
-                // Une fois sortis de la boucle (timeout ou réponses complètes) :
-                gameBroadcastAction.broadcastAllChoices(connection);
-                gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);
-                gameBroadcastAction.broadcastGameState(connection);
+                startResultAction.handle(connection, null);
             }
 
         } catch (Exception e) {

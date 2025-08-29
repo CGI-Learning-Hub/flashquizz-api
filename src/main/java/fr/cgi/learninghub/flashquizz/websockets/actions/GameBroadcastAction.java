@@ -98,27 +98,29 @@ public class GameBroadcastAction {
     }
 
     public void broadcastAllChoices(WebSocketConnection connection) {
+        log.debug("[Flashquizz::GameBroadcastAction] Broadcasting all choices for connection: {}", connection.id());
+
         Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
 
         GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
 
         List<Choice> choices = gameQuestionService.getWebsocketChoices(currentQuestion.getId());
 
-          JsonArray choicesArray = Json.createArrayBuilder(
-              choices.stream()
-                .map(choice -> choice.toJsonObjectBuilder(!currentQuestion.getQuestion().isPoll()).build())
-                .toList()
-          ).build();
+        JsonArray choicesArray = Json.createArrayBuilder(
+            choices.stream()
+            .map(choice -> choice.toJsonObjectBuilder(!currentQuestion.getQuestion().isPoll()).build())
+            .toList()
+        ).build();
 
-          String choicesMessage = Json.createObjectBuilder()
-              .add(Field.TYPE, WebsocketType.CHOICES_RESULTS.name())
-              .add(Field.PAYLOAD, Json.createObjectBuilder()
-                  .add(Field.CHOICES, choicesArray)
-                  .build()
-              )
-              .build()
-              .toString();
+        String choicesMessage = Json.createObjectBuilder()
+            .add(Field.TYPE, WebsocketType.CHOICES_RESULTS.name())
+            .add(Field.PAYLOAD, Json.createObjectBuilder()
+                .add(Field.CHOICES, choicesArray)
+                .build()
+            )
+            .build()
+            .toString();
 
-          webSocketHelper.sendBroadcastMessage(connection, choicesMessage);
+        webSocketHelper.sendBroadcastMessage(connection, choicesMessage);
     }
 }

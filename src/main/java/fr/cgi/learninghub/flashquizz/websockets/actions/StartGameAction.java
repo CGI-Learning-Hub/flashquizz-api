@@ -49,12 +49,12 @@ public class StartGameAction implements MessageAction {
       Game game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
       WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(connection.pathParam(Field.CODE));
 
-      if (game.getStatus().name() != GameStatus.WAITING.name()) {
+      if (game.getStatus() != GameStatus.WAITING) {
         webSocketHelper.sendError(connection, "Game is not in waiting status");
         return;
       }
 
-      if (authorConnection.id() != connection.id()) {
+      if (!authorConnection.id().equals(connection.id())) {
         webSocketHelper.sendError(connection, "Only the game author can start the game");
         return;
       }

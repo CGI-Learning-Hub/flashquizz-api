@@ -77,7 +77,9 @@ public class GameRepository implements PanacheRepository<Game> {
     }
 
     public void updateWebsocketGameStatus(String code, GameStatus status) {
-        update("status = ?1 where code = ?2", status, code); 
+        update("status = ?1 where code = ?2", status, code);
+        entityManager.flush();
+        entityManager.clear();
     }
 
     public Long getMaxQuestion(Game game) {

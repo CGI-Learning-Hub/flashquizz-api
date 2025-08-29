@@ -58,7 +58,7 @@ public class AnswerAction implements MessageAction {
             Instant responseTime = Instant.now(); // calculate before all
             Long userId = gameWebsocket.getUserIdFor(connection);
             if (userId == null) {
-                webSocketHelper.sendError(connection, "Utilisateur non autorisé");
+                webSocketHelper.sendError(connection, "Unknown user");
                 return;
             }
             GameUser user = gameUserService.getById(userId);
@@ -66,11 +66,11 @@ public class AnswerAction implements MessageAction {
             Game game = gameService.getWebsocketGameByCode(code);
             GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
             if (currentQuestion == null) {
-                webSocketHelper.sendError(connection, "Aucune question en cours");
+                webSocketHelper.sendError(connection, "Any question is started");
                 return;
             }
             if (game.getStatus() != GameStatus.ANSWER_SELECTION) {
-                webSocketHelper.sendError(connection, "Le jeu n'est pas en cours de réponse");
+                webSocketHelper.sendError(connection, "Game is not in answer selection status");
                 return;
             }
 
@@ -101,18 +101,12 @@ public class AnswerAction implements MessageAction {
             }
 
             List<GameResponse> gameResponses = gameResponseService.getResponses(currentQuestion);
-            List<GameUser> gameUsers = gameUserService.getGameUsersByGameCode(code);
 
             webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
                 .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
                 .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_ANSWERS_SIZE, gameResponses.size()))
                 .build()
                 .toString());
-
-            if (gameResponses.size() == gameUsers.size()) {
-                gameBroadcastAction.broadcastAllChoices(connection);
-                gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);
-            }
 
             JsonArrayBuilder arr = Json.createArrayBuilder();
                 choiceIds.forEach(arr::add);

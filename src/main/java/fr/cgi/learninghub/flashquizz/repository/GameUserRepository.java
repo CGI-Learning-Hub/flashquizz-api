@@ -28,18 +28,18 @@ public class GameUserRepository implements PanacheRepository<GameUser> {
         return find("game.code", code).list();
     }
 
-public int addPoints(GameUser user, Integer points) {
-    int delta = (points == null) ? 0 : points;
-    if (delta == 0) return 0;
+    public int addPoints(GameUser user, Integer points) {
+        int delta = (points == null) ? 0 : points;
+        if (delta == 0) return 0;
 
-    return getEntityManager()
-        .createQuery(
-            "update GameUser gu " +
-            "set gu.points = coalesce(gu.points, 0) + :delta " +
-            "where gu.id = :id"
-        )
-        .setParameter("delta", delta)
-        .setParameter("id", user.getId())
-        .executeUpdate();
+        return getEntityManager()
+            .createQuery(
+                "update GameUser gu " +
+                "set gu.points = coalesce(gu.points, 0) + :delta " +
+                "where gu.id = :id"
+            )
+            .setParameter("delta", delta)
+            .setParameter("id", user.getId())
+            .executeUpdate();
     }
 }

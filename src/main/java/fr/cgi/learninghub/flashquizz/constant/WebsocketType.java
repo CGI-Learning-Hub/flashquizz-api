@@ -4,6 +4,7 @@ public enum WebsocketType {
     JOIN,
     STATUS,
     START_QUIZ,
+    START_RESULTS,
     CURRENT_QUESTION,
     LEAVE,
     MEMBERS_SIZE,
@@ -14,5 +15,6 @@ public enum WebsocketType {
     CHOICES_RESULTS,
     ALL_ANSWERS,
     ALL_PLAYERS,
+    ALL_RESULTS,
     MAX_QUESTION,
 }

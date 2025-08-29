@@ -3,6 +3,8 @@ package fr.cgi.learninghub.flashquizz.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +15,7 @@ import fr.cgi.learninghub.flashquizz.entities.GameResponse;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import fr.cgi.learninghub.flashquizz.repository.GameResponseRepository;
 import fr.cgi.learninghub.flashquizz.enums.QuestionType;
+import fr.cgi.learninghub.flashquizz.model.gameResponse.ChoiceCountResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -47,6 +50,20 @@ public class GameResponseService {
     List<GameResponse> list = gameResponseRepository.getResponses(gqId);
     return list;
   }
+
+  public List<ChoiceCountResponse> getResponsesWithCount(List<Choice> choices, List<GameResponse> gameResponses) {
+    Map<Long, Long> countByChoiceId = gameResponses.stream()
+      .flatMap(r -> r.getChoices().stream())
+      .collect(Collectors.groupingBy(Choice::getId, Collectors.counting()));
+
+    return choices.stream()
+      .map(c -> new ChoiceCountResponse(
+          c,
+          countByChoiceId.getOrDefault(c.getId(), 0L).intValue()
+      ))
+      .collect(Collectors.toList());
+  }
+
 
   public Integer calculatePoints(List<Choice> choices, GameQuestion gameQuestion, Instant responseTime) {
     QuestionType type = gameQuestion != null && gameQuestion.getQuestion() != null ? gameQuestion.getQuestion().getType() : null;
