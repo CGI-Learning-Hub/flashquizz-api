@@ -54,4 +54,7 @@ public class Field {
     public static final String ALL_PLAYERS_SIZE = "allPlayersSize";
     public static final String MAX_QUESTION = "maxQuestion";
     public static final String COUNT = "count";
+    public static final String CURRENT_SCORE = "currentScore";
+    public static final String CURRENT_POSITION = "currentPosition";
+    public static final String PREV_POSITION = "prevPosition";
 }

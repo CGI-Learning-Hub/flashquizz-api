@@ -205,4 +205,17 @@ public class GameService {
     public Long getMaxQuestion(Game game) {
         return gameRepository.getMaxQuestion(game);
     }
+
+    public Boolean isLastQuestion(Game game) {
+        if (game == null) {
+            return false;
+        }
+        Long currentOrder = game.getQuestionOrder();
+        Long totalQuestions = getMaxQuestion(game);
+        if (currentOrder == null || totalQuestions == null) {
+            return false;
+        }
+
+        return currentOrder >= totalQuestions;
+    }
 }

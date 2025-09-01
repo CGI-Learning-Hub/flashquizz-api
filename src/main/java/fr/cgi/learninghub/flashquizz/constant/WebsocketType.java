@@ -5,6 +5,7 @@ public enum WebsocketType {
     STATUS,
     START_QUIZ,
     START_RESULTS,
+    START_RANKING,
     CURRENT_QUESTION,
     LEAVE,
     MEMBERS_SIZE,
@@ -16,5 +17,6 @@ public enum WebsocketType {
     ALL_ANSWERS,
     ALL_PLAYERS,
     ALL_RESULTS,
+    ALL_RANKS,
     MAX_QUESTION,
 }

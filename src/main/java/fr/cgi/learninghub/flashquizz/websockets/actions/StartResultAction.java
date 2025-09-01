@@ -70,7 +70,6 @@ public class StartResultAction implements MessageAction {
       }
 
       gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);
-      game = gameService.getWebsocketGameByCode(connection.pathParam(Field.CODE));
 
       GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
 
