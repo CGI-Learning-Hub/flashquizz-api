@@ -48,6 +48,7 @@ public class StartRankingAction implements MessageAction {
   @Inject GameUserService gameUserService;
   @Inject GameResponseService gameResponseService;
   @Inject GameQuestionService gameQuestionService;
+  @Inject StartNextQuestionAction startNextQuestionAction;
 
   @Override
   public WebsocketType type() { return WebsocketType.START_RANKING; }
@@ -60,11 +61,6 @@ public class StartRankingAction implements MessageAction {
       Game game = gameService.getWebsocketGameByCode(code);
       WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(code);
 
-      if (game.getStatus() != GameStatus.DISPLAY_RESULTS) {
-        webSocketHelper.sendError(connection, "Game is not in display results status");
-        return;
-      }
-
       if (!authorConnection.id().equals(connection.id())) {
         webSocketHelper.sendError(connection, "Only the game author can start the ranking time"); return;
       }
@@ -75,16 +71,11 @@ public class StartRankingAction implements MessageAction {
         return;
       }
 
-      // DISPLAY NEXT QUESTION IF DISPLAYS RANKING IF NOT GOOD
-      if (game.getQuizz().getDisplayRanking() == DisplayRanking.NEVER) {
-        // skip ranking and pass next question
+      Boolean isLastQuestion = gameService.isLastQuestion(game);
+
+      if (game.getQuizz().getDisplayRanking() == DisplayRanking.EVERYTIME && isLastQuestion) {
+        startNextQuestionAction.handle(authorConnection, null);
         return;
-      } else if (game.getQuizz().getDisplayRanking() == DisplayRanking.END) {
-        Boolean isLastQuestion = gameService.isLastQuestion(game);
-        if (!isLastQuestion) {
-          // next question
-          return;
-        }
       }
 
       gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RANKING);

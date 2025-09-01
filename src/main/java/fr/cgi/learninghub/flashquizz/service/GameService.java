@@ -218,4 +218,12 @@ public class GameService {
 
         return currentOrder >= totalQuestions;
     }
+
+    public void nextQuestion(Game game) {
+        Long currentOrder = game.getQuestionOrder();
+        Long totalQuestions = getMaxQuestion(game);
+        if (currentOrder < totalQuestions) {
+            gameRepository.updateQuestionOrder(game.getCode(), currentOrder + 1);
+        }
+    }
 }

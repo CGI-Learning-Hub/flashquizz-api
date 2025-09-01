@@ -19,4 +19,5 @@ public enum WebsocketType {
     ALL_RESULTS,
     ALL_RANKS,
     MAX_QUESTION,
+    NEXT_QUESTION,
 }

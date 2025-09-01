@@ -82,6 +82,12 @@ public class GameRepository implements PanacheRepository<Game> {
         entityManager.clear();
     }
 
+    public void updateQuestionOrder(String code, Long questionOrder) {
+        update("questionOrder = ?1 where code = ?2", questionOrder, code);
+        entityManager.flush();
+        entityManager.clear();
+    }
+
     public Long getMaxQuestion(Game game) {
         if (game == null || game.getQuizz() == null) {
             return 0L;
