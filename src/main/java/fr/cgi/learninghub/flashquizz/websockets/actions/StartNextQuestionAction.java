@@ -52,15 +52,18 @@ public class StartNextQuestionAction implements MessageAction {
       }
 
       gameService.updateWebsocketGameStatus(game, GameStatus.BEFORE_QUESTION);
-      gameService.nextQuestion(game);
+      Boolean isLastQuestion = gameService.isLastQuestion(game);
+      if (isLastQuestion) {
+        gameService.updateWebsocketGameStatus(game, GameStatus.QUIZ_ENDED);
+        gameBroadcastAction.broadcastGameState(connection);
+      } else {
+        gameService.nextQuestion(game);
+        gameBroadcastAction.broadcastGameState(connection);
 
-      // GERER LA FIN DU QUIZZ
+        Thread.sleep(5000);
 
-      gameBroadcastAction.broadcastGameState(connection);
-
-      Thread.sleep(5000);
-
-      startCountdownTimerAction.startCountdownTimer(connection);
+        startCountdownTimerAction.startCountdownTimer(connection);
+      }
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
           StartNextQuestionAction.class.getName(),

@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
@@ -12,6 +13,7 @@ import fr.cgi.learninghub.flashquizz.service.GameService;
 import io.quarkus.websockets.next.WebSocketConnection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.json.Json;
 import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
@@ -39,6 +41,13 @@ public class StartCountdownTimerAction {
       gameService.updateWebsocketGameStatus(game, GameStatus.COUNTDOWN);
 
       gameBroadcastAction.broadcastGameState(connection);
+
+      // reset allAnswersSize
+      webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+        .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
+        .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_ANSWERS_SIZE, 0))
+        .build()
+        .toString());
 
       Thread.sleep(3000);
 

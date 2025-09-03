@@ -18,7 +18,6 @@ import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.entities.GameResponse;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
-import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
@@ -68,13 +67,6 @@ public class StartRankingAction implements MessageAction {
       GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
       if (currentQuestion == null) {
         webSocketHelper.sendError(connection, "No current question");
-        return;
-      }
-
-      Boolean isLastQuestion = gameService.isLastQuestion(game);
-
-      if (game.getQuizz().getDisplayRanking() == DisplayRanking.EVERYTIME && isLastQuestion) {
-        startNextQuestionAction.handle(authorConnection, null);
         return;
       }
 
