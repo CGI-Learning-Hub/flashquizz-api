@@ -12,6 +12,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 @ApplicationScoped
@@ -97,5 +98,17 @@ public class GameRepository implements PanacheRepository<Game> {
         )
         .setParameter("quizzId", game.getQuizz().getId())
         .getSingleResult();
+    }
+
+    public void startGame(String code) {
+        update("startedDate = ?1, finishedDate = null WHERE code = ?2 AND startedDate IS NULL", new Date(), code);
+        entityManager.flush();
+        entityManager.clear();
+    }
+
+    public void stopGame(String code) {
+        update("finishedDate = ?1 WHERE code = ?2 AND finishedDate IS NULL", new Date(), code);
+        entityManager.flush();
+        entityManager.clear();
     }
 }

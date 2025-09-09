@@ -226,4 +226,12 @@ public class GameService {
             gameRepository.updateQuestionOrder(game.getCode(), currentOrder + 1);
         }
     }
+
+    public void startGame(Game game) {
+        gameRepository.startGame(game.getCode());
+    }
+
+    public void stopGame(Game game) {
+        gameRepository.stopGame(game.getCode());
+    }
 }

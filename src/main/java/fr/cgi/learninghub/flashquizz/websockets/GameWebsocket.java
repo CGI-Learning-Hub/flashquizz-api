@@ -68,7 +68,7 @@ public class GameWebsocket {
     log.debug("[Flashquizz::GameWebsocket::onClose] WebSocket connection closed: {}", conn.id());
     String code = conn.pathParam("code");
 
-    var map = connectionsByCode.get(code);
+    Map<String, WebSocketConnection> map = connectionsByCode.get(code);
     if (map != null) {
         map.remove(conn.id());
         if (map.isEmpty()) {

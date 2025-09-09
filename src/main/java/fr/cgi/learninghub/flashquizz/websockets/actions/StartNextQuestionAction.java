@@ -1,5 +1,7 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import java.util.concurrent.Callable;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,8 +12,10 @@ import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.service.GameService;
+import fr.cgi.learninghub.flashquizz.service.GameTimerService;
 import fr.cgi.learninghub.flashquizz.websockets.GameWebsocket;
 import io.quarkus.websockets.next.WebSocketConnection;
+import io.vertx.core.Vertx;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.JsonObject;
@@ -20,6 +24,9 @@ import jakarta.ws.rs.WebApplicationException;
 @ApplicationScoped
 public class StartNextQuestionAction implements MessageAction {
   private static final Logger log = LoggerFactory.getLogger(StartNextQuestionAction.class);
+
+  @Inject
+  Vertx vertx;
 
   @Inject
   WebSocketHelper webSocketHelper;
@@ -34,7 +41,7 @@ public class StartNextQuestionAction implements MessageAction {
   GameBroadcastAction gameBroadcastAction;
 
   @Inject
-  StartCountdownTimerAction startCountdownTimerAction;
+  GameTimerService gameTimerService;
 
   @Override
   public WebsocketType type() { return WebsocketType.NEXT_QUESTION; }
@@ -60,9 +67,18 @@ public class StartNextQuestionAction implements MessageAction {
         gameService.nextQuestion(game);
         gameBroadcastAction.broadcastGameState(connection);
 
-        Thread.sleep(5000);
+        vertx.setTimer(5000, id -> {
+          vertx.executeBlocking((Callable<Void>) () -> {
+            try {
+              gameTimerService.startCountdown(code);
+              return null;
+            } catch (Throwable t) {
+              throw t;
+          }
+        });
+      });
 
-        startCountdownTimerAction.startCountdownTimer(connection);
+       
       }
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(

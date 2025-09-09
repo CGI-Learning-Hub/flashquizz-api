@@ -51,6 +51,22 @@ public class GameResponseService {
     return list;
   }
 
+  public List<GameResponse> getResponsesByGameQuestionId(Long gameQuestionId) {
+    if (gameQuestionId == null) {
+      return List.of();
+    }
+    return gameResponseRepository.getResponses(gameQuestionId);
+  }
+
+  public GameResponse getResponseByUserId(GameQuestion gameQuestion, GameUser user) {
+    if (gameQuestion == null || user == null) {
+        return null;
+    }
+    Long gameQuestionId = gameQuestion.getId();
+    Long userId = user.getId();
+    return gameResponseRepository.getResponseByUserId(gameQuestionId, userId);
+  }
+
   public List<ChoiceCountResponse> getResponsesWithCount(List<Choice> choices, List<GameResponse> gameResponses) {
     Map<Long, Long> countByChoiceId = gameResponses.stream()
       .flatMap(r -> r.getChoices().stream())

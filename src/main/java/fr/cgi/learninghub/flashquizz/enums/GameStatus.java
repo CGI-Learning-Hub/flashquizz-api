@@ -9,4 +9,5 @@ public enum GameStatus {
   DISPLAY_RESULTS,
   DISPLAY_RANKING,
   QUIZ_ENDED,
+  STOPPED,
 }

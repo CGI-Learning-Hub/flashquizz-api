@@ -1,0 +1,233 @@
+package fr.cgi.learninghub.flashquizz.service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
+import fr.cgi.learninghub.flashquizz.entities.Choice;
+import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
+import fr.cgi.learninghub.flashquizz.entities.GameResponse;
+import fr.cgi.learninghub.flashquizz.enums.GameStatus;
+import fr.cgi.learninghub.flashquizz.helper.LogHelper;
+import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
+import fr.cgi.learninghub.flashquizz.model.gameResponse.ChoiceCountResponse;
+import fr.cgi.learninghub.flashquizz.websockets.GameWebsocket;
+import fr.cgi.learninghub.flashquizz.websockets.actions.GameBroadcastAction;
+import io.vertx.core.Vertx;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.control.ActivateRequestContext;
+import jakarta.inject.Inject;
+import jakarta.json.Json;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+
+@ApplicationScoped
+public class GameTimerService {
+
+  private static final Logger log = LoggerFactory.getLogger(GameTimerService.class);
+
+  @Inject Vertx vertx;
+  @Inject GameService gameService;
+  @Inject GameQuestionService gameQuestionService;
+  @Inject GameResponseService gameResponseService;
+  @Inject GameUserService gameUserService;
+  @Inject WebSocketHelper webSocketHelper;
+  @Inject GameBroadcastAction gameBroadcastAction;
+  @Inject GameWebsocket gameWebsocket;
+
+  private final Map<String, Long> periodicIds = new ConcurrentHashMap<>();
+  private final Map<String, AtomicInteger> secondsLeftByCode = new ConcurrentHashMap<>();
+
+  public Integer getSecondsLeft(String code) {
+    AtomicInteger v = secondsLeftByCode.get(code);
+    return v == null ? null : v.get();
+  }
+
+  @ActivateRequestContext
+  @Transactional
+  public void startCountdown(String code) {
+    log.debug("[Flashquizz::GameTimerService::startCountdown] Received start countdown request for game: {}", code);
+    try {
+      Game game = gameService.getWebsocketGameByCode(code);
+      gameService.updateWebsocketGameStatus(game, GameStatus.COUNTDOWN);
+
+      webSocketHelper.sendToAuthorIfPresent(code, Json.createObjectBuilder()
+          .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
+          .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_ANSWERS_SIZE, 0))
+          .build().toString());
+
+      gameBroadcastAction.broadcastGameStateByCode(code);
+
+      vertx.setTimer(3000, id -> vertx.executeBlocking((Callable<Void>) () -> {
+        try {
+          startQuestionDisplay(code);
+          return null;
+        } catch (Throwable t) {
+          throw t;
+        }
+      }));
+    } catch (Exception e) {
+      LogHelper.handleWebsocketFailure(
+        GameTimerService.class.getName(),
+        "startCountdown",
+        "Failed to start countdown action",
+        e,
+        new WebApplicationException("Failed to start countdown action", 500));
+    }
+  }
+
+  @ActivateRequestContext
+  @Transactional
+  public void startQuestionDisplay(String code) {
+    try {
+      log.debug("[Flashquizz::GameTimerService::startQuestionDisplay] Received start question display request for game: {}", code);
+      Game game = gameService.getWebsocketGameByCode(code);
+      gameService.updateWebsocketGameStatus(game, GameStatus.ANSWER_SELECTION);
+
+      GameQuestion current = gameService.getCurrentQuestion(game);
+      final Long currentQuestionId = current.getId();
+      gameQuestionService.startQuestion(current);
+
+      int players = gameUserService.getGameUsersByGameCode(code).size();
+      webSocketHelper.sendToAuthorIfPresent(code, Json.createObjectBuilder()
+          .add(Field.TYPE, WebsocketType.ALL_PLAYERS.name())
+          .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_PLAYERS_SIZE, players))
+          .build().toString());
+
+      gameBroadcastAction.broadcastGameStateByCode(code);
+
+      int duration = current.getQuestion().getTime().intValue();
+      if (duration <= 0) {
+        // Wait author click to continue
+        return;
+      }
+
+      AtomicInteger secondsLeft = new AtomicInteger(duration);
+      secondsLeftByCode.put(code, secondsLeft);
+
+      long periodicId = vertx.setPeriodic(1000, tId -> {
+        vertx.executeBlocking((Callable<Void>) () -> {
+          try {
+            int responses  = countResponses(currentQuestionId);
+            int allPlayers = countPlayers(code);
+            boolean everyoneAnswered = (allPlayers > 0) && (responses >= allPlayers);
+
+            if (everyoneAnswered) {
+              webSocketHelper.broadcastByCode(code, Json.createObjectBuilder()
+                  .add(Field.TYPE, WebsocketType.TIME_LEFT.name())
+                  .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.TIME, 0))
+                  .build().toString());
+              cancelPeriodic(code);
+              vertx.executeBlocking((Callable<Void>) () -> {
+                try {
+                  startResultsServer(code);
+                  return null;
+                } catch (Throwable t) {
+                  log.error("startResultsServer failed for {}", code, t);
+                  throw t;
+                }
+              });
+            } else {
+              int left = secondsLeft.decrementAndGet();
+              webSocketHelper.broadcastByCode(code, Json.createObjectBuilder()
+                  .add(Field.TYPE, WebsocketType.TIME_LEFT.name())
+                  .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.TIME, Math.max(left, 0)))
+                  .build().toString());
+              if (left <= 0) {
+                cancelPeriodic(code);
+                vertx.executeBlocking((Callable<Void>) () -> {
+                  try {
+                    startResultsServer(code);
+                    return null;
+                  } catch (Throwable t) {
+                    log.error("startResultsServer failed for {}", code, t);
+                    throw t;
+                  }
+                });
+              }
+            }
+            return null;
+          } catch (Throwable t) {
+            log.error("Error in question timer for {}", code, t);
+            throw t;
+          }
+        });
+      });
+
+      periodicIds.put(code, periodicId);
+
+    } catch (Exception e) {
+      LogHelper.handleWebsocketFailure(
+        GameTimerService.class.getName(),
+        "startQuestionDisplay",
+        "Failed to start question display action",
+        e,
+        new WebApplicationException("Failed to start question display action", 500));
+    }
+  }
+
+  @ActivateRequestContext
+  @Transactional
+  public void startResultsServer(String code) {
+    log.debug("[Flashquizz::GameTimerService::startResultsServer] Received start result request for game: {}", code);
+    try {
+      Game game = gameService.getWebsocketGameByCode(code);
+      gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);
+
+      GameQuestion current = gameService.getCurrentQuestion(game);
+
+      List<Choice> choices = current.getQuestion().getChoices();
+      List<GameResponse> gameResponses = gameResponseService.getResponses(current);
+      List<ChoiceCountResponse> choicesCount = gameResponseService.getResponsesWithCount(choices, gameResponses);
+
+      var arr = Json.createArrayBuilder();
+      choicesCount.forEach(cc -> arr.add(Json.createObjectBuilder()
+          .add(Field.CHOICE, cc.getChoice().toJsonObjectBuilder(true))
+          .add(Field.COUNT, cc.getCount())));
+
+      webSocketHelper.sendToAuthorIfPresent(code, Json.createObjectBuilder()
+          .add(Field.TYPE, WebsocketType.ALL_RESULTS.name())
+          .add(Field.PAYLOAD, arr)
+          .build().toString());
+
+      gameBroadcastAction.broadcastAllChoicesByCode(code);
+      gameBroadcastAction.broadcastGameStateByCode(code);
+    } catch (Exception e) {
+      LogHelper.handleWebsocketFailure(
+        GameTimerService.class.getName(),
+        "startResultsServer",
+        "Failed to start results action",
+        e,
+        new WebApplicationException("Failed to start results action", 500));
+    } finally {
+      secondsLeftByCode.remove(code);
+    }
+  }
+
+  public void cancelPeriodic(String code) {
+    Long id = periodicIds.remove(code);
+    if (id != null) {
+      vertx.cancelTimer(id);
+    }
+  }
+
+  @ActivateRequestContext
+  @Transactional()
+  public int countResponses(Long gameQuestionId) {
+    return gameResponseService.getResponsesByGameQuestionId(gameQuestionId).size();
+  }
+
+  @ActivateRequestContext
+  @Transactional()
+  public int countPlayers(String code) {
+    return gameUserService.getGameUsersByGameCode(code).size();
+  }
+}

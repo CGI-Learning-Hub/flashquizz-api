@@ -6,7 +6,9 @@ import io.vertx.ext.web.RoutingContext;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.ContextNotActiveException;
+import jakarta.enterprise.inject.Instance;
 import io.quarkus.hibernate.orm.runtime.tenant.TenantResolver;
+import io.quarkus.vertx.http.runtime.CurrentVertxRequest;
 import io.quarkus.websockets.next.WebSocketConnection;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -21,10 +23,10 @@ import java.util.Optional;
 public class HibernateSchemaTenantResolver implements TenantResolver {
 
     @Inject
-    RoutingContext context;
+    CurrentVertxRequest currentVertxRequest;
 
     @Inject
-    WebSocketConnection connection;
+    Instance<WebSocketConnection> wsConn;
 
     private final Map<String, String> mapping = new HashMap<>();
 
@@ -59,28 +61,32 @@ public class HibernateSchemaTenantResolver implements TenantResolver {
 
         // 1. Essayer de récupérer l'origine via WebSocket (si contexte actif)
         try {
-            if (connection != null && connection.handshakeRequest() != null) {
-                origin = connection.handshakeRequest().header("Origin");
+            if (wsConn != null && !wsConn.isUnsatisfied()) {
+                WebSocketConnection c = wsConn.get();
+                if (c != null && c.handshakeRequest() != null) {
+                    origin = c.handshakeRequest().header("Origin");
+                }
             }
         } catch (ContextNotActiveException e) {
-            log.warn("[resolveTenantId] WebSocket context not active, falling back to HTTP context");
+            // log.warn("[resolveTenantId] WebSocket context not active, falling back to HTTP context");
         }
 
         // 2. Si échec, essayer via le RoutingContext HTTP
-        if (origin == null && context != null) {
-            origin = context.request().authority().toString();
+        if (origin == null && currentVertxRequest != null) {
+            RoutingContext rc = currentVertxRequest.getCurrent(); // null hors requête
+            if (rc != null && rc.request() != null && rc.request().authority() != null) {
+                origin = rc.request().authority().toString();
+            }
         }
 
         // 3. Si toujours pas trouvé, fallback
         if (origin == null) {
-            log.warn("Origin not found, returning default tenant ID");
             return getDefaultTenantId();
         }
 
         // 4. Résolution à partir de l'origin
         String tenant = resolveFromHost(origin);
         if (tenant == null) {
-            log.warn("Tenant resolution failed, returning default tenant ID");
             return getDefaultTenantId();
         }
 

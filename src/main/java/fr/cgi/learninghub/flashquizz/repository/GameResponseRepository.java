@@ -18,4 +18,19 @@ public class GameResponseRepository implements PanacheRepository<GameResponse> {
   public List<GameResponse> getResponses(Long gameQuestionId) {
     return find("gameQuestion.id", gameQuestionId).list();
   }
+
+  public GameResponse getResponseByUserId(Long gameQuestionId, Long userId) {
+    if (gameQuestionId == null || userId == null) return null;
+
+    return find("""
+        select distinct gr
+        from GameResponse gr
+        left join fetch gr.choices
+        where gr.gameQuestion.id = ?1 and gr.gameUser.id = ?2
+        """,
+        gameQuestionId, userId
+    )
+    .singleResultOptional()
+    .orElse(null);
+  }
 }

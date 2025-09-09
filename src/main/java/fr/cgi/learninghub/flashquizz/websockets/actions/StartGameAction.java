@@ -1,5 +1,7 @@
 package fr.cgi.learninghub.flashquizz.websockets.actions;
 
+import java.util.concurrent.Callable;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,8 +12,10 @@ import fr.cgi.learninghub.flashquizz.enums.GameStatus;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.service.GameService;
+import fr.cgi.learninghub.flashquizz.service.GameTimerService;
 import fr.cgi.learninghub.flashquizz.websockets.GameWebsocket;
 import io.quarkus.websockets.next.WebSocketConnection;
+import io.vertx.core.Vertx;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.JsonObject;
@@ -19,6 +23,12 @@ import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
 public class StartGameAction implements MessageAction {
+
+  @Inject
+  GameTimerService gameTimerService;
+
+  @Inject
+  Vertx vertx;
 
   @Inject
   GameService gameService;
@@ -31,9 +41,6 @@ public class StartGameAction implements MessageAction {
 
   @Inject
   GameWebsocket gameWebsocket;
-
-  @Inject
-  StartCountdownTimerAction startCountdownTimerAction;
 
   private static final Logger log = LoggerFactory.getLogger(StartGameAction.class);
 
@@ -61,11 +68,21 @@ public class StartGameAction implements MessageAction {
 
       gameService.updateWebsocketGameStatus(game, GameStatus.BEFORE_QUESTION);
 
+      gameService.startGame(game);
+
       gameBroadcastAction.broadcastGameState(connection);
 
-      Thread.sleep(5000);
-
-      startCountdownTimerAction.startCountdownTimer(connection);
+      vertx.setTimer(5000, id -> {
+        String code = connection.pathParam(Field.CODE);
+        vertx.executeBlocking((Callable<Void>) () -> {
+          try {
+            gameTimerService.startCountdown(code);
+            return null;
+          } catch (Throwable t) {
+            throw t;
+          }
+        });
+      });
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
           StartGameAction.class.getName(),

@@ -61,6 +61,17 @@ public class JoinAction implements MessageAction {
                 GameUser existingUser = gameUserService.getGameUserById(id, code);
                 if (existingUser != null) {
                     gameUser = existingUser;
+
+                    String message = Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.JOIN.name())
+                        .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
+                        .build()
+                        .toString();
+
+                    webSocketHelper.sendMessage(connection, message);
+
+                    gameBroadcastAction.broadcastGameState(connection, false);
+                    gameBroadcastAction.broadcastPlayerReconnected(connection, gameUser, game);
                 } else {
                     // create new user if not found
                     CreateGameUserRequest request = new CreateGameUserRequest()
@@ -74,19 +85,21 @@ public class JoinAction implements MessageAction {
                         webSocketHelper.sendError(connection, "Failed to create game user");
                         return;
                     }
+
+                    String message = Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.JOIN.name())
+                        .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
+                        .build()
+                        .toString();
+
+                    webSocketHelper.sendMessage(connection, message);
                 }
 
                 gameWebsocket.registerUser(connection, gameUser.getId());
 
-                String message = Json.createObjectBuilder()
-                    .add(Field.TYPE, WebsocketType.JOIN.name())
-                    .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
-                    .build()
-                    .toString();
-
-                webSocketHelper.sendMessage(connection, message);
+            } else {
+                gameBroadcastAction.broadcastAuthorReconnected(connection, game);
             }
-
             gameBroadcastAction.broadcastGameState(connection, false);
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(

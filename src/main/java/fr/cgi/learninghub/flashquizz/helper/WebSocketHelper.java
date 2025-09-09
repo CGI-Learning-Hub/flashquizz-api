@@ -201,6 +201,19 @@ public class WebSocketHelper {
         }
     }
 
+    public void broadcastByCode(String code, String message) {
+        gameWebsocket.getConnectionsForCode(code).values().forEach(conn -> {
+            try { conn.sendTextAndAwait(message); } catch (Exception e) { /* log only */ }
+        });
+    }
+
+    public void sendToAuthorIfPresent(String code, String message) {
+        WebSocketConnection author = gameWebsocket.getAuthorConnection(code);
+        if (author != null) {
+            try { author.sendTextAndAwait(message); } catch (Exception e) { /* log only */ }
+        }
+    }
+
     /**
      * Extrait un paramètre de requête depuis une chaîne de query
      * @param query La chaîne de requête
