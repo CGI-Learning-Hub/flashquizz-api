@@ -30,6 +30,9 @@ public class GameUser extends PanacheEntity {
     @Column(name = "external_id")
     private String externalId;
 
+    @Column(name = "is_active")
+    private Boolean isActive = Boolean.TRUE;
+
     @ManyToOne
     @JoinColumn(name = "game_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -45,6 +48,7 @@ public class GameUser extends PanacheEntity {
         this.color = createGameUserRequest.getColor();
         this.points = createGameUserRequest.getPoints() != null ? createGameUserRequest.getPoints() : 0L;
         this.externalId = createGameUserRequest.getExternalId();
+        this.isActive = createGameUserRequest.isActive();
     }
 
     public GameUser() {}
@@ -94,6 +98,15 @@ public class GameUser extends PanacheEntity {
         return this;
     }
 
+    public Boolean isActive() {
+        return isActive;
+    }
+
+    public GameUser setIsActive(Boolean active) {
+        this.isActive = active;
+        return this;
+    }
+
     public Long getId() {
         return id;
     }
@@ -107,6 +120,7 @@ public class GameUser extends PanacheEntity {
         if (this.getColor() != null){
             builder.add(Field.COLOR, this.getColor());
         }
+
         if (this.getExternalId() != null) {
             builder.add(Field.EXTERNAL_ID, this.getExternalId());
         }

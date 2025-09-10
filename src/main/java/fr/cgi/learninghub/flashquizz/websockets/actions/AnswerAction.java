@@ -62,6 +62,10 @@ public class AnswerAction implements MessageAction {
                 return;
             }
             GameUser user = gameUserService.getById(userId);
+            if (!user.isActive()) {
+                webSocketHelper.sendError(connection, "User is unactive");
+                return;
+            }
             String code = connection.pathParam(Field.CODE);
             Game game = gameService.getWebsocketGameByCode(code);
             GameQuestion currentQuestion = gameService.getCurrentQuestion(game);

@@ -30,6 +30,11 @@ public class CreateGameUserRequest {
     @JsonProperty("externalId")
     private String externalId;
 
+    @RestForm("isActive")
+    @PartType("text/plain")
+    @JsonProperty("isActive")
+    private Boolean isActive = Boolean.TRUE;
+
     public String getUsername() {
         return username;
     }
@@ -63,6 +68,15 @@ public class CreateGameUserRequest {
 
     public CreateGameUserRequest setExternalId(String externalId) {
         this.externalId = externalId;
+        return this;
+    }
+
+    public Boolean isActive() {
+        return isActive;
+    }
+
+    public CreateGameUserRequest setIsActive(Boolean active) {
+        this.isActive = active;
         return this;
     }
 }

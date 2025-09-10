@@ -48,4 +48,8 @@ public class GameUserService {
     public void addPoints(GameUser user, Integer points) {
         gameUserRepository.addPoints(user, points);
     }
+
+    public void leaveGame(Game game, GameUser gameUser) {
+        gameUserRepository.leaveGame(game, gameUser);
+    }
 }

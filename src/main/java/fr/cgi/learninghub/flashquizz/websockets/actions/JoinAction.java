@@ -69,7 +69,6 @@ public class JoinAction implements MessageAction {
                         .toString();
 
                     webSocketHelper.sendMessage(connection, message);
-
                     gameBroadcastAction.broadcastGameState(connection, false);
                     gameBroadcastAction.broadcastPlayerReconnected(connection, gameUser, game);
                 } else {

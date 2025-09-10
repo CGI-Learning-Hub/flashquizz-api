@@ -1,0 +1,10 @@
+ALTER TABLE IF EXISTS game_user
+  ADD COLUMN IF NOT EXISTS is_active BOOLEAN;
+
+UPDATE game_user
+  SET is_active = TRUE
+  WHERE is_active IS NULL;
+
+ALTER TABLE IF EXISTS game_user
+  ALTER COLUMN is_active SET NOT NULL,
+  ALTER COLUMN is_active SET DEFAULT TRUE;

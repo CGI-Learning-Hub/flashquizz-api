@@ -2,14 +2,20 @@ package fr.cgi.learninghub.flashquizz.repository;
 
 import java.util.List;
 
+import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 @Transactional
 public class GameUserRepository implements PanacheRepository<GameUser> {
+
+    @Inject
+    EntityManager entityManager;
 
     public GameUser createGameUser(GameUser gameUser) {
         persistAndFlush(gameUser);
@@ -25,7 +31,7 @@ public class GameUserRepository implements PanacheRepository<GameUser> {
     }
 
     public List<GameUser> getAllGameUsersByGameCode(String code) {
-        return find("game.code", code).list();
+        return find("game.code = ?1 and isActive = true", code).list();
     }
 
     public int addPoints(GameUser user, Integer points) {
@@ -41,5 +47,11 @@ public class GameUserRepository implements PanacheRepository<GameUser> {
             .setParameter("delta", delta)
             .setParameter("id", user.getId())
             .executeUpdate();
+    }
+
+    public void leaveGame(Game game, GameUser gameUser) {
+        update("isActive = ?1 WHERE game.id = ?2 AND id = ?3", false, game.getId(), gameUser.getId());
+        entityManager.flush();
+        entityManager.clear();
     }
 }

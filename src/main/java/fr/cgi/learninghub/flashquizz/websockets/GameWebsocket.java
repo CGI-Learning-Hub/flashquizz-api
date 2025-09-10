@@ -76,7 +76,7 @@ public class GameWebsocket {
         }
     }
 
-    userByConnections.remove(conn.id());
+    unregisterUser(conn);
 
     WebSocketConnection authorConn = authorConnections.get(code);
     if (authorConn != null && authorConn.id().equals(conn.id())) {

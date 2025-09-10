@@ -15,12 +15,16 @@ import fr.cgi.learninghub.flashquizz.entities.Choice;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.entities.GameResponse;
+import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
+import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.model.gameResponse.ChoiceCountResponse;
 import fr.cgi.learninghub.flashquizz.websockets.GameWebsocket;
 import fr.cgi.learninghub.flashquizz.websockets.actions.GameBroadcastAction;
+import fr.cgi.learninghub.flashquizz.websockets.actions.StartNextQuestionAction;
+import io.quarkus.websockets.next.WebSocketConnection;
 import io.vertx.core.Vertx;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
@@ -42,6 +46,7 @@ public class GameTimerService {
   @Inject WebSocketHelper webSocketHelper;
   @Inject GameBroadcastAction gameBroadcastAction;
   @Inject GameWebsocket gameWebsocket;
+  @Inject StartNextQuestionAction startNextQuestionAction;
 
   private final Map<String, Long> periodicIds = new ConcurrentHashMap<>();
   private final Map<String, AtomicInteger> secondsLeftByCode = new ConcurrentHashMap<>();
@@ -105,7 +110,7 @@ public class GameTimerService {
       gameBroadcastAction.broadcastGameStateByCode(code);
 
       int duration = current.getQuestion().getTime().intValue();
-      if (duration <= 0) {
+      if (duration <= 0 || current.getQuestion().getType() == QuestionType.PRESENTATION) {
         // Wait author click to continue
         return;
       }
@@ -180,10 +185,20 @@ public class GameTimerService {
     log.debug("[Flashquizz::GameTimerService::startResultsServer] Received start result request for game: {}", code);
     try {
       Game game = gameService.getWebsocketGameByCode(code);
-      gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);
-
       GameQuestion current = gameService.getCurrentQuestion(game);
 
+      if (current.getQuestion().getType() == QuestionType.PRESENTATION) {
+        if (game.getQuizz().getDisplayRanking() == DisplayRanking.EVERYTIME) {
+          gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RANKING);
+          gameBroadcastAction.broadcastGameStateByCode(code);
+        } else {
+          WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(code);
+          startNextQuestionAction.handle(authorConnection, null);
+        }
+        return;
+      }
+      
+      gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RESULTS);
       List<Choice> choices = current.getQuestion().getChoices();
       List<GameResponse> gameResponses = gameResponseService.getResponses(current);
       List<ChoiceCountResponse> choicesCount = gameResponseService.getResponsesWithCount(choices, gameResponses);
