@@ -58,8 +58,8 @@ public class QuizzResource {
             description = "Unauthorized")
     @APIResponse(responseCode = "500",
             description = "Internal Server Error")
-    public Uni<Response> list(@QueryParam(Field.DELETED) Boolean deleted, @QueryParam(Field.SEARCH) String search, @QueryParam(Field.PAGE) @DefaultValue("0") int page, @QueryParam(Field.LIMIT) @DefaultValue("12") int limit) {
-        return quizzService.getAllQuizz(deleted, search, page, limit, securityHelper.getCurrentUserId())
+    public Uni<Response> list(@QueryParam(Field.TRASH) Boolean trash, @QueryParam(Field.SEARCH) String search, @QueryParam(Field.PAGE) @DefaultValue("0") int page, @QueryParam(Field.LIMIT) @DefaultValue("12") int limit) {
+        return quizzService.getAllQuizz(trash, search, page, limit, securityHelper.getCurrentUserId())
             .map(quizzes -> Response.ok(quizzes).build());
     }
 
@@ -126,8 +126,8 @@ public class QuizzResource {
     @APIResponse(responseCode = "400", description = "Bad Request")
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> updateQuizzBin(@PathParam(Field.ID) Long id, @Valid Boolean deleted) {
-        return quizzService.moveQuizzToTrash(id, deleted)
+    public Uni<Response> updateQuizzBin(@PathParam(Field.ID) Long id, @Valid Boolean trash) {
+        return quizzService.moveQuizzToTrash(id, trash)
                 .replaceWith(Response.noContent().build());
     }
 

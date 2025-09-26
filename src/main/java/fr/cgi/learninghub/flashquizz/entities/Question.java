@@ -11,9 +11,11 @@ import jakarta.json.Json;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -51,6 +53,13 @@ public class Question extends PanacheEntity implements Authorizable {
 
     @Column(name = "media_type")
     private String mediaType;
+
+    @Column(name = "deleted_at")
+    private Date deletedAt;
+
+    @CreationTimestamp
+    @Column(name = "creation_date", nullable = false)
+    private Date creationDate;
 
     @ManyToOne
     @JoinColumn(name = "quizz_id", nullable = false)
@@ -129,6 +138,19 @@ public class Question extends PanacheEntity implements Authorizable {
         return quizz;
     }
 
+    public Date getDeletedAt() {
+        return deletedAt;
+    }
+
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public Question setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
+        return this;
+    }
+
     public Question setTitle(String title) {
         this.title = title;
         return this;
@@ -181,6 +203,11 @@ public class Question extends PanacheEntity implements Authorizable {
 
     public Question setQuizz(Quizz quizz) {
         this.quizz = quizz;
+        return this;
+    }
+
+    public Question setDeletedAt(Date deletedAt) {
+        this.deletedAt = deletedAt;
         return this;
     }
 
@@ -246,7 +273,8 @@ public class Question extends PanacheEntity implements Authorizable {
                 .setMediaFile(this.mediaFile)
                 .setMediaLink(this.mediaLink)
                 .setMediaType(this.mediaType)
-                .setQuizz(newQuizz);
+                .setQuizz(newQuizz)
+                .setDeletedAt(null);
 
         if (this.choices != null && !this.choices.isEmpty()) {
             newQuestion.choices = this.choices.stream()

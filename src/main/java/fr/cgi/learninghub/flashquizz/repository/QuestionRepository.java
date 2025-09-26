@@ -8,7 +8,10 @@ import io.quarkus.panache.common.Parameters;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
+
+import java.util.Date;
 
 @ApplicationScoped
 @Transactional
@@ -29,8 +32,12 @@ public class QuestionRepository implements PanacheRepository<Question> {
     }
 
     public Uni<Boolean> deleteQuestion(Long questionId) {
-        return Uni.createFrom().item(() -> delete(Field.ID, questionId) > 0)
-                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+        return Uni.createFrom().item(() -> {
+            Question q = findById(questionId);
+            if (q == null) return false;
+            q.setDeletedAt(new Date());
+            return true;
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
     public Uni<Long> getQuestionCountByFiles(Question question) {
@@ -40,14 +47,14 @@ public class QuestionRepository implements PanacheRepository<Question> {
 
     public Uni<Long> getMaxOrderNum(Long quizzId) {
         return Uni.createFrom().item(() ->
-                count("quizz.id = ?1", quizzId)
+                count("quizz.id = ?1 AND deletedAt IS NULL", quizzId)
         ).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
     public Uni<Void> decrementOrderNumAfterDeletion(Long quizzId, Long deletedOrderNum) {
         return Uni.createFrom().item(() -> {
             update(
-                    "orderNum = orderNum - 1 WHERE quizz.id = ?1 AND orderNum > ?2",
+                    "orderNum = orderNum - 1 WHERE quizz.id = ?1 AND deletedAt IS NULL AND orderNum > ?2",
                     quizzId, deletedOrderNum
             );
             return null;
@@ -58,25 +65,88 @@ public class QuestionRepository implements PanacheRepository<Question> {
         boolean isMovingUp = currentOrderNum < targetOrderNum;
         return Uni.createFrom().item(() -> {
             String query1 = isMovingUp
-                ? "orderNum = orderNum - 1 WHERE quizz.id = :quizzId AND orderNum > :currentOrderNum AND orderNum <= :targetOrderNum AND id != :questionId"
-                : "orderNum = orderNum + 1 WHERE quizz.id = :quizzId AND orderNum >= :targetOrderNum AND orderNum < :currentOrderNum AND id != :questionId";
+                    ? "orderNum = orderNum - 1 WHERE quizz.id = :quizzId AND deletedAt IS NULL " +
+                    "AND orderNum > :currentOrderNum AND orderNum <= :targetOrderNum AND id != :questionId"
+                    : "orderNum = orderNum + 1 WHERE quizz.id = :quizzId AND deletedAt IS NULL " +
+                    "AND orderNum >= :targetOrderNum AND orderNum < :currentOrderNum AND id != :questionId";
 
             Parameters param1 = Parameters.with(Field.QUIZZ_ID, quizzId)
-                .and(Field.CURRENT_ORDER_NUM, currentOrderNum)
-                .and(Field.TARGET_ORDER_NUM, targetOrderNum)
-                .and(Field.QUESTION_ID, questionId);
+                    .and(Field.CURRENT_ORDER_NUM, currentOrderNum)
+                    .and(Field.TARGET_ORDER_NUM, targetOrderNum)
+                    .and(Field.QUESTION_ID, questionId);
 
             String query2 = "orderNum = :targetOrderNum WHERE id = :questionId";
 
             Parameters param2 = Parameters.with(Field.TARGET_ORDER_NUM, targetOrderNum)
-                .and(Field.QUESTION_ID, questionId);
+                    .and(Field.QUESTION_ID, questionId);
 
             update(query1, param1);
             update(query2, param2);
-
             return null;
         }).replaceWithVoid().runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
+    public Uni<Long> countActiveQuestions(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "deletedAt IS NULL";
+            Parameters params = null;
 
+            if (start != null) {
+                query += " AND creationDate >= :start";
+                params = Parameters.with("start", start);
+            }
+
+            if (end != null) {
+                query += " AND creationDate < :end";
+                params = (params == null) ? Parameters.with("end", end) : params.and("end", end);
+            }
+
+            return (params == null) ? count(query) : count(query, params);
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Long> countDeletedQuestions(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "deletedAt IS NOT NULL";
+            Parameters params = null;
+
+            if (start != null) {
+                query += " AND creationDate >= :start";
+                params = Parameters.with("start", start);
+            }
+
+            if (end != null) {
+                query += " AND creationDate < :end";
+                params = (params == null) ? Parameters.with("end", end) : params.and("end", end);
+            }
+
+            return (params == null) ? count(query) : count(query, params);
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Long> countDistinctQuizzWithActiveQuestions(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "SELECT COUNT(DISTINCT q.quizz.id) " +
+                    "FROM Question q " +
+                    "WHERE q.deletedAt IS NULL";
+            if (start != null) {
+                query += " AND q.creationDate >= :start";
+            }
+
+            if (end != null) {
+                query += " AND q.creationDate < :end";
+            }
+
+            TypedQuery<Long> typedQuery = getEntityManager().createQuery(query, Long.class);
+
+            if (start != null) {
+                typedQuery.setParameter("start", start);
+            }
+            if (end != null) {
+                typedQuery.setParameter("end", end);
+            }
+
+            return typedQuery.getSingleResult();
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
 }

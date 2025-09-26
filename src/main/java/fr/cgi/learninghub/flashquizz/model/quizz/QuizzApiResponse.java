@@ -6,11 +6,6 @@ public class QuizzApiResponse extends HomeQuizzApiResponse {
 
     private String gameActive;
 
-    public QuizzApiResponse(Quizz quizz, int questions, String gameActive) {
-      super(quizz, questions);
-      this.gameActive = gameActive;
-    }
-
     public QuizzApiResponse(Quizz quizz, String gameActive) {
       super(quizz);
       this.gameActive = gameActive;

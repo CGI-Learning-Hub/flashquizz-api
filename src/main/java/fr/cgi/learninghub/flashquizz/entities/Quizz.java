@@ -44,8 +44,11 @@ public class Quizz extends PanacheEntity implements Authorizable {
     @Column(name = "author_id", nullable = false)
     private String authorId;
 
-    @Column(name = "deleted", nullable = false)
-    private boolean isDeleted;
+    @Column(name = "trash", nullable = false)
+    private boolean isTrash;
+
+    @Column(name = "deleted_at")
+    private Date deletedAt;
 
     @OneToMany(mappedBy = "quizz", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
@@ -66,7 +69,8 @@ public class Quizz extends PanacheEntity implements Authorizable {
             .setDisplayRanking(createQuizzRequest.getDisplayRanking())
             .setNbOfWinnersDisplayed(createQuizzRequest.getNbOfWinnersDisplayed())
             .setAuthorId(userId)
-            .setDeleted(false);
+            .setTrash(false)
+            .setDeletedAt(null);
     }
 
     public Quizz(Quizz quizz) {
@@ -76,9 +80,10 @@ public class Quizz extends PanacheEntity implements Authorizable {
                 .setDisplayRanking(quizz.getDisplayRanking())
                 .setNbOfWinnersDisplayed(quizz.getNbOfWinnersDisplayed())
                 .setAuthorId(quizz.getAuthorId())
-                .setDeleted(quizz.isDeleted())
                 .setQuestions(quizz.getQuestions())
-                .setGames(quizz.getGames());
+                .setGames(quizz.getGames())
+                .setTrash(quizz.isTrash())
+                .setDeletedAt(quizz.getDeletedAt());
     }
 
     public Quizz(){
@@ -161,12 +166,21 @@ public class Quizz extends PanacheEntity implements Authorizable {
         return this;
     }
 
-    public boolean isDeleted() {
-        return isDeleted;
+    public boolean isTrash() {
+        return isTrash;
     }
 
-    public Quizz setDeleted(boolean deleted) {
-        isDeleted = deleted;
+    public Quizz setTrash(boolean trash) {
+        isTrash = trash;
+        return this;
+    }
+
+    public Date getDeletedAt() {
+        return deletedAt;
+    }
+
+    public Quizz setDeletedAt(Date deletedAt) {
+        this.deletedAt = deletedAt;
         return this;
     }
 
@@ -193,8 +207,7 @@ public class Quizz extends PanacheEntity implements Authorizable {
                 .setPublic(newQuizz.isPublic())
                 .setDisplayRanking(newQuizz.getDisplayRanking())
                 .setNbOfWinnersDisplayed(newQuizz.getNbOfWinnersDisplayed())
-                .setAuthorId(newQuizz.getAuthorId())
-                .setDeleted(newQuizz.isDeleted());
+                .setAuthorId(newQuizz.getAuthorId());
         if (newQuizz.getImage() != null) {
             this.setImage(newQuizz.getImage());
         }

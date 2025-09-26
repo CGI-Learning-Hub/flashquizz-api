@@ -145,6 +145,15 @@ public class Game extends PanacheEntity implements Authorizable {
         return this;
     }
 
+    public List<GameUser> getGameUsers() {
+        return gameUsers;
+    }
+
+    public Game setGameUsers(List<GameUser> gameUsers) {
+        this.gameUsers = gameUsers;
+        return this;
+    }
+
     @Override
     public String getAuthorId() {
         return this.quizz.getAuthorId();

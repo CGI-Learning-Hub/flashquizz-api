@@ -8,8 +8,10 @@ import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -32,6 +34,10 @@ public class GameUser extends PanacheEntity {
 
     @Column(name = "is_active")
     private Boolean isActive = Boolean.TRUE;
+
+    @CreationTimestamp
+    @Column(name = "creation_date", nullable = false)
+    private Date creationDate;
 
     @ManyToOne
     @JoinColumn(name = "game_id", nullable = false)
@@ -104,6 +110,15 @@ public class GameUser extends PanacheEntity {
 
     public GameUser setIsActive(Boolean active) {
         this.isActive = active;
+        return this;
+    }
+
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public GameUser setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
         return this;
     }
 

@@ -1,13 +1,17 @@
 package fr.cgi.learninghub.flashquizz.repository;
 
+import java.util.Date;
 import java.util.List;
 
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
@@ -16,6 +20,60 @@ public class GameUserRepository implements PanacheRepository<GameUser> {
 
     @Inject
     EntityManager entityManager;
+
+    public Uni<Long> countAllUsers(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "SELECT COUNT(gu) FROM GameUser gu WHERE 1=1";
+
+            if (start != null) {
+                query += " AND gu.creationDate >= :start";
+            }
+
+            if (end != null) {
+                query += " AND gu.creationDate < :end";
+            }
+
+            TypedQuery<Long> typedQuery = entityManager.createQuery(query, Long.class);
+
+            if (start != null) {
+                typedQuery.setParameter("start", start);
+            }
+
+            if (end != null) {
+                typedQuery.setParameter("end", end);
+            }
+
+            return typedQuery.getSingleResult();
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Long> countUsersResponded(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "SELECT COUNT(DISTINCT gu.id) " +
+                    "FROM GameUser gu JOIN gu.responses r " +
+                    "WHERE 1=1";
+
+            if (start != null) {
+                query += " AND gu.creationDate >= :start";
+            }
+
+            if (end != null) {
+                query += " AND gu.creationDate < :end";
+            }
+
+            TypedQuery<Long> typedQuery = entityManager.createQuery(query, Long.class);
+
+            if (start != null) {
+                typedQuery.setParameter("start", start);
+            }
+
+            if (end != null) {
+                typedQuery.setParameter("end", end);
+            }
+
+            return typedQuery.getSingleResult();
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
 
     public GameUser createGameUser(GameUser gameUser) {
         persistAndFlush(gameUser);

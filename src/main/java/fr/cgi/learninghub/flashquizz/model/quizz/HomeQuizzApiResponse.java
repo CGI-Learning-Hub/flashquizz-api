@@ -23,7 +23,9 @@ public class HomeQuizzApiResponse {
     private Date creationDate;
 
     @NotNull
-    private boolean isDeleted;
+    private boolean isTrash;
+
+    private Date deletedAt;
 
     @NotNull
     private boolean isPublic;
@@ -40,30 +42,23 @@ public class HomeQuizzApiResponse {
     @NotNull
     private NbOfWinnersDisplayed nbOfWinnersDisplayed;
 
-    public HomeQuizzApiResponse(Quizz quizz, int questions) {
-        this.id = quizz.id;
-        this.title = quizz.getTitle();
-        this.image = quizz.getImage();
-        this.creationDate = quizz.getCreationDate();
-        this.isDeleted = quizz.isDeleted();
-        this.isPublic = quizz.isPublic();
-        this.questions = questions;
-        this.authorId = quizz.getAuthorId();
-        this.displayRanking = quizz.getDisplayRanking();
-        this.nbOfWinnersDisplayed = quizz.getNbOfWinnersDisplayed();
-    }
-
     public HomeQuizzApiResponse(Quizz quizz) {
         this.id = quizz.id;
         this.title = quizz.getTitle();
         this.image = quizz.getImage();
         this.creationDate = quizz.getCreationDate();
-        this.isDeleted = quizz.isDeleted();
+        this.isTrash = quizz.isTrash();
+        this.deletedAt = quizz.getDeletedAt();
         this.isPublic = quizz.isPublic();
-        this.questions = quizz.getQuestions() != null ? quizz.getQuestions().size() : 0;
         this.authorId = quizz.getAuthorId();
         this.displayRanking = quizz.getDisplayRanking();
         this.nbOfWinnersDisplayed = quizz.getNbOfWinnersDisplayed();
+
+        this.questions = (quizz.getQuestions() == null)
+                ? 0
+                : (int) quizz.getQuestions().stream()
+                .filter(q -> q.getDeletedAt() == null)
+                .count();
     }
 
     public @NotNull Date getCreationDate() {
@@ -102,10 +97,19 @@ public class HomeQuizzApiResponse {
         return this;
     }
 
-    public @NotNull boolean isDeleted() { return isDeleted; }
+    public @NotNull boolean isTrash() { return isTrash; }
 
-    public HomeQuizzApiResponse setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
+    public HomeQuizzApiResponse setIsTrash(boolean isTrash) {
+        this.isTrash = isTrash;
+        return this;
+    }
+
+    public Date getDeletedAt() {
+        return deletedAt;
+    }
+
+    public HomeQuizzApiResponse setDeletedAt(Date deletedAt) {
+        this.deletedAt = deletedAt;
         return this;
     }
 

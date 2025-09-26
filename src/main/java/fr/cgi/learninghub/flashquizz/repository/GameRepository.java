@@ -10,6 +10,7 @@ import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
 import java.util.Date;
@@ -73,6 +74,58 @@ public class GameRepository implements PanacheRepository<Game> {
         return Uni.createFrom().item(() -> count(Field.CODE, code) > 0).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
+    public Uni<Long> countAllGames(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "SELECT COUNT(g) FROM Game g WHERE 1=1";
+
+            if (start != null) {
+                query += " AND g.createdDate >= :start";
+            }
+
+            if (end != null) {
+                query += " AND g.createdDate < :end";
+            }
+
+            TypedQuery<Long> typedQuery = entityManager.createQuery(query, Long.class);
+
+            if (start != null) {
+                typedQuery.setParameter("start", start);
+            }
+
+            if (end != null) {
+                typedQuery.setParameter("end", end);
+            }
+
+            return typedQuery.getSingleResult();
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Long> countGamesWithAtLeastOneUser(Date start, Date end) {
+        return Uni.createFrom().item(() -> {
+            String query = "SELECT COUNT(DISTINCT g.id) FROM Game g JOIN g.gameUsers u WHERE 1=1";
+
+            if (start != null) {
+                query += " AND g.createdDate >= :start";
+            }
+
+            if (end != null) {
+                query += " AND g.createdDate < :end";
+            }
+
+            TypedQuery<Long> typedQuery = entityManager.createQuery(query, Long.class);
+
+            if (start != null) {
+                typedQuery.setParameter("start", start);
+            }
+
+            if (end != null) {
+                typedQuery.setParameter("end", end);
+            }
+
+            return typedQuery.getSingleResult();
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
     public Game getWebsocketGameByCode(String code) {
         return find(Field.CODE, code).firstResultOptional().orElse(null);
     }
@@ -94,7 +147,7 @@ public class GameRepository implements PanacheRepository<Game> {
             return 0L;
         }
         return entityManager.createQuery(
-            "SELECT COUNT(q) FROM Question q WHERE q.quizz.id = :quizzId", Long.class
+            "SELECT COUNT(q) FROM Question q WHERE q.quizz.id = :quizzId AND q.deletedAt IS NULL", Long.class
         )
         .setParameter("quizzId", game.getQuizz().getId())
         .getSingleResult();

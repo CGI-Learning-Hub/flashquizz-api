@@ -2,11 +2,14 @@ package fr.cgi.learninghub.flashquizz.model.game;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.model.gameUser.GameUserApiResponse;
 import fr.cgi.learninghub.flashquizz.model.quizz.HomeQuizzApiResponse;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Schema(description = "Represents the API response payload for general game-related operations, delivering the game data to the client.")
 public class GameApiResponse {
@@ -24,11 +27,9 @@ public class GameApiResponse {
     private String code;
 
     @JsonProperty("startedDate")
-    @NotNull
     private Date startedDate;
 
     @JsonProperty("finishedDate")
-    @NotNull
     private Date finishedDate;
 
     @JsonProperty("questionOrder")
@@ -39,6 +40,12 @@ public class GameApiResponse {
     @NotNull
     private HomeQuizzApiResponse quizz;
 
+    @JsonProperty("gameUsers")
+    @NotNull
+    private List<GameUserApiResponse> gameUsers;
+
+    public GameApiResponse() {}
+
     public GameApiResponse(Game game) {
         this.setId(game.getId())
                 .setCode(game.getCode())
@@ -46,7 +53,13 @@ public class GameApiResponse {
                 .setStartedDate(game.getStartedDate())
                 .setQuestionOrder(game.getQuestionOrder())
                 .setCreatedDate(game.getCreatedDate())
-                .setQuizz(new HomeQuizzApiResponse(game.getQuizz()));
+                .setQuizz(new HomeQuizzApiResponse(game.getQuizz()))
+                .setGameUsers(
+                        game.getGameUsers() == null ? List.of()
+                                : game.getGameUsers().stream()
+                                .map(GameUserApiResponse::new)
+                                .collect(Collectors.toList())
+                );
     }
 
     public @NotNull Long getId() {
@@ -76,20 +89,20 @@ public class GameApiResponse {
         return this;
     }
 
-    public @NotNull Date getStartedDate() {
+    public Date getStartedDate() {
         return startedDate;
     }
 
-    public GameApiResponse setStartedDate(@NotNull Date startedDate) {
+    public GameApiResponse setStartedDate(Date startedDate) {
         this.startedDate = startedDate;
         return this;
     }
 
-    public @NotNull Date getFinishedDate() {
+    public Date getFinishedDate() {
         return finishedDate;
     }
 
-    public GameApiResponse setFinishedDate(@NotNull Date finishedDate) {
+    public GameApiResponse setFinishedDate(Date finishedDate) {
         this.finishedDate = finishedDate;
         return this;
     }
@@ -109,6 +122,15 @@ public class GameApiResponse {
 
     public GameApiResponse setQuizz(@NotNull HomeQuizzApiResponse quizz) {
         this.quizz = quizz;
+        return this;
+    }
+
+    public @NotNull List<GameUserApiResponse> getGameUsers() {
+        return gameUsers;
+    }
+
+    public GameApiResponse setGameUsers(@NotNull List<GameUserApiResponse> gameUsers) {
+        this.gameUsers = gameUsers;
         return this;
     }
 }

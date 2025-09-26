@@ -38,7 +38,8 @@ public class GameQuestionRepository implements PanacheRepository<GameQuestion> {
         GameQuestion gq = find(
             "select gq from GameQuestion gq " +
             "join fetch gq.question quest " +
-            "where gq.game.id = ?1 and gq.orderNum = ?2",
+            "where gq.game.id = ?1 and gq.orderNum = ?2" +
+            "and quest.deletedAt IS NULL",
             gameId, orderNum
         ).firstResult();
 
@@ -64,8 +65,9 @@ public class GameQuestionRepository implements PanacheRepository<GameQuestion> {
                 "FROM   GameQuestion g " +
                 "  JOIN g.question q " +
                 "  JOIN q.choices    c " +
-                "WHERE  g.id = :id",
-                Choice.class
+                "WHERE  g.id = :id " +
+                "AND  q.deletedAt IS NULL",
+                    Choice.class
             )
             .setParameter("id", gameQuestionId)
             .getResultList();

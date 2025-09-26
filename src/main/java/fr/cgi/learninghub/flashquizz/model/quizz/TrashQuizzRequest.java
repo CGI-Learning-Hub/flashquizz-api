@@ -7,14 +7,14 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 public class TrashQuizzRequest {
 
     @NotNull
-    private Boolean deleted;
+    private Boolean trash;
 
-    public Boolean getDeleted() {
-        return deleted;
+    public Boolean getTrash() {
+        return trash;
     }
 
-    public TrashQuizzRequest setDeleted(Boolean deleted) {
-        this.deleted = deleted;
+    public TrashQuizzRequest setTrash(Boolean trash) {
+        this.trash = trash;
         return this;
     }
 }
