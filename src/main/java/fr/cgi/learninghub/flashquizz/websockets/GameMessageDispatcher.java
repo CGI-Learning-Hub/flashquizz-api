@@ -24,6 +24,7 @@ public class GameMessageDispatcher {
     @Inject
     WebSocketHelper webSocketHelper;
 
+    // Tous les messages sont composé d'un type et d'un payload
     public void handle(WebSocketConnection connection, String rawMessage) {
         try (JsonReader reader = Json.createReader(new StringReader(rawMessage))) {
             JsonObject json = reader.readObject();
@@ -36,6 +37,7 @@ public class GameMessageDispatcher {
                     .findFirst();
 
             if (handlerOpt.isPresent()) {
+                // on exécute le handle en fonction du type
                 handlerOpt.get().handle(connection, payload);
             } else {
                 webSocketHelper.sendError(connection, "Unknown message type: " + type);

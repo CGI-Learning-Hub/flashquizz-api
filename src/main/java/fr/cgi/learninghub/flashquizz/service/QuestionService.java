@@ -15,7 +15,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import io.smallrye.mutiny.Uni;
-import org.jboss.logging.Logger;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,8 +32,6 @@ public class QuestionService {
     SecurityHelper  securityHelper;
     @Inject
     FilesService filesService;
-
-    private static final Logger log = Logger.getLogger(QuestionService.class);
 
     public Uni<Question> createQuestion(CreateQuestionRequest createQuestionRequest, Long quizzId) {
         return quizzService.getQuizzById(quizzId)
