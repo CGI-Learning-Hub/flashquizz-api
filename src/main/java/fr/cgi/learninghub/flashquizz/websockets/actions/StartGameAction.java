@@ -8,7 +8,9 @@ import org.slf4j.LoggerFactory;
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
+import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
+import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.service.GameService;
@@ -36,7 +38,7 @@ public class StartGameAction implements MessageAction {
   @Inject
   WebSocketHelper webSocketHelper;
 
-  @Inject 
+  @Inject
   GameBroadcastAction gameBroadcastAction;
 
   @Inject
@@ -66,23 +68,33 @@ public class StartGameAction implements MessageAction {
         return;
       }
 
-      gameService.updateWebsocketGameStatus(game, GameStatus.BEFORE_QUESTION);
-
       gameService.startGame(game);
 
-      gameBroadcastAction.broadcastGameState(connection);
+      GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
 
-      vertx.setTimer(5000, id -> {
-        String code = connection.pathParam(Field.CODE);
-        vertx.executeBlocking((Callable<Void>) () -> {
-          try {
-            gameTimerService.startCountdown(code);
-            return null;
-          } catch (Throwable t) {
-            throw t;
-          }
+      boolean isPresentation = currentQuestion != null &&
+          currentQuestion.getQuestion().getType() == QuestionType.PRESENTATION;
+
+      if (isPresentation) {
+
+        gameService.updateWebsocketGameStatus(game, GameStatus.QUESTION_DISPLAY);
+        gameBroadcastAction.broadcastGameState(connection);
+      } else {
+        gameService.updateWebsocketGameStatus(game, GameStatus.BEFORE_QUESTION);
+        gameBroadcastAction.broadcastGameState(connection);
+
+        vertx.setTimer(5000, id -> {
+          String code = connection.pathParam(Field.CODE);
+          vertx.executeBlocking((Callable<Void>) () -> {
+            try {
+              gameTimerService.startCountdown(code);
+              return null;
+            } catch (Throwable t) {
+              throw t;
+            }
+          });
         });
-      });
+      }
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
           StartGameAction.class.getName(),
