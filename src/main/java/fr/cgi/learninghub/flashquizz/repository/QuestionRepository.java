@@ -34,7 +34,8 @@ public class QuestionRepository implements PanacheRepository<Question> {
     public Uni<Boolean> deleteQuestion(Long questionId) {
         return Uni.createFrom().item(() -> {
             Question q = findById(questionId);
-            if (q == null) return false;
+            if (q == null)
+                return false;
             q.setDeletedAt(new Date());
             return true;
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
@@ -46,17 +47,22 @@ public class QuestionRepository implements PanacheRepository<Question> {
     }
 
     public Uni<Long> getMaxOrderNum(Long quizzId) {
-        return Uni.createFrom().item(() ->
-                count("quizz.id = ?1 AND deletedAt IS NULL", quizzId)
-        ).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+        return Uni.createFrom().item(() -> {
+            Long max = getEntityManager()
+                    .createQuery(
+                            "SELECT COALESCE(MAX(q.orderNum), 0) FROM Question q WHERE q.quizz.id = :quizzId AND q.deletedAt IS NULL",
+                            Long.class)
+                    .setParameter("quizzId", quizzId)
+                    .getSingleResult();
+            return max;
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 
     public Uni<Void> decrementOrderNumAfterDeletion(Long quizzId, Long deletedOrderNum) {
         return Uni.createFrom().item(() -> {
             update(
                     "orderNum = orderNum - 1 WHERE quizz.id = ?1 AND deletedAt IS NULL AND orderNum > ?2",
-                    quizzId, deletedOrderNum
-            );
+                    quizzId, deletedOrderNum);
             return null;
         }).replaceWithVoid().runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
@@ -66,9 +72,9 @@ public class QuestionRepository implements PanacheRepository<Question> {
         return Uni.createFrom().item(() -> {
             String query1 = isMovingUp
                     ? "orderNum = orderNum - 1 WHERE quizz.id = :quizzId AND deletedAt IS NULL " +
-                    "AND orderNum > :currentOrderNum AND orderNum <= :targetOrderNum AND id != :questionId"
+                            "AND orderNum > :currentOrderNum AND orderNum <= :targetOrderNum AND id != :questionId"
                     : "orderNum = orderNum + 1 WHERE quizz.id = :quizzId AND deletedAt IS NULL " +
-                    "AND orderNum >= :targetOrderNum AND orderNum < :currentOrderNum AND id != :questionId";
+                            "AND orderNum >= :targetOrderNum AND orderNum < :currentOrderNum AND id != :questionId";
 
             Parameters param1 = Parameters.with(Field.QUIZZ_ID, quizzId)
                     .and(Field.CURRENT_ORDER_NUM, currentOrderNum)

@@ -75,24 +75,33 @@ public class Question extends PanacheEntity implements Authorizable {
 
     public Question(CreateQuestionRequest questionBody, Quizz quizz) {
         this.title = questionBody.getTitle();
-        this.orderNum = questionBody.getOrderNum() != null ? questionBody.getOrderNum() : 1L;
+        long orderNum = questionBody.getOrderNum() != null ? questionBody.getOrderNum() : 1L;
+        if (orderNum <= 0) {
+            throw new IllegalArgumentException("orderNum must be greater than 0, got: " + orderNum);
+        }
+        this.orderNum = orderNum;
         this.type = questionBody.getType();
         this.time = questionBody.getTime();
         this.poll = questionBody.isPoll();
         this.scoreable = questionBody.isScoreable();
         this.questionText = questionBody.getQuestionText();
-        this.mediaFile = questionBody.getMediaMetadata().isPresent() && questionBody.getMediaMetadata().get().getFileId() != null
-            ? questionBody.getMediaMetadata().get().getFileId() : null;
+        this.mediaFile = questionBody.getMediaMetadata().isPresent()
+                && questionBody.getMediaMetadata().get().getFileId() != null
+                        ? questionBody.getMediaMetadata().get().getFileId()
+                        : null;
         this.mediaLink = questionBody.getMediaLink();
-        this.mediaType = questionBody.getMediaMetadata().isPresent() && questionBody.getMediaMetadata().get().getContentType() != null
-            ? questionBody.getMediaMetadata().get().getContentType() : null;
+        this.mediaType = questionBody.getMediaMetadata().isPresent()
+                && questionBody.getMediaMetadata().get().getContentType() != null
+                        ? questionBody.getMediaMetadata().get().getContentType()
+                        : null;
         this.quizz = quizz;
         this.choices = questionBody.getChoices().stream()
                 .map(createResponseBody -> new Choice(createResponseBody, this))
                 .collect(Collectors.toList());
     }
 
-    public Question() {}
+    public Question() {
+    }
 
     public String getTitle() {
         return title;
@@ -211,11 +220,11 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
-    public List<Choice> getChoices(){
+    public List<Choice> getChoices() {
         return this.choices;
     }
 
-    public List<GameQuestion> getGameQuestions(){
+    public List<GameQuestion> getGameQuestions() {
         return this.gameQuestions;
     }
 
@@ -223,7 +232,7 @@ public class Question extends PanacheEntity implements Authorizable {
         return this.id;
     }
 
-    public String getAuthorId(){
+    public String getAuthorId() {
         return this.getQuizz().getAuthorId();
     }
 
@@ -235,18 +244,18 @@ public class Question extends PanacheEntity implements Authorizable {
         updateQuestionRequest.isScoreable().ifPresent(this::setScoreable);
         updateQuestionRequest.getQuestionText().ifPresent(this::setQuestionText);
         updateQuestionRequest.isDeleteMedia()
-            .ifPresent(isDeleteMedia -> {
-                if (isDeleteMedia) {
-                    this.setMediaFile(null);
-                    this.setMediaType(null);
-                }
-            });
+                .ifPresent(isDeleteMedia -> {
+                    if (isDeleteMedia) {
+                        this.setMediaFile(null);
+                        this.setMediaType(null);
+                    }
+                });
         updateQuestionRequest.getMediaMetadata()
-            .filter(mediaMetadata -> mediaMetadata.getFileId() != null)
-            .ifPresent(mediaMetadata -> {
-                this.setMediaFile(mediaMetadata.getFileId());
-                this.setMediaType(mediaMetadata.getContentType());
-            });
+                .filter(mediaMetadata -> mediaMetadata.getFileId() != null)
+                .ifPresent(mediaMetadata -> {
+                    this.setMediaFile(mediaMetadata.getFileId());
+                    this.setMediaType(mediaMetadata.getContentType());
+                });
         updateQuestionRequest.getExistingMedia().ifPresent(this::setMediaFile);
         updateQuestionRequest.getMediaType().ifPresent(this::setMediaType);
         updateQuestionRequest.getMediaLink().ifPresent(this::setMediaLink);
@@ -264,7 +273,7 @@ public class Question extends PanacheEntity implements Authorizable {
         Question newQuestion = new Question();
 
         newQuestion.setTitle(this.title)
-                .setOrderNum(this.orderNum)
+                .setOrderNum(this.orderNum != null && this.orderNum > 0 ? this.orderNum : 1L)
                 .setType(this.type)
                 .setTime(this.time)
                 .setPoll(this.poll)
@@ -295,13 +304,13 @@ public class Question extends PanacheEntity implements Authorizable {
 
     public JsonObjectBuilder toJsonObjectBuilder() {
         JsonObjectBuilder builder = Json.createObjectBuilder()
-            .add(Field.ID, this.getId())
-            .add(Field.TITLE, this.getTitle() != null ? this.getTitle() : "")
-            .add(Field.TIME, this.getTime() != null ? this.getTime() : 0L)
-            .add(Field.POLL, this.isPoll() != null ? this.isPoll() : false)
-            .add(Field.SCOREABLE, this.isScoreable() != null ? this.isScoreable() : false)
-            .add(Field.QUESTION_TEXT, this.getQuestionText() != null ? this.getQuestionText() : "")
-            .add(Field.ORDER_NUM, this.getOrderNum() != null ? this.getOrderNum() : 0L);
+                .add(Field.ID, this.getId())
+                .add(Field.TITLE, this.getTitle() != null ? this.getTitle() : "")
+                .add(Field.TIME, this.getTime() != null ? this.getTime() : 0L)
+                .add(Field.POLL, this.isPoll() != null ? this.isPoll() : false)
+                .add(Field.SCOREABLE, this.isScoreable() != null ? this.isScoreable() : false)
+                .add(Field.QUESTION_TEXT, this.getQuestionText() != null ? this.getQuestionText() : "")
+                .add(Field.ORDER_NUM, this.getOrderNum() != null ? this.getOrderNum() : 0L);
 
         if (this.getMediaFile() != null) {
             builder.add(Field.MEDIA_FILE, this.getMediaFile());
