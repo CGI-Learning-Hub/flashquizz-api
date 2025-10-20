@@ -1,7 +1,5 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
-
-import fr.cgi.learninghub.flashquizz.model.choice.CreateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.model.choice.UpdateChoiceRequest;
 import fr.cgi.learninghub.flashquizz.service.ChoiceService;
 import io.quarkus.security.Authenticated;
@@ -19,65 +17,30 @@ import org.eclipse.microprofile.openapi.annotations.info.Info;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import java.util.List;
+
 @Path("/quizz/{quizzId}/questions/{questionId}/choices")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Choice", description = "This API is used to manage question choices")
-@OpenAPIDefinition(
-        info = @Info(
-                title = "Choice API",
-                version = "1.0.0",
-                description = "This API is used to manage question choices"
-        )
-)
+@OpenAPIDefinition(info = @Info(title = "Choice API", version = "1.0.0", description = "This API is used to manage question choices"))
 @Transactional
 @Authenticated
 @RequestScoped
 public class ChoiceResource {
 
-    @Inject
-    ChoiceService choiceService;
+        @Inject
+        ChoiceService choiceService;
 
-
-    @POST
-    @Operation(description = "Create a choice for a specific question in a quiz")
-    @APIResponse(responseCode = "204", description = "No Content")
-    @APIResponse(responseCode = "400", description = "Bad Request")
-    @APIResponse(responseCode = "401", description = "Unauthorized")
-    @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> createChoice(@PathParam("quizzId") Long quizzId,
-                                      @PathParam("questionId") Long questionId,
-                                      @Valid CreateChoiceRequest newChoice) {
-        return choiceService.createChoice(newChoice, quizzId, questionId)
-                .replaceWith(Response.noContent().build());
-    }
-
-    @PUT
-    @Path("/{choiceId}")
-    @Operation(description = "Update a specific choice by ID for a question in a quiz")
-    @APIResponse(responseCode = "204", description = "No Content")
-    @APIResponse(responseCode = "400", description = "Bad Request")
-    @APIResponse(responseCode = "401", description = "Unauthorized")
-    @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> updateChoice(@PathParam("quizzId") Long quizzId,
-                                      @PathParam("questionId") Long questionId,
-                                      @PathParam("choiceId") Long choiceId,
-                                      @Valid UpdateChoiceRequest updatedChoice) {
-        return choiceService.updateChoice(quizzId, questionId, choiceId, updatedChoice)
-                .replaceWith(Response.noContent().build());
-    }
-
-    @DELETE
-    @Path("/{choiceId}")
-    @Operation(description = "Delete a specific choice by ID for a question in a quiz")
-    @APIResponse(responseCode = "204", description = "No Content")
-    @APIResponse(responseCode = "400", description = "Bad Request")
-    @APIResponse(responseCode = "401", description = "Unauthorized")
-    @APIResponse(responseCode = "500", description = "Internal Server Error")
-    public Uni<Response> deleteChoice(@PathParam("quizzId") Long quizzId,
-                                        @PathParam("questionId") Long questionId,
-                                        @PathParam("choiceId") Long choiceId) {
-        return choiceService.deleteChoice(quizzId, questionId, choiceId)
-                .replaceWith(Response.noContent().build());
-    }
-
+        @PUT
+        @Operation(description = "Update all choices for a question (replaces existing choices with new order)")
+        @APIResponse(responseCode = "204", description = "No Content")
+        @APIResponse(responseCode = "400", description = "Bad Request")
+        @APIResponse(responseCode = "401", description = "Unauthorized")
+        @APIResponse(responseCode = "500", description = "Internal Server Error")
+        public Uni<Response> updateAllChoices(@PathParam("quizzId") Long quizzId,
+                        @PathParam("questionId") Long questionId,
+                        @Valid List<UpdateChoiceRequest> choices) {
+                return choiceService.updateAllChoices(quizzId, questionId, choices)
+                                .replaceWith(Response.noContent().build());
+        }
 }
