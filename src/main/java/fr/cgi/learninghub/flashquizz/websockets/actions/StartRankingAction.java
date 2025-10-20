@@ -43,12 +43,19 @@ public class StartRankingAction implements MessageAction {
       WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(code);
 
       if (!authorConnection.id().equals(connection.id())) {
-        webSocketHelper.sendError(connection, "Only the game author can start the ranking time"); return;
+        webSocketHelper.sendError(connection, "Only the game author can start the ranking time"); 
+        return;
       }
 
       GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
       if (currentQuestion == null) {
         webSocketHelper.sendError(connection, "No current question");
+        return;
+      }
+
+      if (currentQuestion.getQuestion().isPoll() || !currentQuestion.getQuestion().isScoreable()) {
+        log.debug("[Flashquizz::StartRankingAction] Current question is not scoreable, skipping ranking display");
+        webSocketHelper.sendError(connection, "Current question does not generate points, cannot display ranking");
         return;
       }
 
