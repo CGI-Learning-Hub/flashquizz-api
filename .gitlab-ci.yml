@@ -1,6 +1,9 @@
 stages: [check, package, test, build, deploy]
 
 include:
+  - project: CGI/learninghub/directory/back-end-project/ci
+    file: .gitlab-ci-build-upload.yml
+
   - component: $CI_SERVER_FQDN/devops/cicd/gitlab-ci-toolkit/quarkus-sonarqube-analysis@1.9.3
     inputs:
       stage: check
