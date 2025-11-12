@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.constant.GameConfig;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
@@ -44,6 +45,9 @@ public class StartNextQuestionAction implements MessageAction {
 
   @Inject
   GameTimerService gameTimerService;
+
+  @Inject
+  GameConfig gameConfig;
 
   @Override
   public WebsocketType type() {
@@ -84,7 +88,7 @@ public class StartNextQuestionAction implements MessageAction {
           gameService.updateWebsocketGameStatus(updatedGame, GameStatus.BEFORE_QUESTION);
           gameBroadcastAction.broadcastGameState(connection);
 
-          vertx.setTimer(5000, id -> {
+          vertx.setTimer(gameConfig.getTransitionTime(), id -> {
             vertx.executeBlocking((Callable<Void>) () -> {
               try {
                 gameTimerService.startCountdown(code);

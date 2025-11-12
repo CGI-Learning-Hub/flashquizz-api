@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.constant.GameConfig;
 import fr.cgi.learninghub.flashquizz.constant.WebsocketType;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
@@ -44,6 +45,9 @@ public class StartGameAction implements MessageAction {
   @Inject
   GameWebsocket gameWebsocket;
 
+  @Inject
+  GameConfig gameConfig;
+
   private static final Logger log = LoggerFactory.getLogger(StartGameAction.class);
 
   @Override
@@ -76,14 +80,13 @@ public class StartGameAction implements MessageAction {
           currentQuestion.getQuestion().getType() == QuestionType.PRESENTATION;
 
       if (isPresentation) {
-
         gameService.updateWebsocketGameStatus(game, GameStatus.QUESTION_DISPLAY);
         gameBroadcastAction.broadcastGameState(connection);
       } else {
         gameService.updateWebsocketGameStatus(game, GameStatus.BEFORE_QUESTION);
         gameBroadcastAction.broadcastGameState(connection);
 
-        vertx.setTimer(5000, id -> {
+        vertx.setTimer(gameConfig.getTransitionTime(), id -> {
           String code = connection.pathParam(Field.CODE);
           vertx.executeBlocking((Callable<Void>) () -> {
             try {
