@@ -230,6 +230,15 @@ public class GameBroadcastAction {
             safeSend(targetIfPrivate, maxQuestionMessage);
         }
 
+        List<GameUser> gameUsers = gameUserService.getGameUsersByGameCode(code);
+        String allPlayersMessage = Json.createObjectBuilder()
+                .add(Field.TYPE, WebsocketType.ALL_PLAYERS.name())
+                .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_PLAYERS_SIZE, gameUsers.size()))
+                .build()
+                .toString();
+
+        safeSendToAuthorByCode(code, allPlayersMessage);
+
         String statusMessage = Json.createObjectBuilder()
                 .add(Field.TYPE, WebsocketType.STATUS.name())
                 .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.STATUS, game.getStatus().name()))
