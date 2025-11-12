@@ -206,6 +206,7 @@ public class GameBroadcastAction {
                 .values()
                 .stream()
                 .filter(c -> authorConnection == null || !c.id().equals(authorConnection.id()))
+                .filter(c -> gameWebsocket.getUserIdFor(c) != null)
                 .count();
 
         String updateMembersMessage = Json.createObjectBuilder()
