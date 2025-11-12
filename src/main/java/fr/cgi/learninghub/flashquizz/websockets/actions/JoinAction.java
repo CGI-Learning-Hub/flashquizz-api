@@ -57,7 +57,6 @@ public class JoinAction implements MessageAction {
 
                 GameUser gameUser;
                 
-                // check if user already exists
                 GameUser existingUser = gameUserService.getGameUserById(id, code);
                 if (existingUser != null) {
                     gameUser = existingUser;
@@ -68,11 +67,11 @@ public class JoinAction implements MessageAction {
                         .build()
                         .toString();
 
+                    gameWebsocket.registerUser(connection, gameUser.getId());
                     webSocketHelper.sendMessage(connection, message);
                     gameBroadcastAction.broadcastGameState(connection, false);
                     gameBroadcastAction.broadcastPlayerReconnected(connection, gameUser, game);
                 } else {
-                    // create new user if not found
                     CreateGameUserRequest request = new CreateGameUserRequest()
                             .setUsername(username)
                             .setColor(color)
@@ -91,15 +90,15 @@ public class JoinAction implements MessageAction {
                         .build()
                         .toString();
 
+                    gameWebsocket.registerUser(connection, gameUser.getId());
                     webSocketHelper.sendMessage(connection, message);
+                    gameBroadcastAction.broadcastGameStateByCode(code);
                 }
-
-                gameWebsocket.registerUser(connection, gameUser.getId());
 
             } else {
                 gameBroadcastAction.broadcastAuthorReconnected(connection, game);
+                gameBroadcastAction.broadcastGameStateByCode(code);
             }
-            gameBroadcastAction.broadcastGameState(connection, false);
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(
                 JoinAction.class.getName(),
