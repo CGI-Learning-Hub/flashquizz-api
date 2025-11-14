@@ -91,51 +91,75 @@ public class GameBroadcastAction {
         if (game == null)
             return;
 
-        if (game.getStatus() == GameStatus.ANSWER_SELECTION || game.getStatus() == GameStatus.DISPLAY_RESULTS) {
-            GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
+        safeSend(connection, Json.createObjectBuilder()
+                .add(Field.TYPE, WebsocketType.STATUS.name())
+                .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.STATUS, game.getStatus().name()))
+                .build()
+                .toString());
+
+        GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
+        safeSend(connection, Json.createObjectBuilder()
+                .add(Field.TYPE, WebsocketType.CURRENT_QUESTION.name())
+                .add(Field.PAYLOAD, currentQuestion != null
+                        ? new GameQuestionWebsocketResponse(currentQuestion).toJsonObjectBuilder()
+                        : Json.createObjectBuilder())
+                .build()
+                .toString());
+
+        if (game.getStatus() == GameStatus.ANSWER_SELECTION) {
             if (currentQuestion == null)
                 return;
 
             long questionTime = currentQuestion.getQuestion().getTime();
             boolean hasTimer = questionTime > 0;
 
-            int timeToSend = 0;
             if (hasTimer) {
-                if (game.getStatus() == GameStatus.DISPLAY_RESULTS) {
-                    timeToSend = 0;
+                Integer left = gameTimerService.getSecondsLeft(game.getCode());
+                int timeToSend;
+                if (left != null) {
+                    timeToSend = Math.max(left, 0);
                 } else {
-                    Integer left = gameTimerService.getSecondsLeft(game.getCode());
-                    if (left != null) {
-                        timeToSend = Math.max(left, 0);
-                    } else {
-                        timeToSend = -1;
-                    }
+                    timeToSend = -1;
                 }
-            }
 
-            safeSend(connection, Json.createObjectBuilder()
-                    .add(Field.TYPE, WebsocketType.TIME_LEFT.name())
-                    .add(Field.PAYLOAD, Json.createObjectBuilder()
-                            .add(Field.TIME, timeToSend > 0 ? timeToSend : 0))
-                    .build()
-                    .toString());
+                safeSend(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.TIME_LEFT.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                .add(Field.TIME, timeToSend))
+                        .build()
+                        .toString());
+            }
 
             broadcastAllChoices(connection, false);
 
             GameResponse response = gameResponseService.getResponseByUserId(currentQuestion, gameUser);
-
-            if (response == null) {
-                return;
+            if (response != null) {
+                List<Choice> choices = response.getChoices();
+                safeSend(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.ANSWER.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                .add(Field.CHOICE_ID,
+                                        Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
+                        .build()
+                        .toString());
             }
+        } else if (game.getStatus() == GameStatus.DISPLAY_RESULTS) {
+            if (currentQuestion == null)
+                return;
 
-            List<Choice> choices = response.getChoices();
-            safeSend(connection, Json.createObjectBuilder()
-                    .add(Field.TYPE, WebsocketType.ANSWER.name())
-                    .add(Field.PAYLOAD, Json.createObjectBuilder()
-                            .add(Field.CHOICE_ID,
-                                    Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
-                    .build()
-                    .toString());
+            broadcastAllChoices(connection, false);
+
+            GameResponse response = gameResponseService.getResponseByUserId(currentQuestion, gameUser);
+            if (response != null) {
+                List<Choice> choices = response.getChoices();
+                safeSend(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.ANSWER.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                .add(Field.CHOICE_ID,
+                                        Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
+                        .build()
+                        .toString());
+            }
         }
     }
 
