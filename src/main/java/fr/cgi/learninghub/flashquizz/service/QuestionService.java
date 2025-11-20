@@ -29,7 +29,7 @@ public class QuestionService {
     @Inject
     QuestionRepository questionRepository;
     @Inject
-    SecurityHelper  securityHelper;
+    SecurityHelper securityHelper;
     @Inject
     FilesService filesService;
 
@@ -44,7 +44,7 @@ public class QuestionService {
                 .flatMap(this::createQuestionEntity);
     }
 
-    private Uni<Question> createQuestionEntity(Question question){
+    private Uni<Question> createQuestionEntity(Question question) {
         return questionRepository.createQuestion(question)
                 .onFailure()
                 .recoverWithUni(
@@ -52,21 +52,19 @@ public class QuestionService {
                                 this.getClass().getSimpleName(),
                                 "createQuestionEntity",
                                 "Failed to create question",
-                                new QuestionCreateException()
-                        )
-                );
+                                new QuestionCreateException()));
     }
 
     public Uni<Question> getQuestionById(Long quizzId, Long questionId) {
         return quizzService.getQuizzById(quizzId)
                 .chain(quizz -> securityHelper.checkOwnership(quizz)
                         .chain(() -> Uni.createFrom().item(
-                        quizz.getQuestions()
-                                .stream()
-                                .filter(question -> {
-                                    return question.getId().equals(questionId);
-                                })
-                                .findFirst().orElse(null))))
+                                quizz.getQuestions()
+                                        .stream()
+                                        .filter(question -> {
+                                            return question.getId().equals(questionId);
+                                        })
+                                        .findFirst().orElse(null))))
                 .onItem().ifNull().failWith(new QuestionNotFoundException())
                 .onFailure()
                 .recoverWithUni(
@@ -74,121 +72,109 @@ public class QuestionService {
                                 this.getClass().getSimpleName(),
                                 "getQuestionById",
                                 "Failed to get questions",
-                                new GetQuestionByIdException()
-                        )
-                );
+                                new GetQuestionByIdException()));
     }
 
     public Uni<List<Question>> getAllQuestion(Long quizzId) {
         return quizzService.getQuizzById(quizzId)
                 .chain(quizz -> securityHelper.checkOwnership(quizz)
                         .chain(() -> Uni.createFrom().item(() -> {
-                            List<Question> visibles =
-                                    (quizz.getQuestions() == null) ? List.of() :
-                                            quizz.getQuestions().stream()
-                                                    .filter(q -> q.getDeletedAt() == null)
-                                                    .toList();
+                            List<Question> visibles = (quizz.getQuestions() == null) ? List.of()
+                                    : quizz.getQuestions().stream()
+                                            .filter(q -> q.getDeletedAt() == null)
+                                            .toList();
                             return visibles;
-                        }))
-                )
+                        })))
                 .onFailure().recoverWithUni(
                         UniFailureHelper.recoverFailureWithLog(
                                 this.getClass().getSimpleName(),
                                 "getAllQuestion",
                                 "Failed to get all questions",
-                                new GetAllQuestionsException()
-                        )
-                );
+                                new GetAllQuestionsException()));
     }
 
     public Uni<Question> updateQuestion(Long quizzId, Long questionId, UpdateQuestionRequest updateQuestionRequest) {
         return this.getQuestionById(quizzId, questionId)
-            .call(question -> securityHelper.checkOwnership(question))
-            .chain(question ->questionRepository.updateQuestion(question, updateQuestionRequest))
-            .onFailure()
-            .recoverWithUni(
-                UniFailureHelper.recoverFailureWithLog(
-                    this.getClass().getSimpleName(),
-                    "updateQuestion",
-                    "Failed to update question",
-                    new QuestionUpdateException()
-                )
-            );
+                .call(question -> securityHelper.checkOwnership(question))
+                .chain(question -> questionRepository.updateQuestion(question, updateQuestionRequest))
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "updateQuestion",
+                                "Failed to update question",
+                                new QuestionUpdateException()));
     }
 
     public Uni<Void> deleteQuestion(Long quizzId, Long questionId) {
         return this.getQuestionById(quizzId, questionId)
-            .call(question -> securityHelper.checkOwnership(question))
-            .chain(question -> {
-                // stocker l'ordre de la question qu'on va supprimer
-                Long deletedQuestionOrderNum = question.getOrderNum();
+                .call(question -> securityHelper.checkOwnership(question))
+                .chain(question -> {
+                    Long deletedQuestionOrderNum = question.getOrderNum();
 
-                Uni<Boolean> deleteOperation;
-                if (question.getMediaFile() != null) {
-                    deleteOperation = deleteFileIfNoDuplicate(question).chain(() -> questionRepository.deleteQuestion(questionId));
-                } else {
-                    deleteOperation = questionRepository.deleteQuestion(questionId);
-                }
+                    Uni<Boolean> deleteOperation;
+                    if (question.getMediaFile() != null) {
+                        deleteOperation = deleteFileIfNoDuplicate(question)
+                                .chain(() -> questionRepository.deleteQuestion(questionId));
+                    } else {
+                        deleteOperation = questionRepository.deleteQuestion(questionId);
+                    }
 
-                // après la suppression, réordonner les autres questions
-                return deleteOperation
-                    .chain(wasSuccessful -> {
-                        if (!wasSuccessful) {
-                            return Uni.createFrom().failure(
-                                    new QuestionNotFoundException()
-                            );
-                        }
+                    return deleteOperation
+                            .chain(wasSuccessful -> {
+                                if (!wasSuccessful) {
+                                    return Uni.createFrom().failure(
+                                            new QuestionNotFoundException());
+                                }
 
-                        // réorganiser les questions qui avaient un ordre supérieur à la question supprimée
-                        return questionRepository.decrementOrderNumAfterDeletion(quizzId, deletedQuestionOrderNum);
-                    });
-            })
-            .onFailure()
-            .recoverWithUni(
-                UniFailureHelper.recoverFailureWithLog(
-                    this.getClass().getSimpleName(),
-                    "deleteQuestion",
-                    String.format("Failed to delete question %d", questionId),
-                    new QuestionDeleteException()
-                ));
+                                return questionRepository.decrementOrderNumAfterDeletion(quizzId,
+                                        deletedQuestionOrderNum);
+                            });
+                })
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "deleteQuestion",
+                                String.format("Failed to delete question %d", questionId),
+                                new QuestionDeleteException()));
     }
 
     private boolean isValidOrderNum(Long orderNum, Long maxOrderNum) {
         return orderNum != null && maxOrderNum != null && orderNum > 0 && orderNum <= maxOrderNum;
     }
 
-    private Uni<Void> validateAndReorderQuestion (Question question, Long quizzId, Long questionId, Long targetOrderNum) {
+    private Uni<Void> validateAndReorderQuestion(Question question, Long quizzId, Long questionId,
+            Long targetOrderNum) {
         Long currentOrderNum = question.getOrderNum();
         return questionRepository.getMaxOrderNum(quizzId)
-            .chain((maxOrderNum) -> {
-                if (!isValidOrderNum(targetOrderNum, maxOrderNum))
-                    return Uni.createFrom().failure(new QuestionInvalidOrderNumException());
+                .chain((maxOrderNum) -> {
+                    if (!isValidOrderNum(targetOrderNum, maxOrderNum))
+                        return Uni.createFrom().failure(new QuestionInvalidOrderNumException());
 
-                return questionRepository.reorderQuestions(quizzId, questionId, currentOrderNum, targetOrderNum)
-                    .replaceWithVoid();
-            })
-            .onFailure()
-            .recoverWithUni(
-                UniFailureHelper.recoverFailureWithLog(
-                    this.getClass().getSimpleName(),
-                    "validateAndReorderQuestion",
-                    String.format("Failed to reorder question %d", questionId),
-                    new QuestionUpdateException()
-                ));
+                    return questionRepository.reorderQuestions(quizzId, questionId, currentOrderNum, targetOrderNum)
+                            .replaceWithVoid();
+                })
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "validateAndReorderQuestion",
+                                String.format("Failed to reorder question %d", questionId),
+                                new QuestionUpdateException()));
     }
 
     public Uni<Void> orderQuestion(Long quizzId, Long questionId, Long targetOrderNum) {
         return this.getQuestionById(quizzId, questionId)
-            .call(question -> securityHelper.checkOwnership(question))
-            .chain((question) -> validateAndReorderQuestion(question, quizzId, questionId, targetOrderNum))
-            .onFailure()
-            .recoverWithUni(
-                UniFailureHelper.recoverFailureWithLog(
-                    this.getClass().getSimpleName(),
-                    "orderQuestion",
-                    String.format("Failed to order question %d", questionId),
-                    new QuestionUpdateException()
-                ));
+                .call(question -> securityHelper.checkOwnership(question))
+                .chain((question) -> validateAndReorderQuestion(question, quizzId, questionId, targetOrderNum))
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "orderQuestion",
+                                String.format("Failed to order question %d", questionId),
+                                new QuestionUpdateException()));
     }
 
     public Uni<Void> duplicateQuestions(List<Question> originalQuestions, Quizz targetQuizz) {
@@ -211,22 +197,33 @@ public class QuestionService {
         Question duplicatedQuestion = originalQuestion.duplicate(targetQuizz);
 
         return createQuestionEntity(duplicatedQuestion)
-            .chain(savedQuestion -> duplicateQuestionsSequentially(originalQuestions, targetQuizz, index + 1))
-            .onFailure()
-            .recoverWithUni(
-                UniFailureHelper.recoverFailureWithLog(
-                        this.getClass().getSimpleName(),
-                        "duplicateQuizz",
-                        String.format("Failed to duplicate quizz %d", targetQuizz.getId()),
-                        new QuizzDuplicateException()
-                ));
+                .chain(savedQuestion -> duplicateQuestionsSequentially(originalQuestions, targetQuizz, index + 1))
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "duplicateQuizz",
+                                String.format("Failed to duplicate quizz %d", targetQuizz.getId()),
+                                new QuizzDuplicateException()));
     }
 
-    private Uni<Void> deleteFileIfNoDuplicate(Question question){
+    private Uni<Void> deleteFileIfNoDuplicate(Question question) {
         return questionRepository.getQuestionCountByFiles(question)
                 .chain(count -> filesService.deleteFile(count, question.getMediaFile()))
                 .replaceWithVoid()
                 .onFailure()
-                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "deleteFileIfNoDuplicate", "Failed to delete ImageFile", err, new FileDeleteException()));
+                .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(),
+                        "deleteFileIfNoDuplicate", "Failed to delete ImageFile", err, new FileDeleteException()));
+    }
+
+    public Uni<Question> getQuestionByIdWithLock(Long quizzId, Long questionId) {
+        return questionRepository.getQuestionByIdWithLock(quizzId, questionId)
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "getQuestionByIdWithLock",
+                                "Failed to get question with lock",
+                                new QuestionNotFoundException()));
     }
 }

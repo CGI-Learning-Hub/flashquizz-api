@@ -25,14 +25,21 @@ import jakarta.ws.rs.WebApplicationException;
 public class StartRankingAction implements MessageAction {
   private static final Logger log = LoggerFactory.getLogger(StartRankingAction.class);
 
-  @Inject WebSocketHelper webSocketHelper;
-  @Inject GameService gameService;
-  @Inject GameWebsocket gameWebsocket;
-  @Inject GameBroadcastAction gameBroadcastAction;
-  @Inject RankingService rankingService;
+  @Inject
+  WebSocketHelper webSocketHelper;
+  @Inject
+  GameService gameService;
+  @Inject
+  GameWebsocket gameWebsocket;
+  @Inject
+  GameBroadcastAction gameBroadcastAction;
+  @Inject
+  RankingService rankingService;
 
   @Override
-  public WebsocketType type() { return WebsocketType.START_RANKING; }
+  public WebsocketType type() {
+    return WebsocketType.START_RANKING;
+  }
 
   @Override
   public void handle(WebSocketConnection connection, JsonObject payload) {
@@ -43,20 +50,23 @@ public class StartRankingAction implements MessageAction {
       WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(code);
 
       if (!authorConnection.id().equals(connection.id())) {
-        webSocketHelper.sendError(connection, "Only the game author can start the ranking time"); 
+        webSocketHelper.sendError(connection, "Only the game author can start the ranking time");
         return;
       }
 
       GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
-      if (currentQuestion == null) {
-        webSocketHelper.sendError(connection, "No current question");
-        return;
-      }
 
-      if (currentQuestion.getQuestion().isPoll() || !currentQuestion.getQuestion().isScoreable()) {
-        log.debug("[Flashquizz::StartRankingAction] Current question is not scoreable, skipping ranking display");
-        webSocketHelper.sendError(connection, "Current question does not generate points, cannot display ranking");
-        return;
+      if (game.getStatus() != GameStatus.QUIZ_ENDED) {
+        if (currentQuestion == null) {
+          webSocketHelper.sendError(connection, "No current question");
+          return;
+        }
+
+        if (currentQuestion.getQuestion().isPoll() || !currentQuestion.getQuestion().isScoreable()) {
+          log.debug("[Flashquizz::StartRankingAction] Current question is not scoreable, skipping ranking display");
+          webSocketHelper.sendError(connection, "Current question does not generate points, cannot display ranking");
+          return;
+        }
       }
 
       gameService.updateWebsocketGameStatus(game, GameStatus.DISPLAY_RANKING);
@@ -64,17 +74,16 @@ public class StartRankingAction implements MessageAction {
       JsonArrayBuilder arrayBuilder = rankingService.buildAllRanksPayload(code, game);
 
       webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
-        .add(Field.TYPE, WebsocketType.ALL_RANKS.name())
-        .add(Field.PAYLOAD, arrayBuilder)
-        .build()
-        .toString()
-      );
+          .add(Field.TYPE, WebsocketType.ALL_RANKS.name())
+          .add(Field.PAYLOAD, arrayBuilder)
+          .build()
+          .toString());
 
       gameBroadcastAction.broadcastGameState(connection);
     } catch (Exception e) {
       LogHelper.handleWebsocketFailure(
-        StartRankingAction.class.getName(), "handle", "Failed to start ranking action", e,
-        new WebApplicationException("Failed to start ranking action", 500));
+          StartRankingAction.class.getName(), "handle", "Failed to start ranking action", e,
+          new WebApplicationException("Failed to start ranking action", 500));
       webSocketHelper.sendError(connection, e, "Failed to handle start ranking request");
     }
   }

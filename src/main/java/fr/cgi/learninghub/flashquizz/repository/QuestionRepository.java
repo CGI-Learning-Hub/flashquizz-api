@@ -3,11 +3,13 @@ package fr.cgi.learninghub.flashquizz.repository;
 import fr.cgi.learninghub.flashquizz.constant.Field;
 import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.model.question.UpdateQuestionRequest;
+import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.quarkus.panache.common.Parameters;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
@@ -153,6 +155,18 @@ public class QuestionRepository implements PanacheRepository<Question> {
             }
 
             return typedQuery.getSingleResult();
+        }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    }
+
+    public Uni<Question> getQuestionByIdWithLock(Long quizzId, Long questionId) {
+        return Uni.createFrom().item(() -> {
+            TypedQuery<Question> tq = getEntityManager().createQuery(
+                    "SELECT q FROM Question q WHERE q.id = :questionId AND q.quizz.id = :quizzId",
+                    Question.class);
+            tq.setParameter("questionId", questionId);
+            tq.setParameter("quizzId", quizzId);
+            tq.setLockMode(LockModeType.PESSIMISTIC_WRITE);
+            return tq.getSingleResult();
         }).runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
     }
 }

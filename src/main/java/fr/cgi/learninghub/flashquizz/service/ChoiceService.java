@@ -25,41 +25,38 @@ public class ChoiceService {
     QuestionService questionService;
 
     public Uni<Void> updateAllChoices(Long quizzId, Long questionId, List<UpdateChoiceRequest> choicesRequests) {
-        return questionService.getQuestionById(quizzId, questionId)
-            .chain(question -> 
-                choiceRepository.deleteAllChoicesByQuestionId(questionId)
-                    .chain(deleted -> createAllChoicesSequentially(question, choicesRequests))
-            )
-            .replaceWithVoid()
-            .onFailure()
-            .recoverWithUni(
-                UniFailureHelper.recoverFailureWithLog(
-                    this.getClass().getSimpleName(),
-                    "updateAllChoices",
-                    "Failed to update all choices",
-                    new ChoiceUpdateException()
-                )
-            );
+        return questionService.getQuestionByIdWithLock(quizzId, questionId)
+                .chain(question -> choiceRepository.deleteAllChoicesByQuestionId(questionId)
+                        .chain(deleted -> createAllChoicesSequentially(question, choicesRequests)))
+                .replaceWithVoid()
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "updateAllChoices",
+                                "Failed to update all choices",
+                                new ChoiceUpdateException()));
     }
 
-    private Uni<List<Choice>> createAllChoicesSequentially(Question question, List<UpdateChoiceRequest> choicesRequests) {
+    private Uni<List<Choice>> createAllChoicesSequentially(Question question,
+            List<UpdateChoiceRequest> choicesRequests) {
         List<Choice> createdChoices = new ArrayList<>();
-        
+
         Uni<List<Choice>> chain = Uni.createFrom().item(createdChoices);
-        
+
         for (UpdateChoiceRequest request : choicesRequests) {
             chain = chain.chain(choices -> {
                 Choice choice = new Choice();
                 choice.setTitle(request.getTitle());
                 choice.setIsCorrect(request.isCorrect() != null ? request.isCorrect() : false);
                 choice.setQuestion(question);
-                
+
                 return choiceRepository.createChoice(choice)
-                    .invoke(createdChoice -> choices.add(createdChoice))
-                    .replaceWith(choices);
+                        .invoke(createdChoice -> choices.add(createdChoice))
+                        .replaceWith(choices);
             });
         }
-        
+
         return chain;
     }
 
