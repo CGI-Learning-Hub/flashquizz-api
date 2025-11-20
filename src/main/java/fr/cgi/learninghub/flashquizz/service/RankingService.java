@@ -24,9 +24,12 @@ import jakarta.json.JsonObjectBuilder;
 @ApplicationScoped
 public class RankingService {
 
-  @Inject GameUserService gameUserService;
-  @Inject GameResponseService gameResponseService;
-  @Inject GameService gameService;
+  @Inject
+  GameUserService gameUserService;
+  @Inject
+  GameResponseService gameResponseService;
+  @Inject
+  GameService gameService;
 
   public JsonArrayBuilder buildAllRanksPayload(String code, Game game) {
     GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
@@ -49,24 +52,35 @@ public class RankingService {
     }
 
     HashMap<Long, Integer> currentScores = new HashMap<>();
-    HashMap<Long, Integer> prevScores    = new HashMap<>();
+    HashMap<Long, Integer> prevScores = new HashMap<>();
+
+    GameQuestion currentQuestion = gameService.getCurrentQuestion(game);
+    boolean isFirstRanking = currentQuestion != null && currentQuestion.getOrderNum() == 1;
+
     for (GameUser user : users) {
-      int total  = user.getPoints() == null ? 0 : user.getPoints().intValue();
+      int total = user.getPoints() == null ? 0 : user.getPoints().intValue();
       int gained = roundPoints.getOrDefault(user.getId(), 0);
       currentScores.put(user.getId(), total);
-      prevScores.put(user.getId(), total - gained);
+
+      if (isFirstRanking) {
+        prevScores.put(user.getId(), 0);
+      } else {
+        prevScores.put(user.getId(), total - gained);
+      }
     }
 
-    Comparator<GameUser> byCurrent =
-        Comparator.<GameUser>comparingInt(gameUser -> currentScores.getOrDefault(gameUser.getId(), 0)).reversed()
-            .thenComparing(gameUser -> responseTime.get(gameUser.getId()), Comparator.nullsLast(Comparator.naturalOrder()))
-            .thenComparing(GameUser::getId);
-    Comparator<GameUser> byPrev =
-        Comparator.<GameUser>comparingInt(gameUser -> prevScores.getOrDefault(gameUser.getId(), 0)).reversed()
-            .thenComparing(GameUser::getId);
+    Comparator<GameUser> byCurrent = Comparator
+        .<GameUser>comparingInt(gameUser -> currentScores.getOrDefault(gameUser.getId(), 0)).reversed()
+        .thenComparing(gameUser -> responseTime.get(gameUser.getId()), Comparator.nullsLast(Comparator.naturalOrder()))
+        .thenComparing(GameUser::getId);
+    Comparator<GameUser> byPrev = Comparator
+        .<GameUser>comparingInt(gameUser -> prevScores.getOrDefault(gameUser.getId(), 0)).reversed()
+        .thenComparing(GameUser::getId);
 
-    List<GameUser> orderedCurrent = new ArrayList<>(users); orderedCurrent.sort(byCurrent);
-    List<GameUser> orderedPrev = new ArrayList<>(users); orderedPrev.sort(byPrev);
+    List<GameUser> orderedCurrent = new ArrayList<>(users);
+    orderedCurrent.sort(byCurrent);
+    List<GameUser> orderedPrev = new ArrayList<>(users);
+    orderedPrev.sort(byPrev);
 
     Map<Long, Integer> currentPos = toPositions(orderedCurrent);
     Map<Long, Integer> prevPos = toPositions(orderedPrev);
@@ -83,7 +97,8 @@ public class RankingService {
           .add(Field.CURRENT_SCORE, currentScores.get(user.getId()))
           .add(Field.PREV_POSITION, prevPos.get(user.getId()))
           .add(Field.CURRENT_POSITION, currentPos.get(user.getId()));
-      if (user.getColor() != null) ob.add(Field.COLOR, user.getColor());
+      if (user.getColor() != null)
+        ob.add(Field.COLOR, user.getColor());
       arrayBuilder.add(ob);
     }
     return arrayBuilder;
@@ -94,19 +109,18 @@ public class RankingService {
         .boxed()
         .collect(Collectors.toMap(
             i -> ordered.get(i).getId(),
-            i -> i + 1
-        ));
+            i -> i + 1));
   }
 
   private int resolveWinnersLimit(Game game) {
     NbOfWinnersDisplayed winnersDisplayed = game.getQuizz().getNbOfWinnersDisplayed();
-    if (winnersDisplayed == null) winnersDisplayed = NbOfWinnersDisplayed.ALL;
+    if (winnersDisplayed == null)
+      winnersDisplayed = NbOfWinnersDisplayed.ALL;
     return switch (winnersDisplayed) {
       case THREE -> 3;
-      case FIVE  -> 5;
-      case TEN   -> 10;
-      case ALL   -> Integer.MAX_VALUE;
+      case FIVE -> 5;
+      case TEN -> 10;
+      case ALL -> Integer.MAX_VALUE;
     };
   }
 }
-
