@@ -72,6 +72,9 @@ public class StartNextQuestionAction implements MessageAction {
       if (isLastQuestion) {
         gameService.updateWebsocketGameStatus(game, GameStatus.QUIZ_ENDED);
         gameBroadcastAction.broadcastGameState(connection);
+        if (authorConnection.id().equals(connection.id())) {
+          gameBroadcastAction.broadcastRankingToAuthor(connection, game);
+        }
       } else {
         gameService.nextQuestion(game);
 

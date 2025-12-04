@@ -203,14 +203,9 @@ public class GameBroadcastAction {
             broadcastAllChoices(connection);
         }
 
-        if (game != null && game.getStatus() == GameStatus.DISPLAY_RANKING) {
-            JsonArrayBuilder arrayBuilder = rankingService.buildAllRanksPayload(connection.pathParam(Field.CODE), game);
-
-            webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
-                    .add(Field.TYPE, WebsocketType.ALL_RANKS.name())
-                    .add(Field.PAYLOAD, arrayBuilder)
-                    .build()
-                    .toString());
+        if (game != null
+                && (game.getStatus() == GameStatus.DISPLAY_RANKING || game.getStatus() == GameStatus.QUIZ_ENDED)) {
+            broadcastRankingToAuthor(connection, game);
         }
     }
 
@@ -343,5 +338,16 @@ public class GameBroadcastAction {
         } catch (Exception e) {
             log.warn("[Flashquizz::GameBroadcastAction] Failed to send to {}: {}", connection.id(), e.getMessage());
         }
+    }
+
+    public void broadcastRankingToAuthor(WebSocketConnection connection, Game game) {
+        String code = connection.pathParam(Field.CODE);
+        JsonArrayBuilder arrayBuilder = rankingService.buildAllRanksPayload(code, game);
+
+        webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+                .add(Field.TYPE, WebsocketType.ALL_RANKS.name())
+                .add(Field.PAYLOAD, arrayBuilder)
+                .build()
+                .toString());
     }
 }
