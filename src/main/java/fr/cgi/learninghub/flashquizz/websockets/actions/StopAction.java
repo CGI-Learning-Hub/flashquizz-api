@@ -37,9 +37,11 @@ public class StopAction implements MessageAction {
     try {
       String code = connection.pathParam(Field.CODE);
       Game game = gameService.getWebsocketGameByCode(code);
-      WebSocketConnection authorConnection = gameWebsocket.getAuthorConnection(code);
 
-      if (!authorConnection.id().equals(connection.id())) {
+      String query = connection.handshakeRequest().query();
+      String externalId = webSocketHelper.extractQueryParam(query, Field.EXTERNAL_ID);
+
+      if (externalId == null || !game.getAuthorId().equals(externalId)) {
         webSocketHelper.sendError(connection, "Only the game author can stop the game");
         return;
       }
