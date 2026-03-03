@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   postgres:
@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: flashquizz
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.0
+    image: quay.io/keycloak/keycloak:25.0.6
     container_name: keycloak
     ports:
       - "9001:9001"
@@ -21,7 +21,6 @@ services:
       KC_HOSTNAME: localhost
       KC_HTTP_PORT: 9001
       KC_DB: dev-mem
-      KEYCLOAK_IMPORT: /opt/keycloak/data/import/localhost.json,/opt/keycloak/data/import/localdev.json
     volumes:
       - ./config/localhost.json:/opt/keycloak/data/import/localhost.json
       - ./config/localdev.json:/opt/keycloak/data/import/localdev.json
