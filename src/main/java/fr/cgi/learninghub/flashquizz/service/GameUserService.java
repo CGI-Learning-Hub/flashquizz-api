@@ -33,7 +33,7 @@ public class GameUserService {
         }
     }
 
-    public GameUser getGameUserById(String id, String code) {
+    public GameUser getGameUserById(Long id, String code) {
         return gameUserRepository.findUserInGame(id, code);
     }
 

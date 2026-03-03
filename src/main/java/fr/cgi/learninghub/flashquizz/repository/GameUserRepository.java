@@ -80,7 +80,7 @@ public class GameUserRepository implements PanacheRepository<GameUser> {
         return gameUser;
     }
 
-    public GameUser findUserInGame(String id, String code) {
+    public GameUser findUserInGame(Long id, String code) {
         return find("id = ?1 and game.code = ?2", id, code).firstResult();
     }
 

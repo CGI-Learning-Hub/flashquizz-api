@@ -41,7 +41,9 @@ public class JoinAction implements MessageAction {
         log.debug("[Flashquizz::JoinAction] Received join request from connection: {}", connection.id());
         String username = payload.getString(Field.USERNAME);
         String color = payload.getString(Field.COLOR, null);
-        String id = payload.getString(Field.ID, null);
+        Long id = payload.containsKey(Field.ID) && !payload.isNull(Field.ID)
+            ? payload.getJsonNumber(Field.ID).longValue()
+            : null;
         String externalId = payload.getString(Field.EXTERNAL_ID, null);
         String code = connection.pathParam(Field.CODE);
 

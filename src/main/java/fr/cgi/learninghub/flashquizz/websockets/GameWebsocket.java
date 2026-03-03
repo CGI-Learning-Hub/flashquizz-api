@@ -26,9 +26,11 @@ import jakarta.inject.Inject;
 @WebSocket(path = "/code/{code}")
 public class GameWebsocket {
 
-  Map<String, Map<String, WebSocketConnection>> connectionsByCode = new ConcurrentHashMap<>();
-  Map<String, WebSocketConnection> authorConnections = new ConcurrentHashMap<>();
-  private final Map<String, Long> userByConnections = new ConcurrentHashMap<>();
+  private final Map<String, Map<String, WebSocketConnection>> connectionsByCode = new ConcurrentHashMap<>();
+  private final Map<String, WebSocketConnection> authorConnections = new ConcurrentHashMap<>();
+
+  private final Map<Long, WebSocketConnection> connectionByUser = new ConcurrentHashMap<>();
+  private final Map<String, Long> userByConnection = new ConcurrentHashMap<>();
 
   @Inject
   GameMessageDispatcher dispatcher;
@@ -75,8 +77,8 @@ public class GameWebsocket {
   public void onClose(WebSocketConnection conn) {
     log.debug("[Flashquizz::GameWebsocket::onClose] WebSocket connection closed: {}", conn.id());
     String code = conn.pathParam("code");
-    Map<String, WebSocketConnection> map = connectionsByCode.get(code);
-    if (map != null) {
+
+    connectionsByCode.computeIfPresent(code, (k, map) -> {
       map.remove(conn.id());
       if (map.isEmpty()) {
         connectionsByCode.remove(code);
@@ -84,12 +86,12 @@ public class GameWebsocket {
         // Commenté car on veut garder le cache pour les reconnexions
         // tenantResolver.invalidateCache(code);
       }
-    }
-
-    unregisterUser(conn);
+      return map.isEmpty() ? null : map;
+    });
 
     WebSocketConnection authorConn = authorConnections.get(code);
-    if (authorConn != null && authorConn.id().equals(conn.id())) {
+    boolean isAuthor = authorConn != null && authorConn.id().equals(conn.id());
+    if (isAuthor) {
       authorConnections.remove(code);
       log.info("[Flashquizz::GameWebsocket::onClose] Author connection removed for game {}", code);
     } else {
@@ -112,14 +114,27 @@ public class GameWebsocket {
   }
 
   public void registerUser(WebSocketConnection conn, Long gameUserId) {
-    userByConnections.put(conn.id(), gameUserId);
+    WebSocketConnection oldConn = connectionByUser.get(gameUserId);
+    if (oldConn != null) {
+      userByConnection.remove(oldConn.id());
+    }
+
+    connectionByUser.put(gameUserId, conn);
+    userByConnection.put(conn.id(), gameUserId);
   }
 
   public void unregisterUser(WebSocketConnection conn) {
-    userByConnections.remove(conn.id());
+    Long userId = userByConnection.remove(conn.id());
+    if (userId != null) {
+      connectionByUser.remove(userId);
+    }
   }
 
   public Long getUserIdFor(WebSocketConnection conn) {
-    return userByConnections.get(conn.id());
+    return userByConnection.get(conn.id());
+  }
+
+  public WebSocketConnection getConnectionForUser(Long userId) {
+    return connectionByUser.get(userId);
   }
 }
