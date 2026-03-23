@@ -39,27 +39,34 @@ public class QuizzService {
         return this.createQuizzEntity(quizz);
     }
 
-    public Uni<Quizz> duplicateQuizz(Long quizzId){
+    public Uni<Quizz> duplicateQuizz(Long quizzId, Optional<String> forcedAuthorId) {
         return this.getQuizzById(quizzId)
-                .chain(quizz -> securityHelper.checkOwnership(quizz).chain(() -> {
-                    Quizz copyQuizz = new Quizz(quizz)
-                            .setDeletedAt(null)
-                            .setTrash(false)
-                            .setQuestions(new ArrayList<>())
-                            .setGames(new ArrayList<>());
+                .chain(quizz -> {
+                    Uni<Void> ownershipCheck = forcedAuthorId.isPresent()
+                            ? Uni.createFrom().voidItem() // bypass si pas de authorId
+                            : securityHelper.checkOwnership(quizz).replaceWithVoid();
 
-                    return this.createQuizzEntity(copyQuizz)
-                            .chain(newQuizz -> {
-                                var source = (quizz.getQuestions() == null ? List.<Question>of() :
-                                        quizz.getQuestions().stream()
-                                                .filter(q -> q.getDeletedAt() == null)
-                                                .toList());
+                    return ownershipCheck.chain(() -> {
+                        Quizz copyQuizz = new Quizz(quizz)
+                                .setAuthorId(forcedAuthorId.orElse(quizz.getAuthorId()))
+                                .setDeletedAt(null)
+                                .setTrash(false)
+                                .setQuestions(new ArrayList<>())
+                                .setGames(new ArrayList<>());
 
-                                if (source.isEmpty()) return Uni.createFrom().item(newQuizz);
-                                return questionService.duplicateQuestions(source, newQuizz)
-                                        .replaceWith(newQuizz);
-                            });
-                }))
+                        return this.createQuizzEntity(copyQuizz)
+                                .chain(newQuizz -> {
+                                    var source = (quizz.getQuestions() == null ? List.<Question>of() :
+                                            quizz.getQuestions().stream()
+                                                    .filter(q -> q.getDeletedAt() == null)
+                                                    .toList());
+
+                                    if (source.isEmpty()) return Uni.createFrom().item(newQuizz);
+                                    return questionService.duplicateQuestions(source, newQuizz)
+                                            .replaceWith(newQuizz);
+                                });
+                    });
+                })
                 .onFailure()
                 .recoverWithUni(
                         UniFailureHelper.recoverFailureWithLog(
@@ -209,5 +216,28 @@ public class QuizzService {
         return quizzRepository.createQuizz(quizz)
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "createQuizzEntity", "Failed to create quizz", err, new QuizzCreateException()));
+    }
+
+    @Transactional
+    public Quizz createTemplateQuizz(String title, List<Question> questions) {
+        Quizz quizz = new Quizz();
+        quizz.setTitle(title)
+                .setAuthorId(null)
+                .setPublic(false)
+                .setTrash(false)
+                .setDisplayRanking(DisplayRanking.NEVER)
+                .setQuestions(new ArrayList<>())
+                .setGames(new ArrayList<>());
+
+        Quizz saved = quizzRepository.persistAndFlush(quizz);
+
+        questions.forEach(q -> {
+            q.setQuizz(saved)
+                    .setOrderNum((long) (saved.getQuestions().size() + 1));
+            questionRepository.persist(q);
+            saved.getQuestions().add(q);
+        });
+
+        return saved;
     }
 }

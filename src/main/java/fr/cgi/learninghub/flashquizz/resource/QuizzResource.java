@@ -102,7 +102,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> duplicateQuizz(@PathParam(Field.QUIZZ_ID) Long quizzId) {
-        return quizzService.duplicateQuizz(quizzId)
+        return quizzService.duplicateQuizz(quizzId, Optional.empty())
                 .replaceWith(Response.noContent().build());
     }
 

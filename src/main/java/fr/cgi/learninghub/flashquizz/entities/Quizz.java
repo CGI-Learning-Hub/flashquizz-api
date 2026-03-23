@@ -58,6 +58,9 @@ public class Quizz extends PanacheEntity implements Authorizable {
     @JsonIgnore
     private List<Game> games;
 
+    @OneToOne(mappedBy = "quizz", cascade = CascadeType.ALL, orphanRemoval = true)
+    private TemplateQuizz templateQuizz;
+
     public Quizz(CreateQuizzRequest createQuizzRequest, String userId){
         setTitle(createQuizzRequest.getTitle())
             .setImage(
@@ -213,4 +216,7 @@ public class Quizz extends PanacheEntity implements Authorizable {
         }
         return this;
     }
+
+    public TemplateQuizz getTemplateQuizz() { return templateQuizz; }
+    public boolean isTemplate() { return templateQuizz != null; }
 }
