@@ -2,6 +2,8 @@ package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
+import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
+import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.quizz.*;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
@@ -19,6 +21,7 @@ import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Transactional
 @ApplicationScoped
@@ -35,6 +38,9 @@ public class QuizzService {
     GameService gameService;
 
     public Uni<Quizz> createQuizz(CreateQuizzRequest createQuizzRequest, String userId) {
+        if (createQuizzRequest.getImage() == null) {
+            return Uni.createFrom().failure(new QuizzCreateException());
+        }
         Quizz quizz = new Quizz(createQuizzRequest, userId);
         return this.createQuizzEntity(quizz);
     }
@@ -226,18 +232,18 @@ public class QuizzService {
                 .setPublic(false)
                 .setTrash(false)
                 .setDisplayRanking(DisplayRanking.NEVER)
+                .setNbOfWinnersDisplayed(NbOfWinnersDisplayed.THREE)
                 .setQuestions(new ArrayList<>())
                 .setGames(new ArrayList<>());
 
-        Quizz saved = quizzRepository.persistAndFlush(quizz);
+        quizzRepository.persist(quizz);
 
         questions.forEach(q -> {
-            q.setQuizz(saved)
-                    .setOrderNum((long) (saved.getQuestions().size() + 1));
-            questionRepository.persist(q);
-            saved.getQuestions().add(q);
+            q.setQuizz(quizz)
+                    .setOrderNum((long) (quizz.getQuestions().size() + 1));
+            quizz.getQuestions().add(q);
         });
 
-        return saved;
+        return quizz;
     }
 }

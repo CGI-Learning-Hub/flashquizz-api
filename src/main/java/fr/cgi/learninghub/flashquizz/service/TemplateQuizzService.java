@@ -2,12 +2,16 @@ package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.entities.TemplateQuizz;
+import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
+import fr.cgi.learninghub.flashquizz.model.quizz.QuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.repository.TemplateQuizzRepository;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 @Transactional
@@ -19,7 +23,7 @@ public class TemplateQuizzService {
     @Inject SecurityHelper securityHelper;
 
     public List<TemplateQuizz> getAllTemplates() {
-        return Uni.createFrom().item(templateQuizzRepository.findAllTemplates());
+        return templateQuizzRepository.findAllTemplates();
     }
 
     public long countTemplates() {
@@ -32,13 +36,13 @@ public class TemplateQuizzService {
         return template;
     }
 
-    public Uni<QuizzApiResponse> duplicateTemplate(Long templateQuizzId) {
+    public Uni<Void> duplicateTemplate(Long templateQuizzId) {
         TemplateQuizz template = templateQuizzRepository.findByIdOptional(templateQuizzId)
                 .orElseThrow(() -> new RuntimeException("Template not found"));
 
         return quizzService.duplicateQuizz(
                 template.getQuizz().getId(),
                 Optional.of(securityHelper.getCurrentUserId())
-        ).map(QuizzApiResponse::new);
+        ).replaceWithVoid();
     }
 }

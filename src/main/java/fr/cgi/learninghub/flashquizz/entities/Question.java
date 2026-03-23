@@ -244,6 +244,11 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
+    public Question setChoices(List<Choice> choices) {
+        this.choices = choices;
+        return this;
+    }
+
     public List<Choice> getChoices() {
         return this.choices;
     }

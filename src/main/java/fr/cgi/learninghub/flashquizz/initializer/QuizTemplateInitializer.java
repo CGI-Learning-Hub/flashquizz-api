@@ -7,6 +7,7 @@ import fr.cgi.learninghub.flashquizz.resolver.HibernateSchemaTenantResolver;
 import fr.cgi.learninghub.flashquizz.service.QuizzService;
 import fr.cgi.learninghub.flashquizz.service.TemplateQuizzService;
 import io.quarkus.runtime.StartupEvent;
+import io.quarkus.hibernate.orm.PersistenceUnitExtension;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -20,7 +21,7 @@ import java.util.Optional;
 @ApplicationScoped
 public class QuizTemplateInitializer {
 
-    @Inject HibernateSchemaTenantResolver tenantResolver;
+    @Inject @PersistenceUnitExtension HibernateSchemaTenantResolver tenantResolver;
     @Inject TemplateQuizzService templateQuizzService;
     @Inject QuizzService quizzService;
 
