@@ -140,6 +140,7 @@ public class GameTimerService {
         tenantResolver.registerTenantForGame(code, currentTenant);
       }
       final String tenant = currentTenant;
+      final boolean isWordCloud = current.getQuestion().getType() == QuestionType.WORD_CLOUD;
 
       long periodicId = vertx.setPeriodic(1000, tId -> {
         vertx.executeBlocking((Callable<Void>) () -> {
@@ -148,7 +149,7 @@ public class GameTimerService {
 
             int responses  = countResponses(currentQuestionId);
             int allPlayers = countPlayers(code);
-            boolean everyoneAnswered = (allPlayers > 0) && (responses >= allPlayers);
+            boolean everyoneAnswered = !isWordCloud && (allPlayers > 0) && (responses >= allPlayers);
 
             if (everyoneAnswered) {
               webSocketHelper.broadcastByCode(code, Json.createObjectBuilder()

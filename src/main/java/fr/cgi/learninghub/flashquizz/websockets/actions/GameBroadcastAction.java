@@ -13,6 +13,7 @@ import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.entities.GameResponse;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
+import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.model.gameQuestion.GameQuestionWebsocketResponse;
 import fr.cgi.learninghub.flashquizz.model.gameResponse.ChoiceCountResponse;
@@ -132,16 +133,31 @@ public class GameBroadcastAction {
 
             broadcastAllChoices(connection, false);
 
-            GameResponse response = gameResponseService.getResponseByUserId(currentQuestion, gameUser);
-            if (response != null) {
-                List<Choice> choices = response.getChoices();
+            boolean isWordCloud = currentQuestion.getQuestion().getType() == QuestionType.WORD_CLOUD;
+
+            if (isWordCloud) {
+                List<GameResponse> userResponses = gameResponseService.getResponsesByUser(currentQuestion, gameUser);
+                int maxWords = currentQuestion.getQuestion().getMaxWords();
                 safeSend(connection, Json.createObjectBuilder()
-                        .add(Field.TYPE, WebsocketType.ANSWER.name())
+                        .add(Field.TYPE, WebsocketType.STATUS.name())
                         .add(Field.PAYLOAD, Json.createObjectBuilder()
-                                .add(Field.CHOICE_ID,
-                                        Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
+                                .add(Field.STATUS, game.getStatus().name())
+                                .add(Field.USER_WORD_CLOUD_COUNT, userResponses.size())
+                                .add(Field.MAX_WORDS, maxWords))
                         .build()
                         .toString());
+            } else {
+                GameResponse response = gameResponseService.getResponseByUserId(currentQuestion, gameUser);
+                if (response != null) {
+                    List<Choice> choices = response.getChoices();
+                    safeSend(connection, Json.createObjectBuilder()
+                            .add(Field.TYPE, WebsocketType.ANSWER.name())
+                            .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                    .add(Field.CHOICE_ID,
+                                            Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
+                            .build()
+                            .toString());
+                }
             }
         } else if (game.getStatus() == GameStatus.DISPLAY_RESULTS) {
             if (currentQuestion == null)
@@ -149,16 +165,29 @@ public class GameBroadcastAction {
 
             broadcastAllChoices(connection, false);
 
-            GameResponse response = gameResponseService.getResponseByUserId(currentQuestion, gameUser);
-            if (response != null) {
-                List<Choice> choices = response.getChoices();
+            boolean isWordCloud = currentQuestion.getQuestion().getType() == QuestionType.WORD_CLOUD;
+
+            if (isWordCloud) {
+                List<GameResponse> userResponses = gameResponseService.getResponsesByUser(currentQuestion, gameUser);
                 safeSend(connection, Json.createObjectBuilder()
-                        .add(Field.TYPE, WebsocketType.ANSWER.name())
+                        .add(Field.TYPE, WebsocketType.STATUS.name())
                         .add(Field.PAYLOAD, Json.createObjectBuilder()
-                                .add(Field.CHOICE_ID,
-                                        Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
+                                .add(Field.STATUS, game.getStatus().name())
+                                .add(Field.USER_WORD_CLOUD_COUNT, userResponses.size()))
                         .build()
                         .toString());
+            } else {
+                GameResponse response = gameResponseService.getResponseByUserId(currentQuestion, gameUser);
+                if (response != null) {
+                    List<Choice> choices = response.getChoices();
+                    safeSend(connection, Json.createObjectBuilder()
+                            .add(Field.TYPE, WebsocketType.ANSWER.name())
+                            .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                    .add(Field.CHOICE_ID,
+                                            Json.createArrayBuilder(choices.stream().map(Choice::getId).toList())))
+                            .build()
+                            .toString());
+                }
             }
         }
     }

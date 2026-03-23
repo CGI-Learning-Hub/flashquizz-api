@@ -40,6 +40,9 @@ public class GameResponse extends PanacheEntity implements Authorizable {
     @Column(name = "points", nullable = false)
     private Integer points = 0;
 
+    @Column(name = "word_cloud_answer")
+    private String wordCloudAnswer;
+
     public GameResponse() {}
 
     public GameResponse(GameQuestion gameQuestion, GameUser gameUser, List<Choice> choices, Integer points) {
@@ -103,6 +106,15 @@ public class GameResponse extends PanacheEntity implements Authorizable {
         return this; 
     }
 
+    public String getWordCloudAnswer() {
+        return wordCloudAnswer;
+    }
+
+    public GameResponse setWordCloudAnswer(String wordCloudAnswer) {
+        this.wordCloudAnswer = wordCloudAnswer;
+        return this;
+    }
+
     public Long getId() {
         return id;
     }
@@ -122,6 +134,7 @@ public class GameResponse extends PanacheEntity implements Authorizable {
             .add(Field.GAME_QUESTION, this.getGameQuestion().toJsonObjectBuilder())
             .add(Field.CHOICES, arr)
             .add(Field.RESPONSE_TIME, this.getResponseTime().toEpochMilli())
-            .add(Field.POINTS, this.getPoints());
+            .add(Field.POINTS, this.getPoints())
+            .add(Field.WORD_CLOUD_ANSWER, this.wordCloudAnswer != null ? this.wordCloudAnswer : "");
     }
 }

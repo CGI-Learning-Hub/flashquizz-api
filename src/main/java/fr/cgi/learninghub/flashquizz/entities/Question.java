@@ -57,6 +57,12 @@ public class Question extends PanacheEntity implements Authorizable {
     @Column(name = "deleted_at")
     private Date deletedAt;
 
+    @Column(name = "color_palette")
+    private String colorPalette;
+
+    @Column(name = "max_words")
+    private Integer maxWords;
+
     @CreationTimestamp
     @Column(name = "creation_date", nullable = false)
     private Date creationDate;
@@ -155,6 +161,14 @@ public class Question extends PanacheEntity implements Authorizable {
         return creationDate;
     }
 
+    public String getColorPalette() {
+        return colorPalette;
+    }
+
+    public Integer getMaxWords() {
+        return maxWords;
+    }
+
     public Question setCreationDate(Date creationDate) {
         this.creationDate = creationDate;
         return this;
@@ -220,6 +234,16 @@ public class Question extends PanacheEntity implements Authorizable {
         return this;
     }
 
+    public Question setColorPalette(String colorPalette) {
+        this.colorPalette = colorPalette;
+        return this;
+    }
+
+    public Question setMaxWords(Integer maxWords) {
+        this.maxWords = maxWords;
+        return this;
+    }
+
     public List<Choice> getChoices() {
         return this.choices;
     }
@@ -259,6 +283,8 @@ public class Question extends PanacheEntity implements Authorizable {
         updateQuestionRequest.getExistingMedia().ifPresent(this::setMediaFile);
         updateQuestionRequest.getMediaType().ifPresent(this::setMediaType);
         updateQuestionRequest.getMediaLink().ifPresent(this::setMediaLink);
+        updateQuestionRequest.getColorPalette().ifPresent(this::setColorPalette);
+        updateQuestionRequest.getMaxWords().ifPresent(this::setMaxWords);
         Optional.ofNullable(updateQuestionRequest.getChoices())
                 .ifPresent(choices -> {
                     this.choices.clear();
@@ -328,6 +354,12 @@ public class Question extends PanacheEntity implements Authorizable {
             JsonArrayBuilder arrayBuilder = Json.createArrayBuilder();
             this.getChoices().forEach(choice -> arrayBuilder.add(choice.toJsonObjectBuilder()));
             builder.add(Field.CHOICES, arrayBuilder);
+        }
+        if (this.getColorPalette() != null) {
+            builder.add(Field.COLOR_PALETTE, this.getColorPalette());
+        }
+        if (this.getMaxWords() != null) {
+            builder.add(Field.MAX_WORDS, this.getMaxWords());
         }
 
         return builder;

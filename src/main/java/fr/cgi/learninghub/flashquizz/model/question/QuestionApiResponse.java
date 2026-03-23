@@ -58,6 +58,12 @@ public class QuestionApiResponse {
     @NotNull
     private List<ChoiceApiResponse> choices;
 
+    @JsonProperty("colorPalette")
+    private String colorPalette;
+
+    @JsonProperty("maxWords")
+    private Integer maxWords;
+
     public QuestionApiResponse(Question question) {
         this.setId(question.getId())
                 .setType(question.getType())
@@ -70,7 +76,9 @@ public class QuestionApiResponse {
                 .setMediaFile(question.getMediaFile())
                 .setMediaLink(question.getMediaLink())
                 .setMediaType(question.getMediaType())
-                .setChoices(question.getChoices().stream().map(ChoiceApiResponse::new).collect(Collectors.toList()));
+                .setChoices(question.getChoices().stream().map(ChoiceApiResponse::new).collect(Collectors.toList()))
+                .setColorPalette(question.getColorPalette())
+                .setMaxWords(question.getMaxWords());;
     }
 
     public QuestionApiResponse() {}
@@ -180,6 +188,24 @@ public class QuestionApiResponse {
 
     public QuestionApiResponse setChoices(List<ChoiceApiResponse> choices) {
         this.choices = choices;
+        return this;
+    }
+
+    public String getColorPalette() {
+        return colorPalette;
+    }
+
+    public QuestionApiResponse setColorPalette(String colorPalette) {
+        this.colorPalette = colorPalette;
+        return this;
+    }
+
+    public Integer getMaxWords() {
+        return maxWords;
+    }
+
+    public QuestionApiResponse setMaxWords(Integer maxWords) {
+        this.maxWords = maxWords;
         return this;
     }
 }

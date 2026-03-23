@@ -45,6 +45,24 @@ public class GameResponseService {
     }
   }
 
+  public GameResponse createWordCloudResponse(GameQuestion gameQuestion, GameUser gameUser, String word, Instant responseTime) {
+    try {
+      GameResponse gameResponse = new GameResponse(gameQuestion, gameUser, List.of(), 0, responseTime);
+      gameResponse.setWordCloudAnswer(word);
+      GameResponse saved = gameResponseRepository.createGameResponse(gameResponse);
+      return saved;
+    } catch (Exception e) {
+      log.error("[GameResponseService::createWordCloudResponse] Failed to create word cloud response", e);
+      throw new RuntimeException("Failed to create word cloud response", e);
+    }
+  }
+
+  public Map<String, Long> getWordCloudAnswers(GameQuestion gameQuestion) {
+    return getResponses(gameQuestion).stream()
+            .filter(r -> r.getWordCloudAnswer() != null)
+            .collect(Collectors.groupingBy(GameResponse::getWordCloudAnswer, Collectors.counting()));
+  }
+
   public List<GameResponse> getResponses(GameQuestion gameQuestion) {
     Long gqId = gameQuestion != null ? gameQuestion.getId() : null;
     List<GameResponse> list = gameResponseRepository.getResponses(gqId);
@@ -80,6 +98,9 @@ public class GameResponseService {
       .collect(Collectors.toList());
   }
 
+  public List<GameResponse> getResponsesByUser(GameQuestion gameQuestion, GameUser user) {
+    return gameResponseRepository.find("gameQuestion = ?1 and gameUser = ?2", gameQuestion, user).list();
+  }
 
   public Integer calculatePoints(List<Choice> choices, GameQuestion gameQuestion, Instant responseTime) {
     QuestionType type = gameQuestion != null && gameQuestion.getQuestion() != null ? gameQuestion.getQuestion().getType() : null;

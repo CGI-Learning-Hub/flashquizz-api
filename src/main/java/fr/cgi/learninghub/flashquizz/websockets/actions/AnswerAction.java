@@ -3,6 +3,7 @@ package fr.cgi.learninghub.flashquizz.websockets.actions;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.entities.GameResponse;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import fr.cgi.learninghub.flashquizz.enums.GameStatus;
+import fr.cgi.learninghub.flashquizz.enums.QuestionType;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
 import fr.cgi.learninghub.flashquizz.helper.WebSocketHelper;
 import fr.cgi.learninghub.flashquizz.service.ChoiceService;
@@ -30,12 +32,13 @@ import jakarta.json.Json;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
 import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
 public class AnswerAction implements MessageAction {
-    
+
     @Inject GameService gameService;
     @Inject GameUserService gameUserService;
     @Inject ChoiceService choiceService;
@@ -55,7 +58,7 @@ public class AnswerAction implements MessageAction {
     public void handle(WebSocketConnection connection, JsonObject payload) {
         log.debug("[Flashquizz::AnswerAction] Received answer request from connection: {}", connection.id());
         try {
-            Instant responseTime = Instant.now(); // calculate before all
+            Instant responseTime = Instant.now();
             Long userId = gameWebsocket.getUserIdFor(connection);
             if (userId == null) {
                 webSocketHelper.sendError(connection, "Unknown user");
@@ -78,57 +81,95 @@ public class AnswerAction implements MessageAction {
                 return;
             }
 
-            List<Long> choiceIds = new ArrayList<>();
-            JsonValue raw = payload.get(Field.CHOICE_ID);
-            if (raw.getValueType() == JsonValue.ValueType.ARRAY) {
-                for (JsonValue choiceId : payload.getJsonArray(Field.CHOICE_ID)) {
-                    choiceIds.add(((JsonNumber) choiceId).longValue());
+            boolean isWordCloud = currentQuestion.getQuestion().getType() == QuestionType.WORD_CLOUD;
+
+            if (isWordCloud) {
+                List<GameResponse> userResponses = gameResponseService.getResponsesByUser(currentQuestion, user);
+                int maxWords = currentQuestion.getQuestion().getMaxWords() != null
+                        ? currentQuestion.getQuestion().getMaxWords()
+                        : 1;
+
+                if (maxWords != -1 && userResponses.size() >= maxWords) {
+                    webSocketHelper.sendError(connection, "Max words reached");
+                    return;
                 }
+
+                String word = payload.getString(Field.WORD_CLOUD_ANSWER);
+                gameResponseService.createWordCloudResponse(currentQuestion, user, word, responseTime);
+
+                Map<String, Long> wordCounts = gameResponseService.getWordCloudAnswers(currentQuestion);
+                long totalAnswers = wordCounts.values().stream().mapToLong(Long::longValue).sum();
+
+                JsonObjectBuilder wordMapBuilder = Json.createObjectBuilder();
+                wordCounts.forEach((w, count) -> wordMapBuilder.add(w, count));
+
+                webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                .add(Field.ALL_ANSWERS_SIZE, totalAnswers)
+                                .add(Field.WORD_CLOUD_ANSWERS, wordMapBuilder))
+                        .build()
+                        .toString());
+
+                webSocketHelper.sendMessage(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.ANSWER.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder()
+                                .add(Field.WORD_CLOUD_ANSWER, word)
+                                .add(Field.USER_WORD_CLOUD_COUNT, userResponses.size() + 1))
+                        .build()
+                        .toString());
+
             } else {
-                choiceIds.add(payload.getJsonNumber(Field.CHOICE_ID).longValue());
-            }
+                List<Long> choiceIds = new ArrayList<>();
+                JsonValue raw = payload.get(Field.CHOICE_ID);
+                if (raw.getValueType() == JsonValue.ValueType.ARRAY) {
+                    for (JsonValue choiceId : payload.getJsonArray(Field.CHOICE_ID)) {
+                        choiceIds.add(((JsonNumber) choiceId).longValue());
+                    }
+                } else {
+                    choiceIds.add(payload.getJsonNumber(Field.CHOICE_ID).longValue());
+                }
 
-            List<Choice> choices = choiceIds.stream()
-                .map(choiceService::getWebsocketChoiceById)
-                .collect(Collectors.toList());
+                List<Choice> choices = choiceIds.stream()
+                        .map(choiceService::getWebsocketChoiceById)
+                        .collect(Collectors.toList());
 
-            Boolean isScoreable = !currentQuestion.getQuestion().isPoll() && currentQuestion.getQuestion().isScoreable();
+                Boolean isScoreable = !currentQuestion.getQuestion().isPoll() && currentQuestion.getQuestion().isScoreable();
 
-            if (isScoreable) {
-                Integer points = gameResponseService.calculatePoints(choices, currentQuestion, responseTime);
+                if (isScoreable) {
+                    Integer points = gameResponseService.calculatePoints(choices, currentQuestion, responseTime);
+                    gameResponseService.createGameResponse(currentQuestion, user, choices, points, responseTime);
+                    gameUserService.addPoints(user, points);
+                } else {
+                    gameResponseService.createGameResponse(currentQuestion, user, choices, 0, responseTime);
+                }
 
-                gameResponseService.createGameResponse(currentQuestion, user, choices, points, responseTime);
+                List<GameResponse> gameResponses = gameResponseService.getResponses(currentQuestion);
 
-                gameUserService.addPoints(user, points);
-            } else {
-                gameResponseService.createGameResponse(currentQuestion, user, choices, 0, responseTime);
-            }
+                webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_ANSWERS_SIZE, gameResponses.size()))
+                        .build()
+                        .toString());
 
-            List<GameResponse> gameResponses = gameResponseService.getResponses(currentQuestion);
-
-            webSocketHelper.sendMessageToAuthor(connection, Json.createObjectBuilder()
-                .add(Field.TYPE, WebsocketType.ALL_ANSWERS.name())
-                .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.ALL_ANSWERS_SIZE, gameResponses.size()))
-                .build()
-                .toString());
-
-            JsonArrayBuilder arr = Json.createArrayBuilder();
+                JsonArrayBuilder arr = Json.createArrayBuilder();
                 choiceIds.forEach(arr::add);
 
-            webSocketHelper.sendMessage(connection, Json.createObjectBuilder()
-                .add(Field.TYPE, WebsocketType.ANSWER.name())
-                .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.CHOICE_ID, arr.build()))
-                .build()
-                .toString());
-            
+                webSocketHelper.sendMessage(connection, Json.createObjectBuilder()
+                        .add(Field.TYPE, WebsocketType.ANSWER.name())
+                        .add(Field.PAYLOAD, Json.createObjectBuilder().add(Field.CHOICE_ID, arr.build()))
+                        .build()
+                        .toString());
+            }
+
             gameBroadcastAction.broadcastGameState(connection);
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(
-                AnswerAction.class.getName(),
-                "answer",
-                "Failed to answer",
-                e,
-                new WebApplicationException("Failed to answer", 500));
+                    AnswerAction.class.getName(),
+                    "answer",
+                    "Failed to answer",
+                    e,
+                    new WebApplicationException("Failed to answer", 500));
             webSocketHelper.sendError(connection, e, "Failed to handle answer request");
         }
     }

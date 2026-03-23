@@ -86,6 +86,16 @@ public class UpdateQuestionRequest {
     @JsonProperty("choices")
     private CreateChoiceListWrapper choicesWrapper;
 
+    @RestForm("colorPalette")
+    @PartType("text/plain")
+    @JsonProperty("colorPalette")
+    private Optional<String> colorPalette;
+
+    @RestForm("maxWords")
+    @PartType("text/plain")
+    @JsonProperty("maxWords")
+    private Optional<Integer> maxWords;
+
     public UpdateQuestionRequest() {}
 
     public Optional<QuestionType> getType() {
@@ -194,5 +204,23 @@ public class UpdateQuestionRequest {
 
     public List<CreateChoiceRequest> getChoices() {
         return this.choicesWrapper == null ? null : choicesWrapper.getChoices();
+    }
+
+    public Optional<String> getColorPalette() {
+        return colorPalette;
+    }
+
+    public UpdateQuestionRequest setColorPalette(Optional<String> colorPalette) {
+        this.colorPalette = colorPalette;
+        return this;
+    }
+
+    public Optional<Integer> getMaxWords() {
+        return maxWords;
+    }
+
+    public UpdateQuestionRequest setMaxWords(Optional<Integer> maxWords) {
+        this.maxWords = maxWords;
+        return this;
     }
 }
