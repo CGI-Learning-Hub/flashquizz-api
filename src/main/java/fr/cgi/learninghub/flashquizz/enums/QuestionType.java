@@ -7,7 +7,8 @@ public enum QuestionType {
     BOOLEAN("BOOLEAN"),
     UNIQUE("UNIQUE"),
     MULTIPLE("MULTIPLE"),
-    PRESENTATION("PRESENTATION");
+    PRESENTATION("PRESENTATION"),
+    WORD_CLOUD("WORD_CLOUD");
 
     private final String value;
 
