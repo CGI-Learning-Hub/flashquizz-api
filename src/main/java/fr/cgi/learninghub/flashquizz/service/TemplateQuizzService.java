@@ -4,6 +4,7 @@ import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.entities.TemplateQuizz;
 import fr.cgi.learninghub.flashquizz.helper.SecurityHelper;
 import fr.cgi.learninghub.flashquizz.model.quizz.QuizzApiResponse;
+import fr.cgi.learninghub.flashquizz.model.template.TemplateQuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.repository.TemplateQuizzRepository;
 import fr.cgi.learninghub.flashquizz.repository.QuizzRepository;
 import io.smallrye.mutiny.Uni;
@@ -22,8 +23,11 @@ public class TemplateQuizzService {
     @Inject QuizzService quizzService;
     @Inject SecurityHelper securityHelper;
 
-    public List<TemplateQuizz> getAllTemplates() {
-        return templateQuizzRepository.findAllTemplates();
+    public List<TemplateQuizzApiResponse> getAllTemplates() {
+        return templateQuizzRepository.findAllTemplates()
+                .stream()
+                .map(TemplateQuizzApiResponse::new)
+                .toList();
     }
 
     public long countTemplates() {
