@@ -1,6 +1,7 @@
 package fr.cgi.learninghub.flashquizz.resource;
 
 import fr.cgi.learninghub.flashquizz.entities.TemplateQuizz;
+import fr.cgi.learninghub.flashquizz.model.quizz.QuizzApiResponse;
 import fr.cgi.learninghub.flashquizz.service.TemplateQuizzService;
 import io.quarkus.security.Authenticated;
 import io.smallrye.mutiny.Uni;
@@ -46,12 +47,15 @@ public class TemplateQuizzResource {
     @POST
     @Path("/{templateId}/duplicate")
     @Operation(description = "Duplicate a template as a new quizz")
-    @APIResponse(responseCode = "204", description = "No Content")
+    @APIResponse(responseCode = "200",
+            description = "Quizz created successfully",
+            content = @Content(mediaType = "application/json",
+                    schema = @Schema(implementation = QuizzApiResponse.class)))
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "404", description = "Template not found")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> duplicateTemplate(@PathParam("templateId") Long templateId) {
         return templateQuizzService.duplicateTemplate(templateId)
-                .replaceWith(Response.noContent().build());
+                .map(quizz -> Response.ok(quizz).build());
     }
 }

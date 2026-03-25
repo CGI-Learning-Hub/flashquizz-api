@@ -40,13 +40,11 @@ public class TemplateQuizzService {
         return template;
     }
 
-    public Uni<Void> duplicateTemplate(Long templateQuizzId) {
+    public Uni<QuizzApiResponse> duplicateTemplate(Long templateQuizzId) {
         TemplateQuizz template = templateQuizzRepository.findByIdOptional(templateQuizzId)
                 .orElseThrow(() -> new RuntimeException("Template not found"));
 
-        return quizzService.duplicateQuizz(
-                template.getQuizz().getId(),
-                Optional.of(securityHelper.getCurrentUserId())
-        ).replaceWithVoid();
+        Quizz quizz = template.getQuizz();
+        return quizzService.duplicateQuizzFromEntity(quizz, securityHelper.getCurrentUserId());
     }
 }

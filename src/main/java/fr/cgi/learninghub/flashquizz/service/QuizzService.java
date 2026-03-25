@@ -209,6 +209,34 @@ public class QuizzService {
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "updateQuizzEntity", "Failed to update quizz", err, new QuizzUpdateException()));
     }
 
+    public Uni<QuizzApiResponse> duplicateQuizzFromEntity(Quizz quizz, String authorId) {
+        Quizz copyQuizz = new Quizz(quizz)
+                .setAuthorId(authorId)
+                .setDeletedAt(null)
+                .setTrash(false)
+                .setQuestions(new ArrayList<>())
+                .setGames(new ArrayList<>());
+
+        return this.createQuizzEntity(copyQuizz)
+                .chain(newQuizz -> {
+                    var source = quizz.getQuestions() == null ? List.<Question>of() :
+                            quizz.getQuestions().stream()
+                                    .filter(q -> q.getDeletedAt() == null)
+                                    .toList();
+                    if (source.isEmpty()) return Uni.createFrom().item(newQuizz);
+                    return questionService.duplicateQuestions(source, newQuizz).replaceWith(newQuizz);
+                })
+                .map(newQuizz -> new QuizzApiResponse(newQuizz, null))
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "duplicateQuizzFromEntity",
+                                "Failed to duplicate quizz from entity",
+                                new QuizzDuplicateException()
+                        ));
+    }
+
     private Uni<Void> deleteFileIfNoDuplicate(Quizz quizz){
         return quizzRepository.getQuizzCountByFiles(quizz)
                 .chain(count -> filesService.deleteFile(count, quizz.getImage()))
