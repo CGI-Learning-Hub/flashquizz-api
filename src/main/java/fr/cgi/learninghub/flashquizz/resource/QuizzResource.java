@@ -25,6 +25,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import java.util.Optional;
+
 @Path("/quizz")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Quizz", description = "This API is used to manage quizz")
@@ -102,7 +104,7 @@ public class QuizzResource {
     @APIResponse(responseCode = "401", description = "Unauthorized")
     @APIResponse(responseCode = "500", description = "Internal Server Error")
     public Uni<Response> duplicateQuizz(@PathParam(Field.QUIZZ_ID) Long quizzId) {
-        return quizzService.duplicateQuizz(quizzId)
+        return quizzService.duplicateQuizz(quizzId, Optional.empty())
                 .replaceWith(Response.noContent().build());
     }
 

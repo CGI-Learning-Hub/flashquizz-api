@@ -2,6 +2,8 @@ package fr.cgi.learninghub.flashquizz.service;
 
 import fr.cgi.learninghub.flashquizz.entities.Question;
 import fr.cgi.learninghub.flashquizz.entities.Quizz;
+import fr.cgi.learninghub.flashquizz.enums.DisplayRanking;
+import fr.cgi.learninghub.flashquizz.enums.NbOfWinnersDisplayed;
 import fr.cgi.learninghub.flashquizz.exception.file.FileDeleteException;
 import fr.cgi.learninghub.flashquizz.exception.quizz.*;
 import fr.cgi.learninghub.flashquizz.helper.LogHelper;
@@ -19,6 +21,7 @@ import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Transactional
 @ApplicationScoped
@@ -35,31 +38,41 @@ public class QuizzService {
     GameService gameService;
 
     public Uni<Quizz> createQuizz(CreateQuizzRequest createQuizzRequest, String userId) {
+        if (createQuizzRequest.getImage() == null) {
+            return Uni.createFrom().failure(new QuizzCreateException());
+        }
         Quizz quizz = new Quizz(createQuizzRequest, userId);
         return this.createQuizzEntity(quizz);
     }
 
-    public Uni<Quizz> duplicateQuizz(Long quizzId){
+    public Uni<Quizz> duplicateQuizz(Long quizzId, Optional<String> forcedAuthorId) {
         return this.getQuizzById(quizzId)
-                .chain(quizz -> securityHelper.checkOwnership(quizz).chain(() -> {
-                    Quizz copyQuizz = new Quizz(quizz)
-                            .setDeletedAt(null)
-                            .setTrash(false)
-                            .setQuestions(new ArrayList<>())
-                            .setGames(new ArrayList<>());
+                .chain(quizz -> {
+                    Uni<Void> ownershipCheck = forcedAuthorId.isPresent()
+                            ? Uni.createFrom().voidItem() // bypass si pas de authorId
+                            : securityHelper.checkOwnership(quizz).replaceWithVoid();
 
-                    return this.createQuizzEntity(copyQuizz)
-                            .chain(newQuizz -> {
-                                var source = (quizz.getQuestions() == null ? List.<Question>of() :
-                                        quizz.getQuestions().stream()
-                                                .filter(q -> q.getDeletedAt() == null)
-                                                .toList());
+                    return ownershipCheck.chain(() -> {
+                        Quizz copyQuizz = new Quizz(quizz)
+                                .setAuthorId(forcedAuthorId.orElse(quizz.getAuthorId()))
+                                .setDeletedAt(null)
+                                .setTrash(false)
+                                .setQuestions(new ArrayList<>())
+                                .setGames(new ArrayList<>());
 
-                                if (source.isEmpty()) return Uni.createFrom().item(newQuizz);
-                                return questionService.duplicateQuestions(source, newQuizz)
-                                        .replaceWith(newQuizz);
-                            });
-                }))
+                        return this.createQuizzEntity(copyQuizz)
+                                .chain(newQuizz -> {
+                                    var source = (quizz.getQuestions() == null ? List.<Question>of() :
+                                            quizz.getQuestions().stream()
+                                                    .filter(q -> q.getDeletedAt() == null)
+                                                    .toList());
+
+                                    if (source.isEmpty()) return Uni.createFrom().item(newQuizz);
+                                    return questionService.duplicateQuestions(source, newQuizz)
+                                            .replaceWith(newQuizz);
+                                });
+                    });
+                })
                 .onFailure()
                 .recoverWithUni(
                         UniFailureHelper.recoverFailureWithLog(
@@ -196,6 +209,34 @@ public class QuizzService {
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "updateQuizzEntity", "Failed to update quizz", err, new QuizzUpdateException()));
     }
 
+    public Uni<QuizzApiResponse> duplicateQuizzFromEntity(Quizz quizz, String authorId) {
+        Quizz copyQuizz = new Quizz(quizz)
+                .setAuthorId(authorId)
+                .setDeletedAt(null)
+                .setTrash(false)
+                .setQuestions(new ArrayList<>())
+                .setGames(new ArrayList<>());
+
+        return this.createQuizzEntity(copyQuizz)
+                .chain(newQuizz -> {
+                    var source = quizz.getQuestions() == null ? List.<Question>of() :
+                            quizz.getQuestions().stream()
+                                    .filter(q -> q.getDeletedAt() == null)
+                                    .toList();
+                    if (source.isEmpty()) return Uni.createFrom().item(newQuizz);
+                    return questionService.duplicateQuestions(source, newQuizz).replaceWith(newQuizz);
+                })
+                .map(newQuizz -> new QuizzApiResponse(newQuizz, null))
+                .onFailure()
+                .recoverWithUni(
+                        UniFailureHelper.recoverFailureWithLog(
+                                this.getClass().getSimpleName(),
+                                "duplicateQuizzFromEntity",
+                                "Failed to duplicate quizz from entity",
+                                new QuizzDuplicateException()
+                        ));
+    }
+
     private Uni<Void> deleteFileIfNoDuplicate(Quizz quizz){
         return quizzRepository.getQuizzCountByFiles(quizz)
                 .chain(count -> filesService.deleteFile(count, quizz.getImage()))
@@ -209,5 +250,28 @@ public class QuizzService {
         return quizzRepository.createQuizz(quizz)
                 .onFailure()
                 .recoverWithUni(err -> LogHelper.handleFailure(this.getClass().getSimpleName(), "createQuizzEntity", "Failed to create quizz", err, new QuizzCreateException()));
+    }
+
+    @Transactional
+    public Quizz createTemplateQuizz(String title, List<Question> questions) {
+        Quizz quizz = new Quizz();
+        quizz.setTitle(title)
+                .setAuthorId(null)
+                .setPublic(false)
+                .setTrash(false)
+                .setDisplayRanking(DisplayRanking.NEVER)
+                .setNbOfWinnersDisplayed(NbOfWinnersDisplayed.THREE)
+                .setQuestions(new ArrayList<>())
+                .setGames(new ArrayList<>());
+
+        quizzRepository.persist(quizz);
+
+        questions.forEach(q -> {
+            q.setQuizz(quizz)
+                    .setOrderNum((long) (quizz.getQuestions().size() + 1));
+            quizz.getQuestions().add(q);
+        });
+
+        return quizz;
     }
 }
