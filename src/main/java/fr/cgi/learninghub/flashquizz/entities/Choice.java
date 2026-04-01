@@ -49,6 +49,11 @@ public class Choice extends PanacheEntity implements Authorizable{
 
     public Choice() {    }
 
+    public Choice(String title, boolean isCorrect) {
+        this.title = title;
+        this.isCorrect = isCorrect;
+    }
+
     public Long getId() {
         return id;
     }
