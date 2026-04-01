@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import fr.cgi.learninghub.flashquizz.constant.Field;
+import fr.cgi.learninghub.flashquizz.entities.Avatar;
 import fr.cgi.learninghub.flashquizz.entities.Game;
 import fr.cgi.learninghub.flashquizz.entities.GameQuestion;
 import fr.cgi.learninghub.flashquizz.entities.GameResponse;
@@ -97,8 +98,17 @@ public class RankingService {
           .add(Field.CURRENT_SCORE, currentScores.get(user.getId()))
           .add(Field.PREV_POSITION, prevPos.get(user.getId()))
           .add(Field.CURRENT_POSITION, currentPos.get(user.getId()));
-      if (user.getColor() != null)
+      
+      if (user.getColor() != null) {
         ob.add(Field.COLOR, user.getColor());
+      }
+      
+      Avatar avatar = user.getAvatar();
+      if (avatar != null) {
+        ob.add(Field.AVATAR_EYES, avatar.getEyes());
+        ob.add(Field.AVATAR_MOUTH, avatar.getMouth());
+      }
+      
       arrayBuilder.add(ob);
     }
     return arrayBuilder;

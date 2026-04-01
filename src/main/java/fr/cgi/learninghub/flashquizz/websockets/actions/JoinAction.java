@@ -22,12 +22,17 @@ import jakarta.ws.rs.WebApplicationException;
 
 @ApplicationScoped
 public class JoinAction implements MessageAction {
-    
-    @Inject GameService gameService;
-    @Inject GameUserService gameUserService;
-    @Inject WebSocketHelper webSocketHelper;
-    @Inject GameBroadcastAction gameBroadcastAction;
-    @Inject GameWebsocket gameWebsocket;
+
+    @Inject
+    GameService gameService;
+    @Inject
+    GameUserService gameUserService;
+    @Inject
+    WebSocketHelper webSocketHelper;
+    @Inject
+    GameBroadcastAction gameBroadcastAction;
+    @Inject
+    GameWebsocket gameWebsocket;
 
     private static final Logger log = LoggerFactory.getLogger(JoinAction.class);
 
@@ -45,6 +50,10 @@ public class JoinAction implements MessageAction {
             ? payload.getJsonNumber(Field.ID).longValue()
             : null;
         String externalId = payload.getString(Field.EXTERNAL_ID, null);
+
+        Short avatarEyes = payload.containsKey(Field.AVATAR_EYES) ? (short) payload.getInt(Field.AVATAR_EYES) : null;
+        Short avatarMouth = payload.containsKey(Field.AVATAR_MOUTH) ? (short) payload.getInt(Field.AVATAR_MOUTH) : null;
+
         String code = connection.pathParam(Field.CODE);
 
         try {
@@ -58,16 +67,16 @@ public class JoinAction implements MessageAction {
             if (!game.getAuthorId().equals(externalId)) {
 
                 GameUser gameUser;
-                
+
                 GameUser existingUser = gameUserService.getGameUserById(id, code);
                 if (existingUser != null) {
                     gameUser = existingUser;
 
                     String message = Json.createObjectBuilder()
-                        .add(Field.TYPE, WebsocketType.JOIN.name())
-                        .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
-                        .build()
-                        .toString();
+                            .add(Field.TYPE, WebsocketType.JOIN.name())
+                            .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
+                            .build()
+                            .toString();
 
                     gameWebsocket.registerUser(connection, gameUser.getId());
                     webSocketHelper.sendMessage(connection, message);
@@ -77,7 +86,9 @@ public class JoinAction implements MessageAction {
                     CreateGameUserRequest request = new CreateGameUserRequest()
                             .setUsername(username)
                             .setColor(color)
-                            .setExternalId(externalId);
+                            .setExternalId(externalId)
+                            .setAvatarEyes(avatarEyes)
+                            .setAvatarMouth(avatarMouth);
 
                     gameUser = gameUserService.createGameUser(game, request);
 
@@ -87,10 +98,10 @@ public class JoinAction implements MessageAction {
                     }
 
                     String message = Json.createObjectBuilder()
-                        .add(Field.TYPE, WebsocketType.JOIN.name())
-                        .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
-                        .build()
-                        .toString();
+                            .add(Field.TYPE, WebsocketType.JOIN.name())
+                            .add(Field.PAYLOAD, gameUser.toJsonObjectBuilder())
+                            .build()
+                            .toString();
 
                     gameWebsocket.registerUser(connection, gameUser.getId());
                     webSocketHelper.sendMessage(connection, message);
@@ -103,11 +114,11 @@ public class JoinAction implements MessageAction {
             }
         } catch (Exception e) {
             LogHelper.handleWebsocketFailure(
-                JoinAction.class.getName(),
-                "join",
-                "Failed to join game",
-                e,
-                new WebApplicationException("Failed to join game", 500));
+                    JoinAction.class.getName(),
+                    "join",
+                    "Failed to join game",
+                    e,
+                    new WebApplicationException("Failed to join game", 500));
             webSocketHelper.sendError(connection, e, "Failed to handle join request");
         }
     }

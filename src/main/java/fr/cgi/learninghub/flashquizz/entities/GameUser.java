@@ -48,16 +48,26 @@ public class GameUser extends PanacheEntity {
     @JsonIgnore
     private List<GameResponse> responses = new ArrayList<>();
 
-    public GameUser (Game game, CreateGameUserRequest createGameUserRequest) {
+    @OneToOne(mappedBy = "gameUser", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private Avatar avatar;
+
+    public GameUser(Game game, CreateGameUserRequest createGameUserRequest) {
         this.game = game;
         this.username = createGameUserRequest.getUsername();
         this.color = createGameUserRequest.getColor();
         this.points = createGameUserRequest.getPoints() != null ? createGameUserRequest.getPoints() : 0L;
         this.externalId = createGameUserRequest.getExternalId();
         this.isActive = createGameUserRequest.isActive();
+
+        // Créer l'avatar si eyes et mouth sont fournis
+        if (createGameUserRequest.getAvatarEyes() != null && createGameUserRequest.getAvatarMouth() != null) {
+            this.setAvatar(
+                    new Avatar(this, createGameUserRequest.getAvatarEyes(), createGameUserRequest.getAvatarMouth()));
+        }
     }
 
-    public GameUser() {}
+    public GameUser() {
+    }
 
     public String getUsername() {
         return username;
@@ -122,22 +132,39 @@ public class GameUser extends PanacheEntity {
         return this;
     }
 
+    public Avatar getAvatar() {
+        return avatar;
+    }
+
+    public GameUser setAvatar(Avatar avatar) {
+        this.avatar = avatar;
+        if (avatar != null) {
+            avatar.setGameUser(this);
+        }
+        return this;
+    }
+
     public Long getId() {
         return id;
     }
 
     public JsonObjectBuilder toJsonObjectBuilder() {
         JsonObjectBuilder builder = Json.createObjectBuilder()
-            .add(Field.ID, this.getId())
-            .add(Field.USERNAME, this.getUsername())
-            .add(Field.POINTS, this.getPoints() != null ? this.getPoints() : 0L);
+                .add(Field.ID, this.getId())
+                .add(Field.USERNAME, this.getUsername())
+                .add(Field.POINTS, this.getPoints() != null ? this.getPoints() : 0L);
 
-        if (this.getColor() != null){
+        if (this.getColor() != null) {
             builder.add(Field.COLOR, this.getColor());
         }
 
         if (this.getExternalId() != null) {
             builder.add(Field.EXTERNAL_ID, this.getExternalId());
+        }
+
+        if (this.getAvatar() != null) {
+            builder.add(Field.AVATAR_EYES, this.getAvatar().getEyes());
+            builder.add(Field.AVATAR_MOUTH, this.getAvatar().getMouth());
         }
 
         return builder;

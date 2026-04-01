@@ -35,6 +35,16 @@ public class CreateGameUserRequest {
     @JsonProperty("isActive")
     private Boolean isActive = Boolean.TRUE;
 
+    @RestForm("avatarEyes")
+    @PartType("text/plain")
+    @JsonProperty("avatarEyes")
+    private Short avatarEyes;
+
+    @RestForm("avatarMouth")
+    @PartType("text/plain")
+    @JsonProperty("avatarMouth")
+    private Short avatarMouth;
+
     public String getUsername() {
         return username;
     }
@@ -77,6 +87,24 @@ public class CreateGameUserRequest {
 
     public CreateGameUserRequest setIsActive(Boolean active) {
         this.isActive = active;
+        return this;
+    }
+
+    public Short getAvatarEyes() {
+        return avatarEyes;
+    }
+
+    public CreateGameUserRequest setAvatarEyes(Short avatarEyes) {
+        this.avatarEyes = avatarEyes;
+        return this;
+    }
+
+    public Short getAvatarMouth() {
+        return avatarMouth;
+    }
+
+    public CreateGameUserRequest setAvatarMouth(Short avatarMouth) {
+        this.avatarMouth = avatarMouth;
         return this;
     }
 }
