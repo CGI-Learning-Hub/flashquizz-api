@@ -58,6 +58,8 @@ public class Field {
     public static final String CURRENT_SCORE = "currentScore";
     public static final String CURRENT_POSITION = "currentPosition";
     public static final String PREV_POSITION = "prevPosition";
+    public static final String AVATAR_EYES = "avatarEyes";
+    public static final String AVATAR_MOUTH = "avatarMouth";
     public static final String WORD_CLOUD_ANSWER = "wordCloudAnswer";
     public static final String WORD_CLOUD_ANSWERS = "wordCloudAnswers";
     public static final String USER_WORD_CLOUD_COUNT = "userWordCloudCount";

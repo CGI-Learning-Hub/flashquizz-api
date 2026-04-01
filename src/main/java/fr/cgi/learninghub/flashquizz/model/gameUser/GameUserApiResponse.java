@@ -1,6 +1,8 @@
 package fr.cgi.learninghub.flashquizz.model.gameUser;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import fr.cgi.learninghub.flashquizz.entities.Avatar;
 import fr.cgi.learninghub.flashquizz.entities.GameUser;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -30,7 +32,14 @@ public class GameUserApiResponse {
     @NotNull
     private Boolean isActive;
 
-    public GameUserApiResponse() {}
+    @JsonProperty("avatarEyes")
+    private Short avatarEyes;
+
+    @JsonProperty("avatarMouth")
+    private Short avatarMouth;
+
+    public GameUserApiResponse() {
+    }
 
     public GameUserApiResponse(GameUser entity) {
         this.id = entity.getId();
@@ -39,6 +48,12 @@ public class GameUserApiResponse {
         this.points = entity.getPoints() != null ? entity.getPoints() : 0L;
         this.externalId = entity.getExternalId();
         this.isActive = entity.isActive() != null ? entity.isActive() : Boolean.TRUE;
+
+        Avatar avatar = entity.getAvatar();
+        if (avatar != null) {
+            this.avatarEyes = avatar.getEyes();
+            this.avatarMouth = avatar.getMouth();
+        }
     }
 
     public @NotNull Long getId() {
@@ -94,5 +109,22 @@ public class GameUserApiResponse {
         this.isActive = isActive;
         return this;
     }
-}
 
+    public Short getAvatarEyes() {
+        return avatarEyes;
+    }
+
+    public GameUserApiResponse setAvatarEyes(Short avatarEyes) {
+        this.avatarEyes = avatarEyes;
+        return this;
+    }
+
+    public Short getAvatarMouth() {
+        return avatarMouth;
+    }
+
+    public GameUserApiResponse setAvatarMouth(Short avatarMouth) {
+        this.avatarMouth = avatarMouth;
+        return this;
+    }
+}
