@@ -7,6 +7,7 @@ import fr.cgi.learninghub.flashquizz.model.choice.ChoiceApiResponse;
 import jakarta.validation.constraints.NotNull;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -76,9 +77,11 @@ public class QuestionApiResponse {
                 .setMediaFile(question.getMediaFile())
                 .setMediaLink(question.getMediaLink())
                 .setMediaType(question.getMediaType())
-                .setChoices(question.getChoices().stream().map(ChoiceApiResponse::new).collect(Collectors.toList()))
+                .setChoices(question.getChoices() != null
+                        ? question.getChoices().stream().map(ChoiceApiResponse::new).collect(Collectors.toList())
+                        : Collections.emptyList())
                 .setColorPalette(question.getColorPalette())
-                .setMaxWords(question.getMaxWords());;
+                .setMaxWords(question.getMaxWords());
     }
 
     public QuestionApiResponse() {}
