@@ -1,0 +1,16 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.27.2
+    hooks:
+      - id: gitleaks
+        name: " gitleaks — detect secrets (pre-commit)"
+        args:
+          - --config=.gitleaks.toml
+          - --staged
+          - --no-banner
+      - id: gitleaks
+        name: " gitleaks — detect secrets (pre-push)"
+        stages: [pre-push]
+        args:
+          - --config=.gitleaks.toml
+          - --no-banner

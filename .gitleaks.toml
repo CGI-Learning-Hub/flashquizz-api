@@ -1,0 +1,9 @@
+title      = "Gitleaks Configuration"
+minVersion = "v8.25.0"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description  = "Chemins exclus du scan"
+paths = ['''(?:^|/)\.env$''']

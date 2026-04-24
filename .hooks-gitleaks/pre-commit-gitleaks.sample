@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RED='\033[0;31m' YELLOW='\033[1;33m' GREEN='\033[0;32m' CYAN='\033[0;36m' NC='\033[0m'
+
+GITLEAKS_CONFIG="${GITLEAKS_CONFIG:-$(git rev-parse --show-toplevel)/.gitleaks.toml}"
+GITLEAKS_BIN="${GITLEAKS_BIN:-gitleaks}"
+
+if ! command -v "$GITLEAKS_BIN" &>/dev/null; then
+  echo -e "${YELLOW}  gitleaks non trouvé dans PATH — hook ignoré.${NC}"
+  echo    "   Installe : https://github.com/gitleaks/gitleaks/releases"
+  [[ "${SKIP_GITLEAKS:-0}" == "1" ]] && exit 0
+  exit 1
+fi
+
+[[ "${SKIP_GITLEAKS:-0}" == "1" ]] && { echo -e "${YELLOW}  SKIP_GITLEAKS=1${NC}"; exit 0; }
+
+echo -e "${CYAN} gitleaks — scan des fichiers stagés...${NC}"
+
+REPORT=$(mktemp /tmp/gitleaks-XXXXXX.json)
+trap 'rm -f "$REPORT"' EXIT
+
+CONFIG_ARGS=()
+[[ -f "$GITLEAKS_CONFIG" ]] && CONFIG_ARGS=(--config "$GITLEAKS_CONFIG")
+
+"$GITLEAKS_BIN" git "${CONFIG_ARGS[@]}" \
+  --staged --report-format json --report-path "$REPORT" \
+  --exit-code 1 --no-banner 2>&1 || {
+    echo -e "${RED}\n"
+    echo -e   "   SECRET DÉTECTÉ — COMMIT BLOQUÉ   "
+    echo -e   "${NC}"
+    if command -v jq &>/dev/null && [[ -s "$REPORT" ]]; then
+      jq -r '.[] | "  Rule : \(.RuleID)\n  File : \(.File):\(.StartLine)\n  Secret: \(.Secret | .[0:8])...[redacted]\n"' \
+        "$REPORT" 2>/dev/null
+    fi
+    echo -e "${YELLOW}→ Supprime le secret ou ajoute son fingerprint dans .gitleaksignore"
+    echo -e "→ Bypass (déconseillé) : SKIP_GITLEAKS=1 git commit${NC}\n"
+    exit 1
+  }
+
+echo -e "${GREEN} Aucun secret détecté.${NC}"
