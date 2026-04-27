@@ -257,6 +257,7 @@ public class QuizzService {
         Quizz quizz = new Quizz();
         quizz.setTitle(title)
                 .setAuthorId(null)
+                .setImage("")
                 .setPublic(false)
                 .setTrash(false)
                 .setDisplayRanking(DisplayRanking.NEVER)
@@ -269,6 +270,9 @@ public class QuizzService {
         questions.forEach(q -> {
             q.setQuizz(quizz)
                     .setOrderNum((long) (quizz.getQuestions().size() + 1));
+            if (q.getChoices() != null) {
+                q.getChoices().forEach(c -> c.setQuestion(q));
+            }
             quizz.getQuestions().add(q);
         });
 

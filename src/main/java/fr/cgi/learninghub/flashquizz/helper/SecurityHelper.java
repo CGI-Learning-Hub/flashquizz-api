@@ -1,6 +1,7 @@
 package fr.cgi.learninghub.flashquizz.helper;
 
 import fr.cgi.learninghub.flashquizz.entities.Authorizable;
+import fr.cgi.learninghub.flashquizz.entities.Quizz;
 import fr.cgi.learninghub.flashquizz.exception.UnauthorizedException;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
@@ -33,6 +34,9 @@ public class SecurityHelper {
      */
     public <T extends Authorizable> Uni<Void> checkOwnership(T resource) {
         if (resource == null) {
+            return Uni.createFrom().voidItem();
+        }
+        if (resource instanceof Quizz && ((Quizz) resource).isTemplate()) {
             return Uni.createFrom().voidItem();
         }
         if (!getCurrentUserId().equals(resource.getAuthorId())) {
