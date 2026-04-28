@@ -1,3 +1,14 @@
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0 or later.
+
+You may use, study, modify and redistribute this software under the terms of the AGPLv3.
+
+If you modify this software and make it available to users over a network, you must provide access to the corresponding source code of your modified version, as required by Section 13 of the AGPLv3.
+
+This project also includes an attribution notice under Section 7(b) of the AGPLv3. 
+You must preserve reasonable legal notices and author attributions as described in the `NOTICE` file.
+
 # À propos de l'application Flashquizz API
 * Licence : [AGPL v3](http://www.gnu.org/licenses/agpl.txt) - Copyright Région Nouvelle Aquitaine
 * Propriétaire(s) : CGI
