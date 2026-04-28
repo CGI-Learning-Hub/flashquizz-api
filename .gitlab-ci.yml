@@ -39,6 +39,12 @@ gitleaks:
       --source=.
       --no-banner
       --exit-code 1
+      --report-format json
+      --report-path gitleaks-report.json
+  artifacts:
+    when: on_failure
+    paths:
+      - gitleaks-report.json
 
 deploy:
   image:
